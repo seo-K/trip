@@ -120,6 +120,7 @@ export function useMarkersAndPolyline(map, AMap, orderedSpots, options = {}) {
       polylineRef.current = null;
       infoWindowRef.current?.close();
       infoWindowRef.current = null;
+      releaseInfoContent();
       urls.forEach((url) => URL.revokeObjectURL(url));
       urls.clear();
     };
@@ -151,6 +152,17 @@ export function useMarkersAndPolyline(map, AMap, orderedSpots, options = {}) {
   };
 }
 
+/**
+ * The info-window content node currently in use. Its listeners must be released
+ * before a new node replaces it, otherwise every reopen leaks another handler.
+ */
+let activeInfoContent = null;
+
+export function releaseInfoContent() {
+  activeInfoContent?.cleanup?.();
+  activeInfoContent = null;
+}
+
 /** Opens (creating if needed) the shared info window over a marker. */
 async function openInfoWindow(map, AMap, marker, spot, infoWindowRef, objectUrlsRef) {
   if (!infoWindowRef.current) {
@@ -178,6 +190,9 @@ async function openInfoWindow(map, AMap, marker, spot, infoWindowRef, objectUrls
     }
   }
 
-  infoWindowRef.current.setContent(buildInfoWindowContent(spot, photoSrc));
+  // 이전 노드의 리스너를 먼저 떼고 새 노드로 교체한다.
+  releaseInfoContent();
+  activeInfoContent = buildInfoWindowContent(spot, photoSrc);
+  infoWindowRef.current.setContent(activeInfoContent);
   infoWindowRef.current.open(map, marker.getPosition());
 }

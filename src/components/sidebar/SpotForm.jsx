@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTrips } from '../../context/TripContext.jsx';
 import { useMapControl } from '../../context/MapContext.jsx';
+import { formatKoreanDate } from '../../utils/date.js';
 import LocationSearchInput from './LocationSearchInput.jsx';
 import PhotoUploader from './PhotoUploader.jsx';
 import Button from '../ui/Button.jsx';
@@ -18,6 +19,9 @@ export default function SpotForm({ trip, day, spot, onDone, onCancel }) {
 
   const [draft, setDraft] = useState(() => ({
     name: spot?.name ?? '',
+    // 예전에 저장한 장소에는 이 필드가 없다 — 빈 문자열로 처리한다.
+    nameLocal: spot?.nameLocal ?? '',
+    addressLocal: spot?.addressLocal ?? '',
     address: spot?.address ?? '',
     lng: spot?.lng ?? null,
     lat: spot?.lat ?? null,
@@ -38,11 +42,14 @@ export default function SpotForm({ trip, day, spot, onDone, onCancel }) {
 
     const patch = {
       name: draft.name.trim(),
+      nameLocal: draft.nameLocal.trim(),
+      addressLocal: draft.addressLocal,
       address: draft.address,
       lng: draft.lng,
       lat: draft.lat,
       notes: draft.notes,
-      visitedDate: draft.visitedDate || null,
+      // 방문 날짜는 소속된 Day에서 파생된다.
+      visitedDate: day.date ?? null,
       photos: draft.photos,
     };
 
@@ -68,8 +75,12 @@ export default function SpotForm({ trip, day, spot, onDone, onCancel }) {
           value={draft}
           onPick={(loc) =>
             update({
-              // A search result fills the name only when the user hasn't typed one.
+              // 표시용 이름은 사용자가 이미 입력했으면 건드리지 않는다.
               name: draft.name.trim() || loc.name,
+              // 중국어 원본은 한국어 이름과 무관하게 **항상** 보존한다.
+              // 이걸 name에만 넣으면 한국어를 치는 순간 사라진다.
+              nameLocal: loc.nameLocal || loc.name || '',
+              addressLocal: loc.addressLocal || loc.address || '',
               address: loc.address,
               lng: loc.lng,
               lat: loc.lat,
@@ -93,16 +104,28 @@ export default function SpotForm({ trip, day, spot, onDone, onCancel }) {
       </div>
 
       <div className={styles.field}>
-        <label className={styles.label} htmlFor={`spot-date-${day.id}`}>
-          방문 날짜
+        <label className={styles.label} htmlFor={`spot-name-local-${day.id}`}>
+          현지 이름 (중국어)
         </label>
         <input
-          id={`spot-date-${day.id}`}
-          type="date"
+          id={`spot-name-local-${day.id}`}
           className={styles.input}
-          value={draft.visitedDate ?? ''}
-          onChange={(e) => update({ visitedDate: e.target.value })}
+          value={draft.nameLocal}
+          onChange={(e) => update({ nameLocal: e.target.value })}
+          placeholder="예: 台东夜市"
+          lang="zh"
         />
+        <p className={styles.hint}>택시 기사에게 보여주거나 복사할 때 쓰입니다.</p>
+      </div>
+
+      {/* 방문 날짜는 이 장소가 속한 Day에서 자동으로 정해진다. 다른 날로 옮기면
+          따라 바뀌므로 여기서 따로 고치지 않는다. */}
+      <div className={styles.field}>
+        <span className={styles.label}>방문 날짜</span>
+        <p className={styles.hint}>
+          {formatKoreanDate(day.date) || '여행 시작일을 먼저 설정하세요'} · Day{' '}
+          {day.dayIndex + 1}에 속합니다
+        </p>
       </div>
 
       <div className={styles.field}>

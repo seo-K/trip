@@ -1,12 +1,19 @@
 import { useTrips } from '../../context/TripContext.jsx';
 import { useSettings } from '../../context/SettingsContext.jsx';
 import { collectPhotos, deletePhotos } from '../../data/photoStore.js';
+import { useState } from 'react';
+import { tripEndDate } from '../../data/models.js';
+import { getCity } from '../../data/cities.js';
+import { formatShortDate } from '../../utils/date.js';
+import NewTripModal from '../trip/NewTripModal.jsx';
 import Button from '../ui/Button.jsx';
 import styles from './TripHeader.module.css';
 
 export default function TripHeader() {
   const { trips, activeTrip, activeTripId, orderedSpots, dispatch } = useTrips();
   const { openSettings } = useSettings();
+  const [creating, setCreating] = useState(false);
+  const city = activeTrip ? getCity(activeTrip.cityId) : null;
 
   const handleDelete = async () => {
     if (!activeTrip) return;
@@ -36,7 +43,7 @@ export default function TripHeader() {
           <Button size="sm" variant="ghost" onClick={openSettings} title="지도 키 설정">
             설정
           </Button>
-          <Button size="sm" variant="primary" onClick={() => dispatch({ type: 'ADD_TRIP' })}>
+          <Button size="sm" variant="primary" onClick={() => setCreating(true)}>
             + 새 여행
           </Button>
         </div>
@@ -76,7 +83,36 @@ export default function TripHeader() {
             </Button>
           </div>
 
+          {/* 여행 시작일이 모든 Day 날짜의 기준. 여기를 바꾸면 전체가 밀린다. */}
+          <div className={styles.dateRow}>
+            <label className={styles.dateLabel} htmlFor="trip-start-date">
+              시작일
+            </label>
+            <input
+              id="trip-start-date"
+              type="date"
+              className={styles.dateInput}
+              value={activeTrip.startDate ?? ''}
+              onChange={(e) =>
+                e.target.value &&
+                dispatch({
+                  type: 'SET_TRIP_START_DATE',
+                  tripId: activeTrip.id,
+                  startDate: e.target.value,
+                })
+              }
+            />
+            <span className={styles.range}>
+              ~ {formatShortDate(tripEndDate(activeTrip))}
+            </span>
+          </div>
+
           <div className={styles.summary}>
+            {city && (
+              <span className={styles.summaryItem}>
+                <span className={styles.summaryValue}>{city.name}</span>
+              </span>
+            )}
             <span className={styles.summaryItem}>
               <span className={styles.summaryValue}>{activeTrip.days.length}</span>일
             </span>
@@ -89,6 +125,8 @@ export default function TripHeader() {
           </div>
         </>
       )}
+
+      {creating && <NewTripModal onClose={() => setCreating(false)} />}
     </header>
   );
 }

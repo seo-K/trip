@@ -1,11 +1,14 @@
+import { useState } from 'react';
 import { useTrips } from '../../context/TripContext.jsx';
 import TripHeader from './TripHeader.jsx';
 import DayList from './DayList.jsx';
+import NewTripModal from '../trip/NewTripModal.jsx';
 import Button from '../ui/Button.jsx';
 import styles from './Sidebar.module.css';
 
 export default function Sidebar() {
-  const { trips, activeTrip, dispatch } = useTrips();
+  const { trips, activeTrip } = useTrips();
+  const [creating, setCreating] = useState(false);
 
   return (
     <div className={styles.sidebar}>
@@ -22,14 +25,17 @@ export default function Sidebar() {
               {trips.length === 0 ? '첫 여행을 만들어 보세요' : '여행을 선택해 주세요'}
             </h2>
             <p className={styles.emptyText}>
-              날짜별로 방문한 장소와 메모, 사진을 기록하면 오른쪽 지도에 경로가 그려집니다.
+              도시와 기간을 정하면 날짜별 일정이 만들어지고, 공항이 첫날·마지막날에 자동으로
+              들어갑니다.
             </p>
-            <Button variant="primary" onClick={() => dispatch({ type: 'ADD_TRIP' })}>
+            <Button variant="primary" onClick={() => setCreating(true)}>
               새 여행 만들기
             </Button>
           </div>
         </div>
       )}
+
+      {creating && <NewTripModal onClose={() => setCreating(false)} />}
     </div>
   );
 }

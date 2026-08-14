@@ -20,6 +20,28 @@
   background: var(--color-accent-soft);
 }
 
+/* 끌려나간 자리 — 원본은 흐리게 남겨 위치를 알 수 있게 한다. */
+.dragging {
+  opacity: 0.4;
+  border-style: dashed;
+}
+
+/* 손잡이. 번호 배지를 감싸며, 모바일에서 잡기 쉽게 터치 영역을 넓혔다. */
+.dragHandle {
+  flex-shrink: 0;
+  display: flex;
+  align-items: flex-start;
+  padding: var(--space-1) var(--space-2) var(--space-4) 0;
+  margin: calc(var(--space-1) * -1) 0 0 0;
+  border: none;
+  background: none;
+  cursor: grab;
+  touch-action: none; /* @dnd-kit 터치 드래그에 필요 */
+}
+.dragHandle:active {
+  cursor: grabbing;
+}
+
 .seq {
   display: grid;
   place-items: center;
@@ -70,7 +92,41 @@
   cursor: default;
 }
 
-.address,
+/* 택시 기사에게 보여주는 줄 — 크고 선택 가능하게. */
+.nameLocal {
+  margin-top: var(--space-1);
+  color: var(--color-text);
+  font-size: var(--text-lg);
+  font-weight: 700;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.localActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.taxiLink {
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--color-accent);
+  color: #fff;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.taxiLink:hover {
+  background: var(--color-accent-hover);
+}
+
 .meta {
   overflow: hidden;
   margin-top: 2px;
@@ -78,6 +134,16 @@
   font-size: var(--text-sm);
   white-space: nowrap;
   text-overflow: ellipsis;
+}
+
+/* 주소는 기사에게 보여주는 정보라 자르지 않고 전부 접어서 보여준다. */
+.address {
+  margin-top: 2px;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  user-select: all;
 }
 
 .warn {

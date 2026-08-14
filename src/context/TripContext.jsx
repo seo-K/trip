@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useMemo, useReducer, useRef } fro
 import { tripReducer, initialState } from './tripReducer.js';
 import { loadTrips, saveTrips } from '../data/storage.js';
 import { flattenSpots } from '../data/models.js';
+import { migrateTrips } from '../data/migrate.js';
 
 const TripContext = createContext(null);
 
@@ -12,7 +13,8 @@ export function TripProvider({ children }) {
   // Load once on mount.
   useEffect(() => {
     const { trips, activeTripId } = loadTrips();
-    dispatch({ type: 'HYDRATE', trips, activeTripId });
+    // 저장된 데이터의 dayIndex/order가 어긋나 있을 수 있어 항상 정규화해서 넣는다.
+    dispatch({ type: 'HYDRATE', trips: migrateTrips(trips), activeTripId });
     hydrated.current = true;
   }, []);
 

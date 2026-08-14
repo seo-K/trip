@@ -46,13 +46,19 @@ export function searchPlaces(AMap, keyword) {
       }
       const tips = result.tips
         .filter((tip) => tip.location?.lng != null)
-        .map((tip, i) => ({
-          id: tip.id || `${tip.name}-${i}`,
-          name: tip.name,
-          address: [tip.district, tip.address].filter(Boolean).join(' ').trim(),
-          lng: tip.location.lng,
-          lat: tip.location.lat,
-        }));
+        .map((tip, i) => {
+          const address = [tip.district, tip.address].filter(Boolean).join(' ').trim();
+          return {
+            id: tip.id || `${tip.name}-${i}`,
+            name: tip.name,
+            // 고덕 기본 응답은 중국어다. 한국어 이름과 별개로 보존한다.
+            nameLocal: tip.name,
+            addressLocal: address,
+            address,
+            lng: tip.location.lng,
+            lat: tip.location.lat,
+          };
+        });
       resolve(tips);
     });
   });
@@ -74,16 +80,21 @@ export function searchPOI(AMap, keyword) {
       resolve(
         result.poiList.pois
           .filter((poi) => poi.location?.lng != null)
-          .map((poi) => ({
-            id: poi.id,
-            name: poi.name,
-            address: [poi.pname, poi.cityname, poi.adname, poi.address]
+          .map((poi) => {
+            const address = [poi.pname, poi.cityname, poi.adname, poi.address]
               .filter(Boolean)
               .join(' ')
-              .trim(),
-            lng: poi.location.lng,
-            lat: poi.location.lat,
-          })),
+              .trim();
+            return {
+              id: poi.id,
+              name: poi.name,
+              nameLocal: poi.name,
+              addressLocal: address,
+              address,
+              lng: poi.location.lng,
+              lat: poi.location.lat,
+            };
+          }),
       );
     });
   });
@@ -91,7 +102,7 @@ export function searchPOI(AMap, keyword) {
 
 /**
  * Reverse geocode a clicked point into an address.
- * @returns {Promise<{address: string, name: string}|null>}
+ * @returns {Promise<{address, name, nameLocal, addressLocal}|null>}
  */
 export function reverseGeocode(AMap, lng, lat) {
   if (!AMap) return Promise.resolve(null);
@@ -104,11 +115,10 @@ export function reverseGeocode(AMap, lng, lat) {
       }
       const regeo = result.regeocode;
       const poi = regeo.pois?.[0];
-      resolve({
-        address: regeo.formattedAddress ?? '',
-        // Prefer a nearby POI name over the raw address as the spot's name.
-        name: poi?.name ?? regeo.addressComponent?.building ?? '',
-      });
+      const address = regeo.formattedAddress ?? '';
+      // Prefer a nearby POI name over the raw address as the spot's name.
+      const name = poi?.name ?? regeo.addressComponent?.building ?? '';
+      resolve({ address, name, nameLocal: name, addressLocal: address });
     });
   });
 }

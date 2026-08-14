@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTrips } from '../../context/TripContext.jsx';
 import { dayColor } from '../../amap/markerContent.js';
+import { formatShortDate } from '../../utils/date.js';
 import { collectPhotos, deletePhotos } from '../../data/photoStore.js';
 import SpotList from './SpotList.jsx';
 import SpotForm from './SpotForm.jsx';
@@ -41,13 +42,9 @@ export default function DayCard({ trip, day, isFirst, isLast, startSeq }) {
           Day {day.dayIndex + 1}
         </span>
 
-        <input
-          type="date"
-          className={styles.dateInput}
-          value={day.date ?? ''}
-          onChange={(e) => patchDay({ date: e.target.value || null })}
-          aria-label={`Day ${day.dayIndex + 1} 날짜`}
-        />
+        {/* 날짜는 여행 시작일에서 파생된다 — 여기서 개별 수정하지 않는다.
+            시작일은 사이드바 상단 여행 헤더에서 바꾼다. */}
+        <span className={styles.date}>{formatShortDate(day.date)}</span>
 
         <div className={styles.controls}>
           <Button
@@ -87,11 +84,13 @@ export default function DayCard({ trip, day, isFirst, isLast, startSeq }) {
       </header>
 
       <div className={styles.body}>
-        {day.spots.length === 0 && !adding && (
-          <p className={styles.emptyDay}>아직 등록된 장소가 없습니다</p>
-        )}
-
-        <SpotList trip={trip} day={day} startSeq={startSeq} />
+        <SpotList
+          trip={trip}
+          day={day}
+          startSeq={startSeq}
+          isFirstDay={isFirst}
+          isLastDay={isLast}
+        />
 
         {adding ? (
           <SpotForm
@@ -101,9 +100,24 @@ export default function DayCard({ trip, day, isFirst, isLast, startSeq }) {
             onCancel={() => setAdding(false)}
           />
         ) : (
-          <Button size="sm" variant="ghost" block onClick={() => setAdding(true)}>
-            + 장소 추가
-          </Button>
+          <div className={styles.addRow}>
+            <Button size="sm" variant="ghost" block onClick={() => setAdding(true)}>
+              + 장소 추가
+            </Button>
+            {/* 숙소를 등록해 둔 여행에서만 — 매일 숙소를 다시 입력하지 않게. */}
+            {trip.lodging?.name && (
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() =>
+                  dispatch({ type: 'ADD_LODGING_TO_DAY', tripId: trip.id, dayId: day.id })
+                }
+                title={`${trip.lodging.name}을(를) 이 날에 추가`}
+              >
+                + 숙소
+              </Button>
+            )}
+          </div>
         )}
       </div>
     </section>

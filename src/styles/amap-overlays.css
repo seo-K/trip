@@ -101,6 +101,55 @@
   line-height: 1.45;
 }
 
+/* 중국어 지명 — 기사에게 보여주는 줄이라 크고 선택하기 쉽게. */
+.trip-info__local {
+  margin-top: 2px;
+  color: #1c1f24;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.35;
+  user-select: all;
+  overflow-wrap: anywhere;
+}
+
+.trip-info__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.trip-info__btn {
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid #ccd1d9;
+  border-radius: 6px;
+  background: #fff;
+  color: #1c1f24;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.trip-info__btn:hover {
+  background: #f0f2f5;
+}
+
+.trip-info__btn--primary {
+  border-color: #3b82f6;
+  background: #3b82f6;
+  color: #fff;
+}
+
+.trip-info__btn--primary:hover {
+  background: #2f6fd8;
+}
+
 .trip-info__notes {
   margin-top: 6px;
   padding-top: 6px;

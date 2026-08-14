@@ -1,15 +1,13 @@
-import { createTrip, createDay, createSpot } from '../data/models.js';
-import { addDays } from '../utils/date.js';
+import { createTrip, createDay, createSpot, applyTripDates } from '../data/models.js';
+import { getCity, defaultGateway, getGateway, gatewayToSpot } from '../data/cities.js';
 
 /** Reassigns contiguous 0-based `order` values after any insert/remove/move. */
 function reindexSpots(spots) {
   return spots.map((spot, i) => (spot.order === i ? spot : { ...spot, order: i }));
 }
 
-/** Reassigns contiguous 0-based `dayIndex` values. */
-function reindexDays(days) {
-  return days.map((day, i) => (day.dayIndex === i ? day : { ...day, dayIndex: i }));
-}
+// dayIndex 재부여는 applyTripDates()가 날짜 재계산과 함께 처리한다 —
+// 두 가지가 항상 같이 일어나야 해서 한 곳으로 합쳤다.
 
 /** Applies `fn` to the trip matching `tripId`, stamping updatedAt. */
 function mapTrip(state, tripId, fn) {
@@ -43,6 +41,79 @@ export function tripReducer(state, action) {
       return { ...state, trips: [...state.trips, trip], activeTripId: trip.id };
     }
 
+    /**
+     * 마법사로 여행을 만든다: 도시·기간·공항·숙소를 받아 Day를 미리 깔고
+     * 첫날 맨 앞·마지막날 맨 뒤에 공항을 넣는다. 실제 동선이 대부분
+     * "공항 → 숙소 → ... → 숙소 → 공항"이라 매번 넣는 수고를 덜어준다.
+     */
+    case 'CREATE_TRIP_FROM_PLAN': {
+      const { cityId, gatewayId, startDate, dayCount, lodging, name } = action.plan;
+      const city = getCity(cityId);
+      // gatewayId가 빈 문자열이면 "넣지 않음"을 명시적으로 고른 것 —
+      // undefined(값을 아예 안 준 경우)일 때만 기본 공항으로 채운다.
+      const gateway =
+        gatewayId === '' || gatewayId === null
+          ? null
+          : (getGateway(cityId, gatewayId) ?? defaultGateway(cityId));
+
+      const days = Array.from({ length: Math.max(1, dayCount) }, (_, i) =>
+        createDay({ dayIndex: i }),
+      );
+
+      const lodgingSpot = () =>
+        lodging?.name
+          ? createSpot({
+              ...lodging,
+              name: lodging.name,
+              notes: '숙소',
+            })
+          : null;
+
+      if (gateway) {
+        // 첫날: 공항 도착 → 숙소 체크인
+        days[0].spots.push(createSpot({ ...gatewayToSpot(gateway), notes: '도착' }));
+        const checkIn = lodgingSpot();
+        if (checkIn) days[0].spots.push(checkIn);
+
+        // 마지막날: 숙소 체크아웃 → 공항 출발
+        const last = days[days.length - 1];
+        const checkOut = lodgingSpot();
+        if (checkOut && days.length > 1) last.spots.push(checkOut);
+        last.spots.push(createSpot({ ...gatewayToSpot(gateway), notes: '출발' }));
+      }
+
+      const trip = applyTripDates(
+        createTrip({
+          name: name?.trim() || (city ? `${city.name} 여행` : '새 여행'),
+          startDate,
+          cityId,
+          gatewayId: gateway?.id ?? null,
+          lodging: lodging?.name ? lodging : null,
+          days,
+        }),
+      );
+
+      return { ...state, trips: [...state.trips, trip], activeTripId: trip.id };
+    }
+
+    /** 숙소 정보 수정. */
+    case 'SET_LODGING':
+      return mapTrip(state, action.tripId, (trip) => ({ ...trip, lodging: action.lodging }));
+
+    /** 등록해 둔 숙소를 특정 날의 끝에 넣는다. */
+    case 'ADD_LODGING_TO_DAY':
+      return mapDay(state, action.tripId, action.dayId, (day) => {
+        const trip = state.trips.find((t) => t.id === action.tripId);
+        if (!trip?.lodging?.name) return day;
+        const spot = createSpot({
+          ...trip.lodging,
+          notes: '숙소',
+          order: day.spots.length,
+          visitedDate: day.date ?? null,
+        });
+        return { ...day, spots: [...day.spots, spot] };
+      });
+
     case 'RENAME_TRIP':
       return mapTrip(state, action.tripId, (trip) => ({ ...trip, name: action.name }));
 
@@ -58,23 +129,28 @@ export function tripReducer(state, action) {
 
     /* ---------------- Days ---------------- */
 
+    /** 여행 시작일. 모든 Day 날짜가 여기서 파생되므로 전체가 통째로 밀린다. */
+    case 'SET_TRIP_START_DATE':
+      return mapTrip(state, action.tripId, (trip) =>
+        applyTripDates({ ...trip, startDate: action.startDate }),
+      );
+
     case 'ADD_DAY':
-      return mapTrip(state, action.tripId, (trip) => {
-        const last = trip.days[trip.days.length - 1];
-        // Chain each new day off the previous day's date so dates auto-advance.
-        const nextDate = last?.date ? addDays(last.date, 1) : null;
-        const day = createDay({ dayIndex: trip.days.length, date: nextDate });
-        return { ...trip, days: [...trip.days, day] };
-      });
+      return mapTrip(state, action.tripId, (trip) =>
+        applyTripDates({
+          ...trip,
+          days: [...trip.days, createDay({ dayIndex: trip.days.length })],
+        }),
+      );
 
     case 'UPDATE_DAY':
       return mapDay(state, action.tripId, action.dayId, (day) => ({ ...day, ...action.patch }));
 
     case 'DELETE_DAY':
-      return mapTrip(state, action.tripId, (trip) => ({
-        ...trip,
-        days: reindexDays(trip.days.filter((d) => d.id !== action.dayId)),
-      }));
+      return mapTrip(state, action.tripId, (trip) =>
+        // 날짜는 위치에서 파생되므로, 날을 지우면 뒤 날들이 당겨진다.
+        applyTripDates({ ...trip, days: trip.days.filter((d) => d.id !== action.dayId) }),
+      );
 
     case 'MOVE_DAY': {
       return mapTrip(state, action.tripId, (trip) => {
@@ -83,7 +159,7 @@ export function tripReducer(state, action) {
         const to = from + action.direction;
         if (from < 0 || to < 0 || to >= days.length) return trip;
         [days[from], days[to]] = [days[to], days[from]];
-        return { ...trip, days: reindexDays(days) };
+        return applyTripDates({ ...trip, days });
       });
     }
 
@@ -111,50 +187,40 @@ export function tripReducer(state, action) {
         spots: reindexSpots(day.spots.filter((s) => s.id !== action.spotId)),
       }));
 
-    /** Moves a spot up/down within its day; at a boundary it hops to the adjacent day. */
-    case 'MOVE_SPOT': {
+    /**
+     * 장소를 임의의 (날, 위치)로 옮긴다. 드래그앤드롭과 ↑↓ 버튼이 **둘 다** 이걸
+     * 쓴다. 예전 MOVE_SPOT은 방향(±1)만 받아서 날 경계를 넘는 판정을 호출부가
+     * 따로 해야 했고, 그 판정이 dayIndex 값을 개수와 비교하는 바람에 깨졌다.
+     * 여기서는 목적지를 그대로 받으므로 경계 계산이 아예 없다.
+     */
+    case 'REORDER_SPOT': {
+      const { fromDayId, fromIndex, toDayId, toIndex } = action;
       return mapTrip(state, action.tripId, (trip) => {
         const days = [...trip.days].sort((a, b) => a.dayIndex - b.dayIndex);
-        const dayPos = days.findIndex((d) => d.id === action.dayId);
-        if (dayPos < 0) return trip;
+        const fromPos = days.findIndex((d) => d.id === fromDayId);
+        const toPos = days.findIndex((d) => d.id === toDayId);
+        if (fromPos < 0 || toPos < 0) return trip;
 
-        const spots = [...days[dayPos].spots].sort((a, b) => a.order - b.order);
-        const from = spots.findIndex((s) => s.id === action.spotId);
-        if (from < 0) return trip;
+        const fromSpots = [...days[fromPos].spots].sort((a, b) => a.order - b.order);
+        if (fromIndex < 0 || fromIndex >= fromSpots.length) return trip;
 
-        const to = from + action.direction;
+        const [moved] = fromSpots.splice(fromIndex, 1);
 
-        if (to >= 0 && to < spots.length) {
-          [spots[from], spots[to]] = [spots[to], spots[from]];
-          const nextDays = days.map((d, i) =>
-            i === dayPos ? { ...d, spots: reindexSpots(spots) } : d,
-          );
-          return { ...trip, days: nextDays };
-        }
+        // 같은 날 안에서는 방금 빼낸 배열에 다시 넣어야 위치가 맞는다.
+        const toSpots =
+          fromPos === toPos
+            ? fromSpots
+            : [...days[toPos].spots].sort((a, b) => a.order - b.order);
 
-        // Out of bounds: move the spot into the neighbouring day, if one exists.
-        const targetDayPos = dayPos + action.direction;
-        if (targetDayPos < 0 || targetDayPos >= days.length) return trip;
-
-        const [moved] = spots.splice(from, 1);
-        const targetSpots = [...days[targetDayPos].spots].sort((a, b) => a.order - b.order);
-        // Moving down lands at the top of the next day; moving up lands at the bottom.
-        if (action.direction > 0) targetSpots.unshift(moved);
-        else targetSpots.push(moved);
+        const target = days[toPos];
+        const insertAt = Math.max(0, Math.min(toIndex, toSpots.length));
+        // 다른 날로 갔으면 방문 날짜를 도착한 날로 다시 찍는다.
+        toSpots.splice(insertAt, 0, target.date ? { ...moved, visitedDate: target.date } : moved);
 
         const nextDays = days.map((d, i) => {
-          if (i === dayPos) return { ...d, spots: reindexSpots(spots) };
-          if (i === targetDayPos) {
-            return {
-              ...d,
-              spots: reindexSpots(
-                targetSpots.map((s) =>
-                  // Re-stamp the visited date to the day it landed in, if it was inherited.
-                  s.id === moved.id && d.date ? { ...s, visitedDate: d.date } : s,
-                ),
-              ),
-            };
-          }
+          if (i === fromPos && i === toPos) return { ...d, spots: reindexSpots(toSpots) };
+          if (i === fromPos) return { ...d, spots: reindexSpots(fromSpots) };
+          if (i === toPos) return { ...d, spots: reindexSpots(toSpots) };
           return d;
         });
         return { ...trip, days: nextDays };
