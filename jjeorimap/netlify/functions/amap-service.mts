@@ -41,4 +41,5 @@ export default async function amapService(request: Request): Promise<Response> {
   }
 }
 
-export const config: Config = { path: `${PREFIX}/*`, method: 'GET' };
+// Netlify가 배포할 때 코드를 실행하지 않고 읽으므로 path에 변수를 쓰지 않습니다.
+export const config: Config = { path: '/_AMapService/*', method: 'GET' };
