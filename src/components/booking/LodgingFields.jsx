@@ -1,12 +1,13 @@
 import { useEffect, useRef } from 'react';
 import { useLodgingFinder } from '../../booking/useLodgingFinder.js';
+import Button from '../ui/Button.jsx';
 import LocationSearchInput from '../sidebar/LocationSearchInput.jsx';
 import styles from './Booking.module.css';
 
 const HANGUL = /[가-힣]/;
 
 /** 숙소 이름, 위치, 체크인과 체크아웃. 중국어 이름이나 주소를 읽었으면 위치를 스스로 찾는다. */
-export default function LodgingFields({ lodging, stay, cityId, onChange, onStayChange }) {
+export default function LodgingFields({ lodging, stay, cityId, onChange, onStayChange, onRemove }) {
   const findLodging = useLodgingFinder();
   const latest = useRef({ lodging, onChange });
   useEffect(() => {
@@ -39,8 +40,7 @@ export default function LodgingFields({ lodging, stay, cityId, onChange, onStayC
   }, [findLodging, cityId]);
 
   return (
-    <fieldset className={styles.group}>
-      <legend className={styles.legend}>숙소</legend>
+    <section className={styles.item} aria-label="숙소 내용">
       <label className={styles.field}>
         <span className={styles.label}>이름</span>
         <input
@@ -80,6 +80,9 @@ export default function LodgingFields({ lodging, stay, cityId, onChange, onStayC
         )}
         <LocationSearchInput value={lodging} cityId={cityId} onPick={pickLocation} canPickOnMap={false} />
       </div>
-    </fieldset>
+      <Button size="sm" variant="danger" className={styles.remove} onClick={onRemove}>
+        이 숙소 빼기
+      </Button>
+    </section>
   );
 }

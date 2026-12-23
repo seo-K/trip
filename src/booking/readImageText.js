@@ -43,6 +43,9 @@ async function toCanvas(file) {
   return canvas;
 }
 
+/** 앞서 시작한 읽기. 휴대전화 메모리를 아끼려고 한 번에 하나만 읽는다. */
+let previousRead = Promise.resolve();
+
 /**
  * 사진 속 글자를 이 기기 안에서 읽는다. 사진은 어디로도 보내지 않는다.
  * 인식 프로그램은 처음 쓸 때만 받는다.
@@ -51,7 +54,13 @@ async function toCanvas(file) {
  * @param {(progress: {stage: 'load'|'read', ratio: number}) => void} onProgress
  * @returns {Promise<string[]>} 사진마다 읽은 글자
  */
-export async function readImageTexts(files, onProgress) {
+export function readImageTexts(files, onProgress) {
+  const current = previousRead.then(() => recognize(files, onProgress));
+  previousRead = current.catch(() => {});
+  return current;
+}
+
+async function recognize(files, onProgress) {
   const { createWorker, OEM } = await import('tesseract.js');
   let done = 0;
   const worker = await createWorker(LANGUAGES, OEM.LSTM_ONLY, {
