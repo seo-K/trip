@@ -56,6 +56,11 @@ VITE_AMAP_SECURITY_CODE=발급받은_보안_키
 > 배포한다면 Amap이 권장하는 백엔드 프록시(`serviceHost`) 방식을 쓰세요. 개인용이라면 이대로도
 > 괜찮습니다.
 
+## 쩌리맵 (`/jjeorimap/`)
+
+`jjeorimap/` 폴더는 인터넷이 끊겨도 열리는 상하이 여행 지도입니다. 코드는 분리되어 있고, 배포할 때
+`dist/jjeorimap`에 함께 들어갑니다. 자세한 내용은 [jjeorimap/README.md](jjeorimap/README.md)를 보세요.
+
 ## 사용법
 
 - **+ 새 여행** 으로 여행을 만들고, **+ Day N 추가** 로 날짜를 늘립니다. 새 Day의 날짜는 이전
