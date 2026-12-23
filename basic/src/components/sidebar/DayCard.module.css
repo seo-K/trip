@@ -1,0 +1,111 @@
+.card {
+  /* The sidebar is a column flex container, so without this the cards shrink to
+     fit the viewport and `overflow: hidden` clips their contents. */
+  flex-shrink: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.header {
+  display: grid;
+  /* toggle | badge | date | controls, with the label input on a second row so
+     it isn't squeezed to nothing in a 400px sidebar. */
+  grid-template-columns: auto auto 1fr auto;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  background: var(--color-surface-alt);
+}
+
+.labelRow {
+  grid-column: 2 / -1;
+  display: flex;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-full);
+  color: #fff;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.labelInput {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  height: 26px;
+  padding: 0 var(--space-2);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  font-size: var(--text-base);
+  font-weight: 600;
+}
+.labelInput:hover {
+  border-color: var(--color-border);
+}
+.labelInput:focus {
+  border-color: var(--color-accent);
+  background: var(--color-surface);
+  outline: none;
+}
+
+/* 시작일에서 파생된 날짜 — 읽기 전용 */
+.date {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.controls {
+  display: flex;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.body {
+  padding: var(--space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.addRow {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.emptyDay {
+  padding: var(--space-4) var(--space-3);
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-faint);
+  font-size: var(--text-sm);
+  text-align: center;
+}
+
+.collapsed .body {
+  display: none;
+}
+
+.toggle {
+  padding: 0 var(--space-1);
+  border: none;
+  background: transparent;
+  color: var(--color-text-faint);
+  font-size: var(--text-sm);
+  transition: transform 0.15s ease;
+}
+
+.toggleOpen {
+  transform: rotate(90deg);
+}

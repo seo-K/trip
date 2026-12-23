@@ -10,3 +10,7 @@
   font-weight: 700;
   cursor: grabbing;
 }
+
+.addDay {
+  margin-top: var(--space-6);
+}

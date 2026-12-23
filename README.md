@@ -1,10 +1,14 @@
-# Trip — 여행 경로 기록
+# 쩌리바
 
-날짜별로 방문한 장소·사진·메모를 기록하면, 고덕 지도(Amap) 위에 번호가 매겨진 마커와 이동 경로가
-그려지는 개인용 여행 기록 웹앱입니다.
+중국 여행 일정 웹앱입니다. **추천 코스**를 골라 담거나 **내 일정**을 날짜별로 직접 짜면, 지도에 번호가
+매겨진 핀과 경로가 그려집니다. 한 번 열어 두면 인터넷이 끊겨도 일정과 상하이 지도를 볼 수 있습니다.
 
-- **왼쪽 사이드바** — 여행 / Day / 장소 관리, 메모, 사진
-- **오른쪽 지도** — 방문 순서대로 번호가 매겨진 커스텀 마커 + 방향 화살표가 있는 점선 경로
+| 주소 | 내용 | 코드 |
+| --- | --- | --- |
+| `/` | 새 쩌리바 | `src/` |
+| `/basic/` | 개편 전 쩌리바. 비교용으로 보관 | `basic/`, `backup/zheliba-original` 브랜치 |
+
+두 주소는 같은 브라우저 저장소를 쓰므로 **한쪽에서 고친 일정은 다른 쪽에도 반영됩니다.**
 
 React + **순수 CSS Modules**로만 작성했습니다. Tailwind 같은 유틸리티 CSS 프레임워크는 쓰지 않았습니다.
 
@@ -18,7 +22,8 @@ npm run dev      # http://localhost:5173
 | 스크립트 | 설명 |
 | --- | --- |
 | `npm run dev` | 개발 서버 |
-| `npm run build` | 프로덕션 빌드 (`dist/`) |
+| `npm run build` | 프로덕션 빌드 (`dist/`, 개편 전 화면은 `dist/basic/`) |
+| `npm test` | 테스트 |
 | `npm run preview` | 빌드 결과 미리보기 |
 | `npm run lint` | oxlint |
 
@@ -30,36 +35,25 @@ npm run dev      # http://localhost:5173
 2. 서비스 플랫폼을 **Web端(JS API)** 으로 선택합니다.
 3. 발급된 **Key**와 **안전 키(securityJsCode)** 를 등록합니다.
 
-등록 방법은 두 가지이고, **앱 안에서 입력한 값이 `.env`보다 우선**합니다.
+키는 아래 순서로 찾습니다. 값은 저장소에 적지 않습니다.
 
-**방법 A — 앱 안에서 입력 (권장)**
-처음 실행하면 설정 모달이 뜹니다. 두 값을 넣고 저장하면 됩니다. 값은 이 브라우저의
-`localStorage`에만 저장됩니다.
+| 순서 | 위치 | 적용 범위 |
+| --- | --- | --- |
+| 1 | 앱의 **내 일정 → 지도 설정** | 저장한 브라우저만 |
+| 2 | `.env`의 `VITE_AMAP_KEY`, `VITE_AMAP_SECURITY_CODE` | 로컬 개발 |
+| 3 | Netlify 환경 변수 `AMAP_KEY`, `AMAP_SECURITY_CODE` | 모든 방문자. 넣은 뒤 다시 배포해야 함 |
 
-**방법 B — `.env` 파일**
+- Netlify에 넣은 보안 키는 `netlify/functions/amap-service.mjs`가 서버에서 붙이므로 브라우저에 내려가지 않습니다.
+- 키가 없거나 고덕에 연결되지 않으면 저장된 오프라인 지도(상하이)로 바뀝니다.
+- 키를 바꾸면 페이지가 새로고침됩니다. Amap JS API는 문서당 한 번만 초기화할 수 있기 때문입니다.
 
-```bash
-cp .env.example .env
-```
+## 추천 코스 추가
 
-```
-VITE_AMAP_KEY=발급받은_키
-VITE_AMAP_SECURITY_CODE=발급받은_보안_키
-```
+`src/data/places.js`에 장소를, `src/data/courses.js`에 코스를 넣습니다. `note`에 추천하는 이유를 적으면 코스
+화면에 나오고, `isSample`을 `false`로 바꾸면 예시 표시가 사라집니다. 좌표는 고덕 기준(GCJ-02)입니다.
 
-`.env`는 `.gitignore`에 포함되어 있습니다.
-
-> **키를 바꾸면 페이지가 새로고침됩니다.** Amap JS API는 문서당 한 번만 초기화할 수 있고,
-> `_AMapSecurityConfig`는 SDK 스크립트가 로드되기 *전에* 설정되어야 하기 때문입니다.
-
-> **보안 안내:** 브라우저에 넣는 보안 키는 개발자 도구로 확인할 수 있습니다. 공개 서비스로
-> 배포한다면 Amap이 권장하는 백엔드 프록시(`serviceHost`) 방식을 쓰세요. 개인용이라면 이대로도
-> 괜찮습니다.
-
-## 쩌리맵 (`/jjeorimap/`)
-
-`jjeorimap/` 폴더는 인터넷이 끊겨도 열리는 상하이 여행 지도입니다. 코드는 분리되어 있고, 배포할 때
-`dist/jjeorimap`에 함께 들어갑니다. 자세한 내용은 [jjeorimap/README.md](jjeorimap/README.md)를 보세요.
+오프라인 지도 `public/map/`은 [Protomaps](https://protomaps.com)에서 상하이만 잘라 낸 파일입니다
+(지도 데이터 © OpenStreetMap contributors, ODbL. 글꼴 Noto Sans, SIL OFL).
 
 ## 사용법
 
@@ -69,8 +63,8 @@ VITE_AMAP_SECURITY_CODE=발급받은_보안_키
   자동으로 채워집니다 (역지오코딩).
 - 사진은 업로드하거나 이미지 URL을 붙여넣을 수 있습니다.
 - **↑ ↓** 로 순서를 바꿉니다. 날의 처음/끝에서 누르면 **앞뒤 Day로 이동**합니다.
-- 사이드바의 장소 이름을 클릭하면 지도가 해당 마커로 이동하고 정보창이 열립니다.
-- 좌표가 없는 장소도 저장되지만 지도에는 표시되지 않습니다 (`위치 미지정`).
+- 사이드바의 장소 이름을 클릭하면 지도가 해당 마커로 이동하고 주소, 중국어 복사, 택시 버튼이 펼쳐집니다.
+- 좌표가 없는 장소도 저장되지만 지도에는 표시되지 않습니다 .
 
 ## 데이터 저장 위치
 
@@ -90,19 +84,20 @@ VITE_AMAP_SECURITY_CODE=발급받은_보안_키
 ```
 src/
 ├── amap/          Amap SDK 연동 (로더, 지도 인스턴스, 마커/경로 동기화, 지오코딩)
-├── components/    layout · map · sidebar · settings · ui
-├── context/       TripContext(useReducer) · SettingsContext · MapContext
-├── data/          모델, localStorage, IndexedDB 사진 저장소
-├── styles/        tokens.css · reset.css · amap-overlays.css (전역)
+├── components/    layout · map · course · sidebar · settings · trip · ui
+├── context/       TripContext(useReducer) · SettingsContext · MapContext · PlannerContext
+├── data/          모델, 추천 장소와 코스, localStorage, IndexedDB 사진 저장소
+├── offline/       오프라인 지도 (MapLibre, 저장된 상하이 지도 파일)
+├── styles/        tokens.css · reset.css · map-overlays.css (전역)
 └── utils/         id · date · debounce · image
 ```
 
 설계상 알아둘 점:
 
 - **상태**는 `useReducer` + Context입니다. 외부 상태 라이브러리를 쓰지 않았습니다.
-- **마커 동기화**(`useMarkersAndPolyline.js`)는 장소 id 기준으로 **diff** 합니다. 메모를 한 글자
+- **마커 동기화**(`useMapOverlays.js`)는 장소 id 기준으로 **diff** 합니다. 메모를 한 글자
   칠 때마다 마커를 전부 지웠다 다시 그리면 지도가 깜빡이기 때문입니다.
 - **CSS Modules**를 컴포넌트마다 옆에 두고 씁니다. 전역 CSS는 디자인 토큰·리셋과, Amap이 직접
-  주입하는 DOM(마커·정보창) 스타일뿐입니다 — 이 노드들은 SDK가 소유하므로 클래스명이 전역이어야
+  주입하는 DOM(마커) 스타일뿐입니다 — 이 노드들은 SDK가 소유하므로 클래스명이 전역이어야
   합니다.
 - 지도 키가 없어도 사이드바의 일정 기록은 그대로 동작합니다.

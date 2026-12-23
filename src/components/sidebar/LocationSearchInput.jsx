@@ -14,10 +14,10 @@ import styles from './LocationSearchInput.module.css';
  * @param {{value: {name, address, lng, lat}, onPick: (loc) => void}} props
  */
 export default function LocationSearchInput({ value, onPick }) {
-  const { key, securityCode } = useSettings();
+  const { credentials } = useSettings();
   // Cheap: the loader is a module-level singleton, so this returns the already
   // resolved SDK rather than loading it a second time.
-  const { AMap, status } = useAmapLoader(key, securityCode);
+  const { AMap, status } = useAmapLoader(credentials);
   const { startPick, pickMode, cancelPick } = useMapControl();
 
   const [query, setQuery] = useState('');
@@ -73,6 +73,8 @@ export default function LocationSearchInput({ value, onPick }) {
   const choose = (place) => {
     onPick({
       name: place.name,
+      nameLocal: place.nameLocal,
+      addressLocal: place.addressLocal,
       address: place.address,
       lng: place.lng,
       lat: place.lat,
@@ -107,7 +109,7 @@ export default function LocationSearchInput({ value, onPick }) {
           value={query}
           onChange={handleChange}
           onFocus={() => setOpen(true)}
-          placeholder={ready ? '장소 검색 (예: 外滩, 東京タワー)' : '지도 키가 없어 검색할 수 없습니다'}
+          placeholder={ready ? '장소 검색 (예: 外滩)' : '고덕지도에 연결되면 검색할 수 있습니다'}
           disabled={!ready}
           aria-label="장소 검색"
         />

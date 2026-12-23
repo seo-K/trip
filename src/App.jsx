@@ -1,22 +1,16 @@
 import { SettingsProvider, useSettings } from './context/SettingsContext.jsx';
 import { TripProvider } from './context/TripContext.jsx';
 import { MapControlProvider } from './context/MapContext.jsx';
+import { PlannerProvider } from './context/PlannerContext.jsx';
 import AppLayout from './components/layout/AppLayout.jsx';
 import SettingsModal from './components/settings/SettingsModal.jsx';
 
-/**
- * The settings modal is rendered over the app rather than instead of it: with no
- * keys the map can't load, but the itinerary sidebar still works, so the modal is
- * only forced (non-dismissible) on the very first visit.
- */
 function AppShell() {
-  const { hasKeys, isSettingsOpen } = useSettings();
-  const showSettings = isSettingsOpen || !hasKeys;
-
+  const { isSettingsOpen } = useSettings();
   return (
     <>
       <AppLayout />
-      {showSettings && <SettingsModal dismissible={hasKeys} />}
+      {isSettingsOpen && <SettingsModal />}
     </>
   );
 }
@@ -26,7 +20,9 @@ export default function App() {
     <SettingsProvider>
       <TripProvider>
         <MapControlProvider>
-          <AppShell />
+          <PlannerProvider>
+            <AppShell />
+          </PlannerProvider>
         </MapControlProvider>
       </TripProvider>
     </SettingsProvider>

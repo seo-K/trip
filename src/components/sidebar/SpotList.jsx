@@ -18,22 +18,23 @@ export default function SpotList({ trip, day, startSeq, isFirstDay, isLastDay })
       items={spots.map((s) => s.id)}
       strategy={verticalListSortingStrategy}
     >
-      <div
+      <ol
         ref={setNodeRef}
         className={`${styles.list} ${isOver && spots.length === 0 ? styles.dropTarget : ''}`}
       >
-        {spots.length === 0 && <p className={styles.emptyDay}>아직 등록된 장소가 없습니다</p>}
+        {spots.length === 0 && <li className={styles.emptyDay}>아직 담은 장소가 없습니다</li>}
 
         {spots.map((spot, i) =>
           editingId === spot.id ? (
-            <SpotForm
-              key={spot.id}
-              trip={trip}
-              day={day}
-              spot={spot}
-              onDone={() => setEditingId(null)}
-              onCancel={() => setEditingId(null)}
-            />
+            <li key={spot.id}>
+              <SpotForm
+                trip={trip}
+                day={day}
+                spot={spot}
+                onDone={() => setEditingId(null)}
+                onCancel={() => setEditingId(null)}
+              />
+            </li>
           ) : (
             <SpotCard
               key={spot.id}
@@ -50,7 +51,7 @@ export default function SpotList({ trip, day, startSeq, isFirstDay, isLastDay })
             />
           ),
         )}
-      </div>
+      </ol>
     </SortableContext>
   );
 }

@@ -8,13 +8,16 @@
   --color-border-strong: #ccd1d9;
 
   --color-text: #1c1f24;
-  --color-text-muted: #6b7280;
+  --color-text-muted: #616975;
   --color-text-faint: #9aa1ac;
 
   --color-accent: #3b82f6;
   --color-accent-hover: #2f6fd8;
+  /* 흰 글자를 얹는 버튼 배경 */
+  --color-accent-strong: #1f63d6;
+  --color-accent-stronger: #1a54b8;
   --color-accent-soft: #e8f0fe;
-  --color-danger: #e5484d;
+  --color-danger: #d3383d;
   --color-danger-soft: #fdecec;
   --color-success: #16a34a;
 

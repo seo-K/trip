@@ -1,6 +1,8 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "ignorePatterns": ["basic", "dist"],
   "plugins": ["react", "oxc"],
+  "globals": { "__AMAP_KEY__": "readonly" },
   "rules": {
     "react/rules-of-hooks": "error",
     "react/only-export-components": ["warn", { "allowConstantExport": true }]

@@ -1,34 +1,27 @@
 import { createContext, useCallback, useContext, useMemo, useState } from 'react';
 import { loadSettings, saveSettings, clearSettings } from '../data/storage.js';
+import { resolveAmapCredentials } from '../amap/credentials.js';
 
 const SettingsContext = createContext(null);
 
-const ENV_KEY = import.meta.env.VITE_AMAP_KEY ?? '';
-const ENV_SECURITY = import.meta.env.VITE_AMAP_SECURITY_CODE ?? '';
-
-/**
- * Resolves the Amap credentials. Precedence: values saved in the in-app Settings
- * screen (localStorage) win over `.env`, so a user can override a build-time key
- * without rebuilding.
- */
-function resolveKeys() {
-  const stored = loadSettings();
-  const key = stored?.key?.trim() || ENV_KEY.trim();
-  const securityCode = stored?.securityCode?.trim() || ENV_SECURITY.trim();
-  return {
-    key,
-    securityCode,
-    source: stored?.key?.trim() ? 'localStorage' : ENV_KEY.trim() ? 'env' : 'none',
-  };
-}
+const ENV_KEYS = {
+  key: import.meta.env.VITE_AMAP_KEY,
+  securityCode: import.meta.env.VITE_AMAP_SECURITY_CODE,
+};
 
 export function SettingsProvider({ children }) {
+  const [saved] = useState(loadSettings);
   // Resolved once per page load. The Amap SDK can only be initialised once per
   // document, so changing keys reloads the page rather than mutating this.
-  const [resolved] = useState(resolveKeys);
+  const [credentials] = useState(() =>
+    resolveAmapCredentials({
+      saved,
+      env: ENV_KEYS,
+      deployedKey: __AMAP_KEY__,
+      origin: window.location.origin,
+    }),
+  );
   const [isSettingsOpen, setSettingsOpen] = useState(false);
-
-  const hasKeys = Boolean(resolved.key && resolved.securityCode);
 
   /**
    * Saves new credentials and reloads. The reload is required, not lazy:
@@ -40,7 +33,7 @@ export function SettingsProvider({ children }) {
     window.location.reload();
   }, []);
 
-  /** Drops the localStorage override so `.env` values apply again. */
+  /** 이 브라우저에 저장한 키를 지우고 배포에 넣은 키를 다시 쓴다. */
   const resetKeys = useCallback(() => {
     clearSettings();
     window.location.reload();
@@ -48,16 +41,15 @@ export function SettingsProvider({ children }) {
 
   const value = useMemo(
     () => ({
-      ...resolved,
-      hasKeys,
-      envKeyPresent: Boolean(ENV_KEY.trim() && ENV_SECURITY.trim()),
+      credentials,
+      savedKeys: { key: saved?.key ?? '', securityCode: saved?.securityCode ?? '' },
       isSettingsOpen,
       openSettings: () => setSettingsOpen(true),
       closeSettings: () => setSettingsOpen(false),
       saveKeys,
       resetKeys,
     }),
-    [resolved, hasKeys, isSettingsOpen, saveKeys, resetKeys],
+    [credentials, saved, isSettingsOpen, saveKeys, resetKeys],
   );
 
   return <SettingsContext.Provider value={value}>{children}</SettingsContext.Provider>;

@@ -6,11 +6,18 @@ import styles from './SettingsModal.module.css';
 
 const CONSOLE_URL = 'https://console.amap.com/dev/key/app';
 
-export default function SettingsModal({ dismissible = true }) {
-  const { key, securityCode, source, envKeyPresent, closeSettings, saveKeys, resetKeys } =
-    useSettings();
+const SOURCE_TEXT = {
+  saved: '현재 이 브라우저에 저장된 키를 사용 중입니다.',
+  env: '현재 .env 파일의 키를 사용 중입니다.',
+  deployed: '현재 사이트에 등록된 키를 사용 중입니다. 따로 입력하지 않아도 됩니다.',
+  none: '아직 설정된 키가 없습니다.',
+};
 
-  const [form, setForm] = useState({ key, securityCode });
+export default function SettingsModal() {
+  const { credentials, savedKeys, closeSettings, saveKeys, resetKeys } = useSettings();
+  const source = credentials?.source ?? 'none';
+
+  const [form, setForm] = useState(savedKeys);
   const [error, setError] = useState('');
 
   const update = (field) => (e) => setForm((prev) => ({ ...prev, [field]: e.target.value }));
@@ -29,7 +36,7 @@ export default function SettingsModal({ dismissible = true }) {
     <Modal
       title="Amap 지도 키 설정"
       subtitle="고덕 지도(Amap)를 표시하려면 API 키가 필요합니다. 키는 이 브라우저에만 저장됩니다."
-      onClose={dismissible ? closeSettings : undefined}
+      onClose={closeSettings}
     >
       <form className={styles.form} onSubmit={handleSubmit}>
         <div className={styles.notice}>
@@ -83,29 +90,24 @@ export default function SettingsModal({ dismissible = true }) {
 
         <div className={styles.notice}>
           <strong className={styles.noticeTitle}>보안 안내</strong>
-          브라우저에서 사용하는 보안 키는 개발자 도구로 확인할 수 있습니다. 공개 서비스로
-          배포한다면 Amap이 권장하는 백엔드 프록시(serviceHost) 방식을 사용하세요. 개인용으로
-          쓰는 경우에는 이대로 두어도 괜찮습니다.
+          여기에 입력한 보안 키는 이 브라우저에만 저장되고 개발자 도구로 볼 수 있습니다. 함께 쓰는
+          컴퓨터에서는 저장하지 않는 것이 좋습니다.
         </div>
 
         <p className={styles.source}>
-          {source === 'localStorage' && '현재 이 브라우저에 저장된 키를 사용 중입니다.'}
-          {source === 'env' && '현재 .env 파일의 키를 사용 중입니다.'}
-          {source === 'none' && '아직 설정된 키가 없습니다.'}
+          {SOURCE_TEXT[source]}
         </p>
 
-        <div className={`${styles.actions} ${envKeyPresent ? styles.actionsSpread : ''}`}>
-          {envKeyPresent && source === 'localStorage' && (
+        <div className={`${styles.actions} ${source === 'saved' ? styles.actionsSpread : ''}`}>
+          {source === 'saved' && (
             <Button variant="danger" size="sm" onClick={resetKeys}>
-              .env 값으로 되돌리기
+              저장한 키 지우기
             </Button>
           )}
           <div className={styles.actions}>
-            {dismissible && (
-              <Button variant="ghost" onClick={closeSettings}>
-                취소
-              </Button>
-            )}
+            <Button variant="ghost" onClick={closeSettings}>
+              취소
+            </Button>
             <Button variant="primary" type="submit">
               저장하고 새로고침
             </Button>

@@ -1,7 +1,7 @@
 import styles from './Button.module.css';
 
 /**
- * @param {{variant?: 'primary'|'secondary'|'ghost'|'danger', size?: 'sm'|'icon', block?: boolean}} props
+ * @param {{variant?: 'primary'|'secondary'|'ghost'|'danger', size?: 'sm'|'lg'|'icon', block?: boolean}} props
  */
 export default function Button({
   variant = 'secondary',
