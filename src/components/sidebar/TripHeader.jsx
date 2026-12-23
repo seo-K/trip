@@ -6,7 +6,7 @@ import { formatShortDate } from '../../utils/date.js';
 import Button from '../ui/Button.jsx';
 import styles from './TripHeader.module.css';
 
-export default function TripHeader({ onCreate }) {
+export default function TripHeader({ onCreate, onBooking }) {
   const { trips, activeTrip, activeTripId, dispatch } = useTrips();
 
   const handleDelete = async () => {
@@ -39,6 +39,11 @@ export default function TripHeader({ onCreate }) {
         <Button size="sm" onClick={onCreate}>
           + 새 여행
         </Button>
+        {activeTrip && (
+          <Button size="sm" onClick={onBooking}>
+            예약 사진
+          </Button>
+        )}
       </div>
 
       {activeTrip && (

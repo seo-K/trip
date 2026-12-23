@@ -15,10 +15,11 @@ const HANGUL = /[가-힣]/;
  * Amap POIs, or click "지도에서 선택" and pick a point on the map
  * (reverse-geocoded into an address).
  *
- * @param {{value: {name, address, lng, lat}, onPick: (loc) => void, cityId?: string, suggestion?: object}} props
+ * @param {{value: {name, address, lng, lat}, onPick: (loc) => void, cityId?: string, suggestion?: object, canPickOnMap?: boolean}} props
  *   suggestion: 위치를 비워 두면 저장할 때 대신 들어갈 장소
+ *   canPickOnMap: 창이 지도를 가려 지도를 누를 수 없는 곳에서는 false
  */
-export default function LocationSearchInput({ value, onPick, cityId, suggestion }) {
+export default function LocationSearchInput({ value, onPick, cityId, suggestion, canPickOnMap = true }) {
   const { credentials } = useSettings();
   // Cheap: the loader is a module-level singleton, so this returns the already
   // resolved SDK rather than loading it a second time.
@@ -125,9 +126,11 @@ export default function LocationSearchInput({ value, onPick, cityId, suggestion 
           placeholder="장소 검색 (예: 예원, 外滩)"
           aria-label="장소 검색"
         />
-        <Button variant={pickMode ? 'primary' : 'secondary'} onClick={handleMapPick} disabled={!ready}>
-          {pickMode ? '선택 중…' : '지도에서 선택'}
-        </Button>
+        {canPickOnMap && (
+          <Button variant={pickMode ? 'primary' : 'secondary'} onClick={handleMapPick} disabled={!ready}>
+            {pickMode ? '선택 중…' : '지도에서 선택'}
+          </Button>
+        )}
       </div>
 
       {open && query.trim() && (
@@ -136,7 +139,7 @@ export default function LocationSearchInput({ value, onPick, cityId, suggestion 
           {!searching && results.length === 0 && (
             <p className={styles.status}>
               {ready
-                ? '검색 결과가 없습니다. 중국어 이름으로 찾거나 지도에서 직접 선택해 보세요.'
+                ? `검색 결과가 없습니다. 중국어 이름으로 찾${canPickOnMap ? '거나 지도에서 직접 선택해 ' : '아 '}보세요.`
                 : '저장된 장소에 없습니다. 고덕지도에 연결되면 더 찾을 수 있습니다.'}
             </p>
           )}

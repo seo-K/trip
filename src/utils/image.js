@@ -38,7 +38,7 @@ export async function downscaleImage(file, maxDim = MAX_DIMENSION, quality = JPE
 }
 
 /** createImageBitmap where available, else an <img> + object URL fallback. */
-async function loadBitmap(file) {
+export async function loadBitmap(file) {
   if (typeof createImageBitmap === 'function') {
     try {
       return await createImageBitmap(file);

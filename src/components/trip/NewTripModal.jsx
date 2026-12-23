@@ -12,7 +12,7 @@ import styles from './NewTripModal.module.css';
  * 공항을 자동으로 넣는다. 동선이 대부분 "공항 → 숙소 → ... → 숙소 → 공항"이라
  * 매번 손으로 넣지 않아도 되게 하려는 목적.
  */
-export default function NewTripModal({ onClose }) {
+export default function NewTripModal({ onClose, onBooking }) {
   const { dispatch } = useTrips();
 
   const [cityId, setCityId] = useState(CITIES[0].id);
@@ -76,6 +76,11 @@ export default function NewTripModal({ onClose }) {
       onClose={onClose}
     >
       <form className={styles.form} onSubmit={handleSubmit}>
+        <div className={styles.booking}>
+          <p className={styles.bookingText}>항공권이나 숙소 예약 캡처가 있으면 사진으로 채울 수 있습니다.</p>
+          <Button onClick={onBooking}>예약 사진으로 채우기</Button>
+        </div>
+
         <div className={styles.field}>
           <span className={styles.label}>도시</span>
           <div className={styles.cityGrid}>
@@ -156,6 +161,7 @@ export default function NewTripModal({ onClose }) {
           <LocationSearchInput
             value={lodging}
             cityId={cityId}
+            canPickOnMap={false}
             onPick={(loc) =>
               setLodging((prev) => ({
                 ...prev,
