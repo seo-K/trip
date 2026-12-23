@@ -2,6 +2,7 @@ import { createTrip, createDay, createSpot, applyTripDates } from '../data/model
 import { getCity, defaultGateway, getGateway, gatewayToSpot } from '../data/cities.js';
 import { getPlace, placeToSpot } from '../data/places.js';
 import { placeIdsIn } from '../data/tripPlaces.js';
+import { applyBooking } from '../booking/applyBooking.js';
 
 /** Reassigns contiguous 0-based `order` values after any insert/remove/move. */
 function reindexSpots(spots) {
@@ -148,6 +149,18 @@ export function tripReducer(state, action) {
           : [...trip.days, createDay({ spots })];
         return applyTripDates({ ...trip, days });
       });
+    }
+
+    /** 예약 사진에서 읽은 항공편과 숙소를 넣는다. tripId가 없으면 새 여행을 만든다. */
+    case 'APPLY_BOOKING': {
+      const { tripId, cityId, booking } = action;
+      if (tripId) return mapTrip(state, tripId, (trip) => applyBooking(trip, booking));
+      const city = getCity(cityId);
+      const trip = applyBooking(
+        createTrip({ name: city ? `${city.name} 여행` : '새 여행', cityId, days: [] }),
+        booking,
+      );
+      return { trips: [...state.trips, trip], activeTripId: trip.id };
     }
 
     /** 숙소 정보 수정. */

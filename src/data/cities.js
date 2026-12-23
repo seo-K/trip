@@ -53,7 +53,7 @@ export const CITIES = [
       {
         id: 'SHA',
         name: '상하이 훙차오 국제공항',
-        aliases: ['훙차오공항', '홍차오공항'],
+        aliases: ['훙차오공항', '홍차오공항', 'Hongqiao'],
         nameLocal: '上海虹桥国际机场',
         lng: 121.339775,
         lat: 31.196029,
@@ -162,7 +162,7 @@ export const CITIES = [
       {
         id: 'PKX',
         name: '베이징 다싱 국제공항',
-        aliases: ['다싱공항'],
+        aliases: ['다싱공항', 'Daxing'],
         nameLocal: '北京大兴国际机场',
         lng: 116.429172,
         lat: 39.510561,
@@ -231,7 +231,7 @@ export const CITIES = [
       {
         id: 'CTU',
         name: '청두 솽류 국제공항',
-        aliases: ['솽류공항'],
+        aliases: ['솽류공항', 'Shuangliu'],
         nameLocal: '成都双流国际机场',
         lng: 103.951229,
         lat: 30.559807,

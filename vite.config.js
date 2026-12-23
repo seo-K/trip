@@ -1,14 +1,19 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
+import { OCR_BASE, ocrAssets } from './vite/ocrAssets.js';
 
 // https://vite.dev/config/
 export default defineConfig({
   // AMAP_KEY는 브라우저에 공개되는 값이다. 보안 키(AMAP_SECURITY_CODE)는 여기서 읽지 않는다.
-  define: { __AMAP_KEY__: JSON.stringify(process.env.AMAP_KEY?.trim() ?? '') },
+  define: {
+    __AMAP_KEY__: JSON.stringify(process.env.AMAP_KEY?.trim() ?? ''),
+    __OCR_BASE__: JSON.stringify(OCR_BASE),
+  },
   worker: { format: 'es' },
   plugins: [
     react(),
+    ocrAssets(),
     VitePWA({
       registerType: 'autoUpdate',
       manifest: {
@@ -30,7 +35,15 @@ export default defineConfig({
         // 지도 데이터와 글꼴까지 첫 방문 때 모두 저장해야 현지에서 오프라인으로 열린다.
         globPatterns: ['**/*.{html,js,css,svg,png,webp,json,pbf,pmtiles}'],
         // 이 빌드 다음에 만들어지는 개편 전 화면은 저장하지 않는다.
-        globIgnores: ['basic/**'],
+        // 글자 인식 파일은 커서, 예약 사진을 처음 읽을 때 받아 저장한다.
+        globIgnores: ['basic/**', 'ocr/**'],
+        runtimeCaching: [
+          {
+            urlPattern: ({ sameOrigin, url }) => sameOrigin && url.pathname.startsWith('/ocr/'),
+            handler: 'CacheFirst',
+            options: { cacheName: 'ocr', cacheableResponse: { statuses: [200] } },
+          },
+        ],
         navigateFallbackDenylist: [/^\/basic(\/|$)/, /^\/_AMapService/, /^\/\.netlify/],
         maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
       },

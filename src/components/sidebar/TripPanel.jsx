@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { useTrips } from '../../context/TripContext.jsx';
 import { usePlanner } from '../../context/PlannerContext.jsx';
 import { countSpots } from '../../data/tripPlaces.js';
@@ -9,15 +9,19 @@ import TripHeader from './TripHeader.jsx';
 import DayList from './DayList.jsx';
 import styles from './TripPanel.module.css';
 
+const BookingModal = lazy(() => import('../booking/BookingModal.jsx'));
+
 export default function TripPanel() {
   const { activeTrip } = useTrips();
   const { openCourseList } = usePlanner();
-  const [creating, setCreating] = useState(false);
-  const openForm = () => setCreating(true);
+  const [openModal, setOpenModal] = useState(null);
+  const openForm = () => setOpenModal('trip');
+  const openBooking = () => setOpenModal('booking');
+  const closeModal = () => setOpenModal(null);
 
   return (
     <Panel>
-      <TripHeader onCreate={openForm} />
+      <TripHeader onCreate={openForm} onBooking={openBooking} />
 
       {countSpots(activeTrip) === 0 && (
         <section className={styles.start}>
@@ -31,12 +35,18 @@ export default function TripPanel() {
               추천 코스 고르기
             </Button>
             {!activeTrip && <Button onClick={openForm}>직접 짜기</Button>}
+            <Button onClick={openBooking}>예약 사진으로 채우기</Button>
           </div>
         </section>
       )}
 
       {activeTrip && <DayList trip={activeTrip} />}
-      {creating && <NewTripModal onClose={() => setCreating(false)} />}
+      {openModal === 'trip' && <NewTripModal onClose={closeModal} onBooking={openBooking} />}
+      {openModal === 'booking' && (
+        <Suspense fallback={null}>
+          <BookingModal onClose={closeModal} />
+        </Suspense>
+      )}
     </Panel>
   );
 }
