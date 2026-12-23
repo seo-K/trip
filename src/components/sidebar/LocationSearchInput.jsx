@@ -1,19 +1,24 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSettings } from '../../context/SettingsContext.jsx';
 import { useAmapLoader } from '../../amap/useAmapLoader.js';
 import { searchPlaces, searchPOI } from '../../amap/geocode.js';
 import { useMapControl } from '../../context/MapContext.jsx';
+import { searchKnownPlaces } from '../../data/placeSearch.js';
 import { debounce } from '../../utils/debounce.js';
 import Button from '../ui/Button.jsx';
 import styles from './LocationSearchInput.module.css';
 
+const HANGUL = /[가-힣]/;
+
 /**
- * Location picker: type to search Amap POIs, or click "지도에서 선택" and pick a
- * point on the map (reverse-geocoded into an address).
+ * Location picker: type to search known places (Korean names, works offline) and
+ * Amap POIs, or click "지도에서 선택" and pick a point on the map
+ * (reverse-geocoded into an address).
  *
- * @param {{value: {name, address, lng, lat}, onPick: (loc) => void}} props
+ * @param {{value: {name, address, lng, lat}, onPick: (loc) => void, cityId?: string, suggestion?: object}} props
+ *   suggestion: 위치를 비워 두면 저장할 때 대신 들어갈 장소
  */
-export default function LocationSearchInput({ value, onPick }) {
+export default function LocationSearchInput({ value, onPick, cityId, suggestion }) {
   const { credentials } = useSettings();
   // Cheap: the loader is a module-level singleton, so this returns the already
   // resolved SDK rather than loading it a second time.
@@ -21,12 +26,19 @@ export default function LocationSearchInput({ value, onPick }) {
   const { startPick, pickMode, cancelPick } = useMapControl();
 
   const [query, setQuery] = useState('');
-  const [results, setResults] = useState([]);
+  const [amapFound, setAmapFound] = useState({ query: '', places: [] });
   const [searching, setSearching] = useState(false);
   const [open, setOpen] = useState(false);
   const wrapperRef = useRef(null);
 
   const ready = status === 'ready' && AMap;
+  const known = useMemo(() => searchKnownPlaces(query, cityId), [query, cityId]);
+  // 늦게 도착한 이전 검색 결과는 쓰지 않는다.
+  const amapResults = amapFound.query === query ? amapFound.places : [];
+  const results = [
+    ...known,
+    ...amapResults.filter((found) => !known.some((place) => place.nameLocal === found.nameLocal)),
+  ];
 
   // One debounced searcher per AMap instance, cancelled on unmount.
   const runSearch = useRef(null);
@@ -38,7 +50,7 @@ export default function LocationSearchInput({ value, onPick }) {
       let found = await searchPlaces(AMap, keyword);
       // AutoComplete misses full place names sometimes; fall back to POI search.
       if (found.length === 0) found = await searchPOI(AMap, keyword);
-      setResults(found);
+      setAmapFound({ query: keyword, places: found });
       setSearching(false);
     }, 350);
 
@@ -53,8 +65,9 @@ export default function LocationSearchInput({ value, onPick }) {
     const next = e.target.value;
     setQuery(next);
     setOpen(true);
-    if (!next.trim()) {
-      setResults([]);
+    // 고덕은 한국어 지명을 잘 모른다. 준비된 장소가 있으면 엉뚱한 결과를 섞지 않는다.
+    if (!next.trim() || (HANGUL.test(next) && searchKnownPlaces(next, cityId).length > 0)) {
+      runSearch.current?.cancel();
       setSearching(false);
       return;
     }
@@ -73,6 +86,7 @@ export default function LocationSearchInput({ value, onPick }) {
   const choose = (place) => {
     onPick({
       name: place.name,
+      placeId: place.placeId,
       nameLocal: place.nameLocal,
       addressLocal: place.addressLocal,
       address: place.address,
@@ -80,7 +94,6 @@ export default function LocationSearchInput({ value, onPick }) {
       lat: place.lat,
     });
     setQuery('');
-    setResults([]);
     setOpen(false);
   };
 
@@ -109,8 +122,7 @@ export default function LocationSearchInput({ value, onPick }) {
           value={query}
           onChange={handleChange}
           onFocus={() => setOpen(true)}
-          placeholder={ready ? '장소 검색 (예: 外滩)' : '고덕지도에 연결되면 검색할 수 있습니다'}
-          disabled={!ready}
+          placeholder="장소 검색 (예: 예원, 外滩)"
           aria-label="장소 검색"
         />
         <Button variant={pickMode ? 'primary' : 'secondary'} onClick={handleMapPick} disabled={!ready}>
@@ -122,20 +134,26 @@ export default function LocationSearchInput({ value, onPick }) {
         <div className={styles.results}>
           {searching && <p className={styles.status}>검색 중…</p>}
           {!searching && results.length === 0 && (
-            <p className={styles.status}>검색 결과가 없습니다. 지도에서 직접 선택해 보세요.</p>
+            <p className={styles.status}>
+              {ready
+                ? '검색 결과가 없습니다. 중국어 이름으로 찾거나 지도에서 직접 선택해 보세요.'
+                : '저장된 장소에 없습니다. 고덕지도에 연결되면 더 찾을 수 있습니다.'}
+            </p>
           )}
-          {!searching &&
-            results.map((place) => (
-              <button
-                key={place.id}
-                type="button"
-                className={styles.result}
-                onClick={() => choose(place)}
-              >
-                <span className={styles.resultName}>{place.name}</span>
-                {place.address && <span className={styles.resultAddress}>{place.address}</span>}
-              </button>
-            ))}
+          {results.map((place) => (
+            <button
+              key={place.id}
+              type="button"
+              className={styles.result}
+              onClick={() => choose(place)}
+            >
+              <span className={styles.resultName}>
+                {place.name}
+                {place.nameLocal !== place.name && <span lang="zh"> {place.nameLocal}</span>}
+              </span>
+              {place.address && <span className={styles.resultAddress}>{place.address}</span>}
+            </button>
+          ))}
         </div>
       )}
 
@@ -148,7 +166,9 @@ export default function LocationSearchInput({ value, onPick }) {
         </div>
       ) : (
         <p className={styles.disabledHint}>
-          위치를 지정하지 않아도 저장되지만, 지도에는 표시되지 않습니다.
+          {suggestion
+            ? `저장하면 ${suggestion.nameLocal} 위치로 지정됩니다.`
+            : '위치를 지정하지 않아도 저장되지만, 지도에는 표시되지 않습니다.'}
         </p>
       )}
     </div>

@@ -11,6 +11,7 @@
  * @typedef {Object} Gateway
  * @property {string} id
  * @property {string} name        한국어 표시명
+ * @property {string[]} [aliases] 같은 곳을 부르는 다른 한국어 이름. 검색에 쓴다.
  * @property {string} nameLocal   중국어 원본 (택시 기사에게 보여주는 이름)
  * @property {number} lng
  * @property {number} lat
@@ -37,8 +38,79 @@ export const CITIES = [
     nameLocal: '上海',
     lng: 121.473667,
     lat: 31.230525,
-    // 공항 좌표를 고덕에서 확인하면 추가한다. 비어 있으면 공항을 자동으로 넣지 않는다.
-    gateways: [],
+    gateways: [
+      {
+        id: 'PVG',
+        name: '상하이 푸둥 국제공항',
+        aliases: ['푸둥공항', '푸동공항', '상하이공항'],
+        nameLocal: '上海浦东国际机场',
+        lng: 121.808682,
+        lat: 31.142267,
+        address: '浦东新区迎宾大道6000号',
+        kind: 'airport',
+        primary: true,
+      },
+      {
+        id: 'SHA',
+        name: '상하이 훙차오 국제공항',
+        aliases: ['훙차오공항', '홍차오공항'],
+        nameLocal: '上海虹桥国际机场',
+        lng: 121.339775,
+        lat: 31.196029,
+        address: '长宁区虹桥路2550号',
+        kind: 'airport',
+      },
+      {
+        id: 'shanghai-hongqiao',
+        name: '상하이훙차오역',
+        aliases: ['훙차오역', '홍차오역'],
+        nameLocal: '上海虹桥站',
+        lng: 121.320081,
+        lat: 31.193964,
+        address: '闵行区申贵路1500号',
+        kind: 'station',
+      },
+    ],
+  },
+  {
+    id: 'jinan',
+    name: '지난',
+    nameLocal: '济南',
+    lng: 117.022086,
+    lat: 36.661373,
+    gateways: [
+      {
+        id: 'TNA',
+        name: '지난 야오창 국제공항',
+        aliases: ['지난공항', '야오창공항'],
+        nameLocal: '济南遥墙国际机场',
+        lng: 117.211395,
+        lat: 36.850971,
+        address: '历城区机场路1号',
+        kind: 'airport',
+        primary: true,
+      },
+      {
+        id: 'jinan-station',
+        name: '지난역',
+        aliases: ['제남역'],
+        nameLocal: '济南站',
+        lng: 116.990536,
+        lat: 36.671528,
+        address: '天桥区车站街19号',
+        kind: 'station',
+      },
+      {
+        id: 'jinan-west',
+        name: '지난서역',
+        aliases: ['지난시역'],
+        nameLocal: '济南西站',
+        lng: 116.891331,
+        lat: 36.668846,
+        address: '槐荫区齐鲁大道6号',
+        kind: 'station',
+      },
+    ],
   },
   {
     id: 'qingdao',
@@ -50,6 +122,7 @@ export const CITIES = [
       {
         id: 'TAO',
         name: '칭다오 자오둥 국제공항',
+        aliases: ['칭다오공항'],
         nameLocal: '青岛胶东国际机场',
         lng: 120.093925,
         lat: 36.360083,
@@ -78,6 +151,7 @@ export const CITIES = [
       {
         id: 'PEK',
         name: '베이징 서우두 국제공항',
+        aliases: ['서우두공항'],
         nameLocal: '北京首都国际机场',
         lng: 116.602545,
         lat: 40.080213,
@@ -88,6 +162,7 @@ export const CITIES = [
       {
         id: 'PKX',
         name: '베이징 다싱 국제공항',
+        aliases: ['다싱공항'],
         nameLocal: '北京大兴国际机场',
         lng: 116.429172,
         lat: 39.510561,
@@ -106,6 +181,36 @@ export const CITIES = [
     ],
   },
   {
+    id: 'harbin',
+    name: '하얼빈',
+    nameLocal: '哈尔滨',
+    lng: 126.627215,
+    lat: 45.770125,
+    gateways: [
+      {
+        id: 'HRB',
+        name: '하얼빈 타이핑 국제공항',
+        aliases: ['하얼빈공항', '타이핑공항'],
+        nameLocal: '哈尔滨太平国际机场',
+        lng: 126.241474,
+        lat: 45.611938,
+        address: '道里区迎宾路',
+        kind: 'airport',
+        primary: true,
+      },
+      {
+        id: 'harbin-station',
+        name: '하얼빈역',
+        aliases: ['하얼빈기차역'],
+        nameLocal: '哈尔滨站',
+        lng: 126.63269,
+        lat: 45.761621,
+        address: '南岗区铁路街1号',
+        kind: 'station',
+      },
+    ],
+  },
+  {
     id: 'chengdu',
     name: '청두',
     nameLocal: '成都',
@@ -115,6 +220,7 @@ export const CITIES = [
       {
         id: 'TFU',
         name: '청두 톈푸 국제공항',
+        aliases: ['톈푸공항'],
         nameLocal: '成都天府国际机场',
         lng: 104.446518,
         lat: 30.308016,
@@ -125,6 +231,7 @@ export const CITIES = [
       {
         id: 'CTU',
         name: '청두 솽류 국제공항',
+        aliases: ['솽류공항'],
         nameLocal: '成都双流国际机场',
         lng: 103.951229,
         lat: 30.559807,

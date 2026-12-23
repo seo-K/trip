@@ -20,6 +20,7 @@ export function buildMarkerElement(spot, { active = false } = {}) {
   el.className = [
     'trip-marker',
     spot.preview && 'trip-marker--preview',
+    spot.compact && 'trip-marker--compact',
     active && 'trip-marker--active',
   ]
     .filter(Boolean)

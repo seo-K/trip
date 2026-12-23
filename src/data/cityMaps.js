@@ -13,8 +13,14 @@ const CITY_MAPS = {
   },
 };
 
-export function getCityMap(cityId) {
-  return CITY_MAPS[cityId] ?? null;
+/** 그림이 없는 도시는 배경 없이 경로 모양만 그린다. */
+function blankMap(places) {
+  const size = 1e6;
+  return { src: null, width: size, height: size, center: toMapCoord(places[0]), zoom: 13.6 };
+}
+
+export function getCityMap(cityId, places) {
+  return CITY_MAPS[cityId] ?? blankMap(places);
 }
 
 /** 고덕 좌표를 도시 그림 위의 위치로 바꾼다 (웹 메르카토르). */

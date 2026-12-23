@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTrips } from '../../context/TripContext.jsx';
 import { useMapControl } from '../../context/MapContext.jsx';
+import { matchKnownPlace } from '../../data/placeSearch.js';
 import { formatKoreanDate } from '../../utils/date.js';
 import LocationSearchInput from './LocationSearchInput.jsx';
 import PhotoUploader from './PhotoUploader.jsx';
@@ -23,6 +24,7 @@ export default function SpotForm({ trip, day, spot, onDone, onCancel }) {
     nameLocal: spot?.nameLocal ?? '',
     addressLocal: spot?.addressLocal ?? '',
     address: spot?.address ?? '',
+    placeId: spot?.placeId,
     lng: spot?.lng ?? null,
     lat: spot?.lat ?? null,
     notes: spot?.notes ?? '',
@@ -30,6 +32,9 @@ export default function SpotForm({ trip, day, spot, onDone, onCancel }) {
     photos: spot?.photos ?? [],
   }));
   const [error, setError] = useState('');
+
+  // 위치 없이 이름만 적어도 아는 장소면 좌표를 채운다.
+  const suggestion = draft.lng === null ? matchKnownPlace(draft.name, trip.cityId) : null;
 
   const update = (patch) => setDraft((prev) => ({ ...prev, ...patch }));
 
@@ -41,12 +46,14 @@ export default function SpotForm({ trip, day, spot, onDone, onCancel }) {
     }
 
     const patch = {
-      name: draft.name.trim(),
+      placeId: draft.placeId,
       nameLocal: draft.nameLocal.trim(),
       addressLocal: draft.addressLocal,
       address: draft.address,
       lng: draft.lng,
       lat: draft.lat,
+      ...suggestion,
+      name: draft.name.trim(),
       notes: draft.notes,
       // 방문 날짜는 소속된 Day에서 파생된다.
       visitedDate: day.date ?? null,
@@ -73,6 +80,8 @@ export default function SpotForm({ trip, day, spot, onDone, onCancel }) {
         <span className={styles.label}>위치</span>
         <LocationSearchInput
           value={draft}
+          cityId={trip.cityId}
+          suggestion={suggestion}
           onPick={(loc) =>
             update({
               // 표시용 이름은 사용자가 이미 입력했으면 건드리지 않는다.
@@ -82,6 +91,7 @@ export default function SpotForm({ trip, day, spot, onDone, onCancel }) {
               nameLocal: loc.nameLocal || loc.name || '',
               addressLocal: loc.addressLocal || loc.address || '',
               address: loc.address,
+              placeId: loc.placeId,
               lng: loc.lng,
               lat: loc.lat,
             })

@@ -40,11 +40,3 @@ export function saveTrips(trips, activeTripId) {
 export function loadSettings() {
   return readJSON(SETTINGS_KEY, null);
 }
-
-export function saveSettings(settings) {
-  return writeJSON(SETTINGS_KEY, settings);
-}
-
-export function clearSettings() {
-  localStorage.removeItem(SETTINGS_KEY);
-}

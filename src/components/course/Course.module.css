@@ -128,3 +128,45 @@
 .dayPicker p {
   width: 100%;
 }
+
+.cities {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: var(--space-4);
+}
+
+.city {
+  min-height: 34px;
+  padding: 0 14px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  font-weight: 600;
+}
+
+.city:hover {
+  border-color: var(--color-accent);
+}
+
+.cityActive {
+  border-color: var(--color-text);
+  background: var(--color-text);
+  color: #fff;
+}
+
+.kind {
+  margin-top: var(--space-4);
+}
+
+.kindTitle {
+  margin-bottom: var(--space-2);
+  color: var(--color-text-muted);
+  font-weight: 700;
+}
+
+@media (max-width: 860px) {
+  .city {
+    min-height: 40px;
+  }
+}

@@ -35,7 +35,6 @@ export default function CourseDetail({ course }) {
           <span aria-hidden="true">‹</span> 추천 코스 목록
         </button>
         <h2 className={styles.title}>{course.name}</h2>
-        {course.isSample && <p className={styles.lead}>예시 코스입니다.</p>}
         {course.note && <p className={styles.note}>{course.note}</p>}
 
         {days.map((dayPlaces, dayIndex) => (
