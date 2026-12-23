@@ -195,14 +195,35 @@ it('여러 장을 모으고 같은 항공편은 한 번만 남긴다', () => {
   const hotel = parse('베이징 테스트 호텔\n체크인 2027-05-01 체크아웃 2027-05-04');
   const merged = mergeBookings([hotel, flight, flight]);
   expect(merged.flights).toHaveLength(1);
-  expect(merged).toMatchObject({ cityId: 'beijing', lodging: { name: '베이징 테스트 호텔', checkOut: '2027-05-04' } });
+  expect(merged).toMatchObject({ cityId: 'beijing', lodgings: [{ name: '베이징 테스트 호텔', checkOut: '2027-05-04' }] });
+});
+
+describe('숙소 사진 모으기', () => {
+  const read = (...texts) => mergeBookings(texts.map(parse)).lodgings;
+  const first = '베이징 첫째 호텔\n체크인 2027-05-01 체크아웃 2027-05-03';
+
+  it('다른 숙소는 따로 남긴다', () => {
+    const second = '베이징 둘째 호텔\n체크인 2027-05-03 체크아웃 2027-05-05';
+    expect(read(first, second, first).map(({ name }) => name)).toEqual(['베이징 첫째 호텔', '베이징 둘째 호텔']);
+  });
+
+  it('이름과 날짜를 나눠 찍은 사진은 한 숙소로 합친다', () => {
+    expect(read('베이징 첫째 호텔', '체크인 2027-05-01 체크아웃 2027-05-03')).toMatchObject([
+      { name: '베이징 첫째 호텔', checkIn: '2027-05-01', checkOut: '2027-05-03' },
+    ]);
+  });
+
+  it('항공권에 섞인 호텔 광고는 숙소로 넣지 않는다', () => {
+    expect(read('KE 101 ICN → PEK 2027-05-01 08:00 09:10\n베이징 특가 호텔')).toEqual([]);
+  });
 });
 
 describe('일정에 넣기', () => {
   const arrival = { kind: 'arrival', flightNo: 'MU5901', date: '2027-03-12', departTime: '09:40', arriveTime: '11:20', gatewayId: 'PVG' };
   const departure = { kind: 'departure', flightNo: 'MU5902', date: '2027-03-15', departTime: '14:25', arriveTime: '17:25', gatewayId: 'PVG' };
   const lodging = { name: '테스트 호텔', nameLocal: '上海测试大饭店', address: '', addressLocal: '', lng: 121.5, lat: 31.2 };
-  const booking = { flights: [arrival, departure], lodging, checkIn: '2027-03-12', checkOut: '2027-03-15' };
+  const stay = { ...lodging, checkIn: '2027-03-12', checkOut: '2027-03-15' };
+  const booking = { flights: [arrival, departure], lodgings: [stay] };
   const summary = (trip) => trip.days.map((day) => [day.date, day.spots.map((spot) => spot.name)]);
   const apply = (state, action) => tripReducer(state, { type: 'APPLY_BOOKING', ...action });
   const newTrip = () => apply(initialState, { tripId: null, cityId: 'shanghai', booking });
@@ -245,20 +266,28 @@ describe('일정에 넣기', () => {
   });
 
   it('돌아오는 항공편만 있으면 그날을 마지막 날로 본다', () => {
-    const only = { flights: [departure], lodging: null, checkIn: '', checkOut: '' };
+    const only = { flights: [departure], lodgings: [] };
     expect(planTripDates({ startDate: '2027-01-01', dayCount: 4 }, only)).toEqual({ startDate: '2027-03-12', dayCount: 4 });
     expect(planTripDates({ startDate: '2027-03-12', dayCount: 3 }, only)).toEqual({ startDate: '2027-03-12', dayCount: 4 });
+  });
+
+  it('숙소를 옮기는 날에는 두 숙소가 모두 들어간다', () => {
+    const moved = { ...stay, name: '둘째 호텔', nameLocal: '上海第二酒店', checkIn: '2027-03-14' };
+    const lodgings = [{ ...stay, checkOut: '2027-03-14' }, moved];
+    const [trip] = apply(initialState, { tripId: null, cityId: 'shanghai', booking: { flights: [], lodgings } }).trips;
+    expect(summary(trip).map(([, names]) => names)).toEqual([['테스트 호텔'], [], ['테스트 호텔', '둘째 호텔'], ['둘째 호텔']]);
+    expect(trip.lodging).toEqual(lodging);
   });
 
   it('넣을 수 없는 예약을 알려 준다', () => {
     const trip = { startDate: '2027-01-01', dayCount: 0 };
     const problem = (patch) => findBookingProblem(trip, { ...booking, ...patch });
     expect(problem({})).toBe('');
-    expect(problem({ flights: [], lodging: null })).toMatch('하나 이상');
+    expect(problem({ flights: [], lodgings: [] })).toMatch('하나 이상');
     expect(problem({ flights: [{ ...arrival, date: '' }] })).toMatch('항공편 날짜');
-    expect(problem({ checkOut: '2027-03-12' })).toMatch('체크아웃');
+    expect(problem({ lodgings: [{ ...stay, checkOut: '2027-03-12' }] })).toMatch('체크아웃');
     expect(problem({ flights: [arrival, { ...departure, date: '2027-03-01' }] })).toMatch('빠릅니다');
     expect(problem({ flights: [arrival, { ...departure, date: '2027-05-01' }] })).toMatch('30일');
-    expect(problem({ flights: [], checkIn: '', checkOut: '' })).toMatch('체크인');
+    expect(problem({ flights: [], lodgings: [{ ...stay, checkIn: '', checkOut: '' }] })).toMatch('체크인');
   });
 });

@@ -10,52 +10,47 @@ import LodgingFields from './LodgingFields.jsx';
 import styles from './Booking.module.css';
 
 const NEW_TRIP = { startDate: todayISO(), dayCount: 0 };
-const PHOTO_KINDS = {
-  flight: { name: '항공편', other: 'lodging' },
-  lodging: { name: '숙소', other: 'flight' },
-};
 
-/** 채우지 못했거나 다른 칸까지 채웠을 때 알리는 말. */
-function describeResult(target, filled) {
-  const { name, other } = PHOTO_KINDS[target];
-  const otherName = PHOTO_KINDS[other].name;
-  if (filled[target]) return filled[other] ? `사진에 ${otherName} 예약도 있어 함께 채웠습니다.` : '';
-  if (filled[other]) return `${otherName} 예약 사진이어서 ${otherName} 칸에 채웠습니다.`;
-  return `사진에서 ${name} 예약을 찾지 못했습니다. 다른 사진을 고르거나 직접 입력해 주세요.`;
+/** 사진에서 무엇을 채웠는지 알리는 말. */
+function describeResult(booking, added) {
+  const parts = [
+    added.flights > 0 && `항공편 ${added.flights}개`,
+    added.lodgings > 0 && `숙소 ${added.lodgings}곳`,
+  ].filter(Boolean);
+  if (parts.length > 0) return `찾은 예약: ${parts.join(', ')}. 잘못 읽은 글자가 없는지 확인해 주세요.`;
+  if (booking.flights.length > 0 || booking.lodgings.length > 0) {
+    return '이미 채운 예약이어서 빈칸만 채웠습니다.';
+  }
+  return '사진에서 항공편이나 숙소를 찾지 못했습니다. 다른 사진을 고르거나 직접 입력해 주세요.';
 }
 
 /**
- * 항공편과 숙소 사진을 각각 읽고, 읽은 내용을 고쳐 일정에 넣는 화면.
+ * 예약 사진을 읽어 항공편과 숙소를 채우고, 고친 다음 일정에 넣는 화면.
  * @param {{activeTrip: object|null, onSave: Function}} props
  */
 export default function BookingForm({ activeTrip, onSave }) {
   const draft = useBookingDraft(activeTrip?.cityId);
-  const { cityId, flights, lodging, stay } = draft;
+  const { cityId, flights, lodgings } = draft;
   const [isNewTrip, setIsNewTrip] = useState(!activeTrip);
-  const [readingCount, setReadingCount] = useState(0);
+  const [isReading, setIsReading] = useState(false);
   const [texts, setTexts] = useState([]);
   const [error, setError] = useState('');
 
-  const isFilled = flights.length > 0 || Boolean(lodging);
+  const isFilled = flights.length > 0 || lodgings.length > 0;
   const entry = {
     flights,
-    lodging: lodging && { ...lodging, name: lodging.name.trim() },
-    ...stay,
+    lodgings: lodgings.map((lodging) => ({ ...lodging, name: lodging.name.trim() })),
   };
   const target = isNewTrip
     ? NEW_TRIP
     : { startDate: activeTrip.startDate, dayCount: activeTrip.days.length };
   const plan = planTripDates(target, entry);
-  const problem =
-    entry.lodging && !entry.lodging.name
-      ? '숙소 이름을 입력하거나 숙소를 빼 주세요.'
-      : findBookingProblem(target, entry);
+  const problem = findBookingProblem(target, entry);
   const movesTrip = !isNewTrip && plan && plan.startDate !== activeTrip.startDate;
 
-  const handleReadingChange = (isReading) => setReadingCount((count) => count + (isReading ? 1 : -1));
-  const handleRead = (kind) => (result) => {
-    if (result.text) setTexts((prev) => [...prev, result.text]);
-    return describeResult(kind, draft.fill(kind, result.booking));
+  const handleRead = ({ booking, text }) => {
+    if (text) setTexts((prev) => [...prev, text]);
+    return describeResult(booking, draft.fill(booking));
   };
 
   const handleSubmit = (e) => {
@@ -67,55 +62,48 @@ export default function BookingForm({ activeTrip, onSave }) {
 
   return (
     <form className={styles.form} onSubmit={handleSubmit}>
-      <fieldset className={styles.group}>
-        <legend className={styles.legend}>항공편</legend>
-        {flights.map((flight, i) => (
-          <FlightFields
-            key={flight.id}
-            flight={flight}
-            number={i + 1}
-            onChange={(patch) => draft.updateFlight(flight.id, patch)}
-            onRemove={() => draft.removeFlight(flight.id)}
-          />
-        ))}
-        <BookingPhoto
-          title={flights.length > 0 ? '항공편 사진 더 올리기' : '항공편 사진 올리기'}
-          hint="가는 편과 오는 편이 나뉘어 있으면 여러 장을 고릅니다."
-          compact={flights.length > 0}
-          onRead={handleRead('flight')}
-          onReadingChange={handleReadingChange}
-        />
-        <Button variant="ghost" onClick={draft.addFlight}>
-          항공편 직접 입력
-        </Button>
-      </fieldset>
-
-      <fieldset className={styles.group}>
-        <legend className={styles.legend}>숙소</legend>
-        {lodging && (
-          <LodgingFields
-            key={draft.lodgingId}
-            lodging={lodging}
-            stay={stay}
-            cityId={cityId}
-            onChange={draft.updateLodging}
-            onStayChange={draft.updateStay}
-            onRemove={draft.removeLodging}
-          />
-        )}
-        <BookingPhoto
-          title={lodging ? '다른 숙소 사진으로 바꾸기' : '숙소 사진 올리기'}
-          hint="숙소 이름과 체크인, 체크아웃 날짜가 보이는 화면이 좋습니다."
-          compact={Boolean(lodging)}
-          onRead={handleRead('lodging')}
-          onReadingChange={handleReadingChange}
-        />
-        {!lodging && (
+      <div className={styles.group}>
+        <BookingPhoto compact={isFilled} onRead={handleRead} onReadingChange={setIsReading} />
+        <div className={styles.manual}>
+          <Button variant="ghost" onClick={draft.addFlight}>
+            항공편 직접 입력
+          </Button>
           <Button variant="ghost" onClick={draft.addLodging}>
             숙소 직접 입력
           </Button>
-        )}
-      </fieldset>
+        </div>
+      </div>
+
+      {flights.length > 0 && (
+        <fieldset className={styles.group}>
+          <legend className={styles.legend}>항공편</legend>
+          {flights.map((flight, i) => (
+            <FlightFields
+              key={flight.id}
+              flight={flight}
+              number={i + 1}
+              onChange={(patch) => draft.updateFlight(flight.id, patch)}
+              onRemove={() => draft.removeFlight(flight.id)}
+            />
+          ))}
+        </fieldset>
+      )}
+
+      {lodgings.length > 0 && (
+        <fieldset className={styles.group}>
+          <legend className={styles.legend}>숙소</legend>
+          {lodgings.map((lodging, i) => (
+            <LodgingFields
+              key={lodging.id}
+              lodging={lodging}
+              number={i + 1}
+              cityId={cityId}
+              onChange={(patch) => draft.updateLodging(lodging.id, patch)}
+              onRemove={() => draft.removeLodging(lodging.id)}
+            />
+          ))}
+        </fieldset>
+      )}
 
       <p className={styles.hint}>사진은 이 기기 안에서만 읽고, 어디로도 보내거나 저장하지 않습니다.</p>
 
@@ -181,8 +169,7 @@ export default function BookingForm({ activeTrip, onSave }) {
 
       {isFilled && (
         <div className={styles.actions}>
-          <p className={styles.hint}>잘못 읽은 글자가 없는지 예약과 비교해 주세요.</p>
-          <Button variant="primary" type="submit" disabled={readingCount > 0}>
+          <Button variant="primary" type="submit" disabled={isReading}>
             일정에 넣기
           </Button>
         </div>
