@@ -13,6 +13,10 @@ function daysBetween(from, to) {
   return Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000);
 }
 
+/** 예약에 적힌 모든 날짜. */
+const bookedDates = ({ flights, lodgings }) =>
+  [...flights.map(({ date }) => date), ...lodgings.flatMap(({ checkIn, checkOut }) => [checkIn, checkOut])].filter(Boolean);
+
 const earliest = (dates) => dates.filter(Boolean).sort()[0];
 const latest = (dates) => dates.filter(Boolean).sort().at(-1);
 
@@ -21,10 +25,10 @@ const latest = (dates) => dates.filter(Boolean).sort().at(-1);
  * 시작일을 그대로 두고, 기간 밖이면 예약 날짜에 여행을 맞춘다.
  * @returns {{startDate: string, dayCount: number}|null} 날짜가 없으면 null
  */
-export function planTripDates({ startDate, dayCount }, { flights, checkIn, checkOut }) {
+export function planTripDates({ startDate, dayCount }, { flights, lodgings }) {
   const datesOf = (kind) => flights.filter((flight) => flight.kind === kind).map(({ date }) => date);
-  const first = earliest([...datesOf('arrival'), checkIn]);
-  const last = latest([...flights.map(({ date }) => date), checkIn, checkOut]);
+  const first = earliest([...datesOf('arrival'), ...lodgings.map(({ checkIn }) => checkIn)]);
+  const last = latest(bookedDates({ flights, lodgings }));
   if (!last) return null;
 
   const isInTrip = (date) => {
@@ -48,15 +52,16 @@ export function planTripDates({ startDate, dayCount }, { flights, checkIn, check
  * @param {{startDate: string, dayCount: number}} trip 새 여행이면 dayCount가 0
  */
 export function findBookingProblem(trip, booking) {
-  const { flights, lodging, checkIn, checkOut } = booking;
-  if (flights.length === 0 && !lodging) return '항공편이나 숙소를 하나 이상 입력해 주세요.';
+  const { flights, lodgings } = booking;
+  if (flights.length === 0 && lodgings.length === 0) return '항공편이나 숙소를 하나 이상 입력해 주세요.';
   if (flights.some(({ date }) => !date)) return '항공편 날짜를 입력해 주세요.';
-  if (checkIn && checkOut && checkOut <= checkIn) return '체크아웃은 체크인 다음 날부터 고를 수 있습니다.';
+  if (lodgings.some(({ name }) => !name)) return '숙소 이름을 입력하거나 숙소를 빼 주세요.';
+  if (lodgings.some(({ checkIn, checkOut }) => checkIn && checkOut && checkOut <= checkIn))
+    return '체크아웃은 체크인 다음 날부터 고를 수 있습니다.';
 
   const plan = planTripDates(trip, booking);
   if (!plan) return trip.dayCount === 0 ? '체크인 날짜를 입력해 주세요.' : '';
-  const dates = [...flights.map(({ date }) => date), checkIn, checkOut].filter(Boolean);
-  if (dates.some((date) => date < plan.startDate)) return '떠나는 날이 도착하는 날보다 빠릅니다. 날짜를 확인해 주세요.';
+  if (bookedDates(booking).some((date) => date < plan.startDate)) return '떠나는 날이 도착하는 날보다 빠릅니다. 날짜를 확인해 주세요.';
   if (plan.dayCount > MAX_TRIP_DAYS) return `여행이 ${MAX_TRIP_DAYS}일을 넘습니다. 날짜를 확인하거나 새 여행으로 만들어 주세요.`;
   return '';
 }
@@ -84,27 +89,42 @@ function putFlight(spots, flight) {
   return spots.map((spot, i) => (i === at ? next : spot));
 }
 
-/** 체크인은 공항 다음, 체크아웃은 그날의 처음에 넣는다. 이미 있으면 그대로 둔다. */
-function putLodging(spots, lodging) {
+/** 숙소는 공항 다음에 넣고, 숙소를 옮기는 날의 체크인은 나온 숙소 다음에 넣는다. 이미 있으면 그대로 둔다. */
+function putLodging(spots, lodging, isCheckIn) {
   const isSame = (spot) =>
     spot.name === lodging.name || (lodging.nameLocal && spot.nameLocal === lodging.nameLocal);
   if (spots.some(isSame)) return spots;
   const arrival = spots.findIndex(
     (spot) => AIRPORT_NAMES.has(spot.nameLocal) && (spot.notes ?? '').startsWith(KIND_LABEL.arrival),
   );
-  const at = arrival + 1;
+  let at = arrival + 1;
+  while (isCheckIn && spots[at]?.notes === '숙소') at += 1;
   return [...spots.slice(0, at), createSpot({ ...lodging, notes: '숙소' }), ...spots.slice(at)];
 }
+
+/** 여행에 저장하는 숙소 정보만 남긴다. */
+const toLodging = ({ name, nameLocal, address, addressLocal, lng, lat }) => ({
+  name,
+  nameLocal,
+  address,
+  addressLocal,
+  lng,
+  lat,
+});
 
 /**
  * 예약한 항공편과 숙소를 여행에 넣는다.
  * @param {import('../data/models.js').Trip} trip
- * @param {{flights: import('./parseBooking.js').BookedFlight[], lodging: import('../data/models.js').Lodging|null, checkIn: string, checkOut: string}} booking
+ * @param {{flights: import('./parseBooking.js').BookedFlight[], lodgings: (import('../data/models.js').Lodging & {checkIn: string, checkOut: string})[]}} booking
  */
 export function applyBooking(trip, booking) {
-  const { flights, lodging, checkIn, checkOut } = booking;
+  const { flights, lodgings } = booking;
+  // 여행에 등록하는 숙소는 한 곳이라 처음 묵는 곳을 쓴다. 나머지는 날짜에만 들어간다.
+  const stays = [...lodgings].sort((a, b) => a.checkIn.localeCompare(b.checkIn));
+  const [main] = stays;
+  const tripLodging = main ? toLodging(main) : trip.lodging;
   const plan = planTripDates({ startDate: trip.startDate, dayCount: trip.days.length }, booking);
-  if (!plan) return { ...trip, lodging: lodging ?? trip.lodging };
+  if (!plan) return { ...trip, lodging: tripLodging };
 
   const sorted = [...trip.days].sort((a, b) => a.dayIndex - b.dayIndex);
   const days = Array.from({ length: plan.dayCount }, (_, i) => sorted[i] ?? createDay());
@@ -115,16 +135,17 @@ export function applyBooking(trip, booking) {
   };
 
   for (const flight of flights) update(flight.date, (spots) => putFlight(spots, flight));
-  if (lodging) {
-    const stayDates = new Set([checkIn, checkOut].filter(Boolean));
-    for (const date of stayDates) update(date, (spots) => putLodging(spots, lodging));
+  for (const lodging of stays) {
+    const { checkIn, checkOut } = lodging;
+    if (checkIn) update(checkIn, (spots) => putLodging(spots, toLodging(lodging), true));
+    if (checkOut) update(checkOut, (spots) => putLodging(spots, toLodging(lodging), false));
   }
 
   return applyTripDates({
     ...trip,
     startDate: plan.startDate,
     gatewayId: flights[0]?.gatewayId ?? trip.gatewayId,
-    lodging: lodging ?? trip.lodging,
+    lodging: tripLodging,
     days,
   });
 }

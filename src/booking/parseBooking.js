@@ -316,23 +316,55 @@ export function parseBooking(rawText, today) {
   return { cityId: readCityId(text, flights), flights, lodging: readLodging(text, today) };
 }
 
-/** 여러 장에서 읽은 결과를 하나로 모은다. 먼저 읽은 값이 남고 빈칸만 채운다. */
-export function mergeBookings(bookings) {
-  const flights = new Map();
-  let lodging = null;
-  for (const booking of bookings) {
-    for (const flight of booking.flights) {
-      const key = `${flight.flightNo || flight.kind}|${flight.date}`;
-      if (!flights.has(key)) flights.set(key, flight);
-    }
-    if (booking.lodging) {
-      const filled = Object.entries(lodging ?? {}).filter(([, value]) => value);
-      lodging = { ...booking.lodging, ...Object.fromEntries(filled) };
-    }
+const flightKey = ({ flightNo, kind, date }) => `${flightNo || kind}|${date}`;
+
+/** 이미 있는 항공편은 빼고 더한다. */
+export function mergeFlights(flights, found) {
+  const known = new Set(flights.map(flightKey));
+  const added = found.filter((flight) => {
+    const key = flightKey(flight);
+    if (known.has(key)) return false;
+    known.add(key);
+    return true;
+  });
+  return [...flights, ...added];
+}
+
+/** 이름이나 숙박 날짜가 같거나, 한쪽에 이름이나 날짜가 없으면 같은 예약을 나눠 찍은 것으로 본다. */
+function isSameStay(a, b) {
+  if (a.name && b.name) {
+    if (a.name === b.name || (a.nameLocal && a.nameLocal === b.nameLocal)) return true;
+    return Boolean(a.checkIn) && a.checkIn === b.checkIn && a.checkOut === b.checkOut;
   }
+  return !a.checkIn || !b.checkIn || a.checkIn === b.checkIn;
+}
+
+/** 같은 숙소면 빈칸만 채우고, 다른 숙소면 더한다. */
+export function mergeLodgings(lodgings, found) {
+  return found.reduce((list, next) => {
+    const at = list.findIndex((lodging) => isSameStay(lodging, next));
+    if (at < 0) return [...list, next];
+    const filled = Object.fromEntries(
+      Object.entries(next).filter(([key, value]) => value && !list[at][key]),
+    );
+    if (Object.keys(filled).length === 0) return list;
+    return list.map((lodging, i) => (i === at ? { ...lodging, ...filled } : lodging));
+  }, lodgings);
+}
+
+/** 항공권에 섞인 호텔 광고는 체크인 날짜가 없다. */
+const isBookedLodging = ({ flights, lodging }) =>
+  Boolean(lodging) && (flights.length === 0 || Boolean(lodging.name && lodging.checkIn));
+
+/**
+ * 여러 장에서 읽은 결과를 하나로 모은다.
+ * @returns {{cityId: string|null, flights: BookedFlight[], lodgings: BookedLodging[]}}
+ */
+export function mergeBookings(bookings) {
+  const flights = bookings.reduce((list, booking) => mergeFlights(list, booking.flights), []);
   return {
     cityId: bookings.find(({ cityId }) => cityId)?.cityId ?? null,
-    flights: [...flights.values()].sort((a, b) => a.date.localeCompare(b.date)),
-    lodging,
+    flights: flights.sort((a, b) => a.date.localeCompare(b.date)),
+    lodgings: mergeLodgings([], bookings.filter(isBookedLodging).map(({ lodging }) => lodging)),
   };
 }

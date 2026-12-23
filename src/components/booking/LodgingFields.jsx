@@ -7,7 +7,7 @@ import styles from './Booking.module.css';
 const HANGUL = /[가-힣]/;
 
 /** 숙소 이름, 위치, 체크인과 체크아웃. 중국어 이름이나 주소를 읽었으면 위치를 스스로 찾는다. */
-export default function LodgingFields({ lodging, stay, cityId, onChange, onStayChange, onRemove }) {
+export default function LodgingFields({ lodging, number, cityId, onChange, onRemove }) {
   const findLodging = useLodgingFinder();
   const latest = useRef({ lodging, onChange });
   useEffect(() => {
@@ -37,10 +37,10 @@ export default function LodgingFields({ lodging, stay, cityId, onChange, onStayC
     return () => {
       cancelled = true;
     };
-  }, [findLodging, cityId]);
+  }, [findLodging, cityId, lodging.nameLocal, lodging.addressLocal]);
 
   return (
-    <section className={styles.item} aria-label="숙소 내용">
+    <section className={styles.item} aria-label={`숙소 ${number}`}>
       <label className={styles.field}>
         <span className={styles.label}>이름</span>
         <input
@@ -56,8 +56,8 @@ export default function LodgingFields({ lodging, stay, cityId, onChange, onStayC
           <input
             type="date"
             className={styles.input}
-            value={stay.checkIn}
-            onChange={(e) => onStayChange({ checkIn: e.target.value })}
+            value={lodging.checkIn}
+            onChange={(e) => onChange({ checkIn: e.target.value })}
           />
         </label>
         <label className={styles.field}>
@@ -65,8 +65,8 @@ export default function LodgingFields({ lodging, stay, cityId, onChange, onStayC
           <input
             type="date"
             className={styles.input}
-            value={stay.checkOut}
-            onChange={(e) => onStayChange({ checkOut: e.target.value })}
+            value={lodging.checkOut}
+            onChange={(e) => onChange({ checkOut: e.target.value })}
           />
         </label>
       </div>
