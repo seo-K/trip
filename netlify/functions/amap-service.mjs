@@ -7,6 +7,12 @@ function upstreamFor(path) {
   return 'https://restapi.amap.com';
 }
 
+/** 고덕 오류 응답에는 요청에 쓴 보안 키가 들어올 수 있어 지웁니다. */
+async function withoutSecret(response, secret) {
+  const isText = /json|text|javascript/.test(response.headers.get('content-type') ?? '');
+  return isText ? (await response.text()).replaceAll(secret, '') : response.body;
+}
+
 /** 보안 키를 브라우저에 내려보내지 않고 서버에서 붙여 고덕으로 전달합니다. */
 export default async function amapService(request) {
   const key = process.env.AMAP_KEY;
@@ -25,8 +31,13 @@ export default async function amapService(request) {
   target.search = searchParams.toString();
 
   try {
-    const upstream = await fetch(target, { signal: AbortSignal.timeout(8000) });
-    return new Response(upstream.body, {
+    // 고덕은 Referer로 키에 허용된 도메인인지 확인합니다.
+    const referer = request.headers.get('referer');
+    const upstream = await fetch(target, {
+      headers: referer ? { referer } : {},
+      signal: AbortSignal.timeout(8000),
+    });
+    return new Response(await withoutSecret(upstream, securityCode), {
       status: upstream.status,
       headers: {
         'content-type': upstream.headers.get('content-type') ?? 'application/octet-stream',
