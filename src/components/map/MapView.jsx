@@ -5,7 +5,7 @@ import { useTrips } from '../../context/TripContext.jsx';
 import { useMapControl } from '../../context/MapContext.jsx';
 import { usePlanner } from '../../context/PlannerContext.jsx';
 import { CITIES, getCity } from '../../data/cities.js';
-import { isCoveredOffline } from '../../offline/coverage.js';
+import { hasOfflineMap } from '../../offline/coverage.js';
 import { useOnline } from '../../utils/useOnline.js';
 import Button from '../ui/Button.jsx';
 import AmapCanvas from './AmapCanvas.jsx';
@@ -15,7 +15,7 @@ const OfflineCanvas = lazy(() => import('./OfflineCanvas.jsx'));
 
 /** 온라인이면 고덕지도를, 키가 없거나 연결이 안 되면 저장해 둔 오프라인 지도를 보여준다. */
 export default function MapView() {
-  const { credentials, openSettings } = useSettings();
+  const { credentials } = useSettings();
   const { activeTrip } = useTrips();
   const { tab, cityId, mapView } = usePlanner();
   const { setActiveSpotId, fitAll, pickMode, cancelPick } = useMapControl();
@@ -34,7 +34,7 @@ export default function MapView() {
 
   const city = getCity(tab === 'trip' ? activeTrip?.cityId : cityId) ?? CITIES[0];
   const center = [city.lng, city.lat];
-  const covered = isCoveredOffline(mapView.spots.length > 0 ? mapView.spots : [city]);
+  const covered = hasOfflineMap(mapView.spots.length > 0 ? mapView.spots : [city]);
 
   const canvas = { view: mapView, center, onMarkerClick };
 
@@ -61,8 +61,8 @@ export default function MapView() {
           </h2>
           <p>오프라인 지도는 상하이 시내만 볼 수 있습니다. 일정은 그대로 보고 고칠 수 있습니다.</p>
           {online && (
-            <Button variant="primary" onClick={openSettings}>
-              지도 설정 열기
+            <Button variant="primary" onClick={() => window.location.reload()}>
+              다시 연결하기
             </Button>
           )}
         </section>

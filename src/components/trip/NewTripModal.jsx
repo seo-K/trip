@@ -155,6 +155,7 @@ export default function NewTripModal({ onClose }) {
           <span className={styles.label}>숙소 (선택)</span>
           <LocationSearchInput
             value={lodging}
+            cityId={cityId}
             onPick={(loc) =>
               setLodging((prev) => ({
                 ...prev,

@@ -39,18 +39,19 @@ npm run dev      # http://localhost:5173
 
 | 순서 | 위치 | 적용 범위 |
 | --- | --- | --- |
-| 1 | 앱의 **내 일정 → 지도 설정** | 저장한 브라우저만 |
-| 2 | `.env`의 `VITE_AMAP_KEY`, `VITE_AMAP_SECURITY_CODE` | 로컬 개발 |
-| 3 | Netlify 환경 변수 `AMAP_KEY`, `AMAP_SECURITY_CODE` | 모든 방문자. 넣은 뒤 다시 배포해야 함 |
+| 1 | `.env`의 `VITE_AMAP_KEY`, `VITE_AMAP_SECURITY_CODE` | 로컬 개발 |
+| 2 | Netlify 환경 변수 `AMAP_KEY`, `AMAP_SECURITY_CODE` | 모든 방문자. 넣은 뒤 다시 배포해야 함 |
+| 3 | `/basic/`의 설정 화면에서 저장한 키 | 저장한 브라우저만 |
 
 - Netlify에 넣은 보안 키는 `netlify/functions/amap-service.mjs`가 서버에서 붙이므로 브라우저에 내려가지 않습니다.
 - 키가 없거나 고덕에 연결되지 않으면 저장된 오프라인 지도(상하이)로 바뀝니다.
-- 키를 바꾸면 페이지가 새로고침됩니다. Amap JS API는 문서당 한 번만 초기화할 수 있기 때문입니다.
 
-## 추천 코스 추가
+## 추천 장소와 코스 추가
 
-`src/data/places.js`에 장소를, `src/data/courses.js`에 코스를 넣습니다. `note`에 추천하는 이유를 적으면 코스
-화면에 나오고, `isSample`을 `false`로 바꾸면 예시 표시가 사라집니다. 좌표는 고덕 기준(GCJ-02)입니다.
+- 장소: `src/data/places/도시.js`. 좌표는 고덕 기준(GCJ-02)입니다. `aliases`에 다른 한국어 이름을 적으면
+  그 이름으로도 검색됩니다.
+- 코스: `src/data/courses.js`. `note`에 추천하는 이유를 적으면 코스 화면에 나옵니다.
+- 도시와 공항, 기차역: `src/data/cities.js`
 
 오프라인 지도 `public/map/`은 [Protomaps](https://protomaps.com)에서 상하이만 잘라 낸 파일입니다
 (지도 데이터 © OpenStreetMap contributors, ODbL. 글꼴 Noto Sans, SIL OFL).
@@ -64,7 +65,8 @@ npm run dev      # http://localhost:5173
 - 사진은 업로드하거나 이미지 URL을 붙여넣을 수 있습니다.
 - **↑ ↓** 로 순서를 바꿉니다. 날의 처음/끝에서 누르면 **앞뒤 Day로 이동**합니다.
 - 사이드바의 장소 이름을 클릭하면 지도가 해당 마커로 이동하고 주소, 중국어 복사, 택시 버튼이 펼쳐집니다.
-- 좌표가 없는 장소도 저장되지만 지도에는 표시되지 않습니다 .
+- 장소는 한국어 이름으로도 찾습니다. 준비된 장소는 인터넷 없이도 검색되고, 이름만 적어도 위치가 들어갑니다.
+- 좌표가 없는 장소도 저장되지만 지도에는 표시되지 않습니다.
 
 ## 데이터 저장 위치
 
@@ -84,7 +86,7 @@ npm run dev      # http://localhost:5173
 ```
 src/
 ├── amap/          Amap SDK 연동 (로더, 지도 인스턴스, 마커/경로 동기화, 지오코딩)
-├── components/    layout · map · course · sidebar · settings · trip · ui
+├── components/    layout · map · course · sidebar · trip · ui
 ├── context/       TripContext(useReducer) · SettingsContext · MapContext · PlannerContext
 ├── data/          모델, 추천 장소와 코스, localStorage, IndexedDB 사진 저장소
 ├── offline/       오프라인 지도 (MapLibre, 저장된 상하이 지도 파일)

@@ -64,6 +64,10 @@
   transform: rotate(-45deg) scale(1.2);
 }
 
+.trip-marker--compact:not(.trip-marker--active, :hover) .trip-marker__label {
+  display: none;
+}
+
 .trip-marker--active .trip-marker__label {
   background: var(--color-text);
   color: #fff;

@@ -28,17 +28,20 @@ function frame(points, map) {
 
 /** 코스 경로를 도시 지도 위에 그린 작은 그림. */
 export default function CourseThumb({ cityId, days }) {
-  const map = getCityMap(cityId);
-  const { view, lines } = useMemo(() => {
-    const projected = days.map((places) => places.map((place) => projectOnCityMap(map, place)));
+  const { map, view, lines } = useMemo(() => {
+    // 멀리 떨어진 곳까지 넣으면 시내 경로가 점처럼 작아진다.
+    const nearby = days.map((places) => places.filter((place) => !place.isSuburb));
+    const map = getCityMap(cityId, nearby.flat());
+    const projected = nearby.map((places) => places.map((place) => projectOnCityMap(map, place)));
     const nextView = frame(projected.flat(), map);
     return {
+      map,
       view: nextView,
       lines: projected.map((line) =>
         line.map(([x, y]) => [x * nextView.scale + nextView.x, y * nextView.scale + nextView.y]),
       ),
     };
-  }, [days, map]);
+  }, [days, cityId]);
 
   return (
     <span className={styles.thumb}>
@@ -48,15 +51,17 @@ export default function CourseThumb({ cityId, days }) {
         preserveAspectRatio="xMidYMid slice"
         aria-hidden="true"
       >
-        <image
-          href={map.src}
-          x={view.x}
-          y={view.y}
-          width={map.width * view.scale}
-          height={map.height * view.scale}
-        />
+        {map.src && (
+          <image
+            href={map.src}
+            x={view.x}
+            y={view.y}
+            width={map.width * view.scale}
+            height={map.height * view.scale}
+          />
+        )}
         {lines.map((line, i) => (
-          <g key={line.join()} fill="none" strokeLinejoin="round" stroke={dayColor(i)} strokeWidth="3">
+          <g key={i} fill="none" strokeLinejoin="round" stroke={dayColor(i)} strokeWidth="3">
             <polyline points={line.join(' ')} stroke="#fff" strokeWidth="6" />
             <polyline points={line.join(' ')} />
             {line.map(([x, y]) => (
@@ -68,7 +73,7 @@ export default function CourseThumb({ cityId, days }) {
       <span className={styles.thumbLabel}>
         {DAY_COUNT[days.length - 1] ?? `${days.length}일`}, {days.flat().length}곳
       </span>
-      <span className={styles.thumbCredit}>© OpenStreetMap</span>
+      {map.src && <span className={styles.thumbCredit}>© OpenStreetMap</span>}
     </span>
   );
 }

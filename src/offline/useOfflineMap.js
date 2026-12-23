@@ -9,6 +9,7 @@ import {
 import { useEffect, useRef, useState } from 'react';
 import { buildMarkerElement, buildRoutes } from '../amap/markerContent.js';
 import { toMapCoord } from './coords.js';
+import { isInOfflineMap } from './coverage.js';
 import { createMapStyle, loadMapArchive } from './mapStyle.js';
 
 const FIT_OPTIONS = {
@@ -140,7 +141,7 @@ export function useOfflineMap(containerRef, view, { center, activeSpotId, onMark
       if (spot) map?.jumpTo({ center: toMapCoord(spot), zoom: Math.max(map.getZoom(), 14) });
     },
     fitAll: () => {
-      const targets = spots.filter((spot) => !spot.skipFit);
+      const targets = spots.filter((spot) => !spot.skipFit && isInOfflineMap(spot));
       if (!map || targets.length === 0) return;
       const bounds = new LngLatBounds();
       targets.forEach((spot) => bounds.extend(toMapCoord(spot)));

@@ -3,6 +3,7 @@ import { CSS } from '@dnd-kit/utilities';
 import { useTrips } from '../../context/TripContext.jsx';
 import { useMapControl } from '../../context/MapContext.jsx';
 import { hasCoords } from '../../data/models.js';
+import { matchKnownPlace } from '../../data/placeSearch.js';
 import { placeInfoOf } from '../../data/tripPlaces.js';
 import { usePhotoUrls } from '../../data/usePhotoUrls.js';
 import { deletePhotos } from '../../data/photoStore.js';
@@ -34,6 +35,7 @@ export default function SpotCard({
 
   const photoUrls = usePhotoUrls(spot.photos);
   const mapped = hasCoords(spot);
+  const suggestion = mapped ? null : matchKnownPlace(spot.name, trip.cityId);
   const place = placeInfoOf(spot);
   const name = spot.name || '이름 없는 장소';
   const thumbs = spot.photos.slice(0, MAX_THUMBS);
@@ -62,6 +64,15 @@ export default function SpotCard({
       toIndex: atEdge ? edgeIndex : index + direction,
     });
   };
+
+  const applySuggestion = () =>
+    dispatch({
+      type: 'UPDATE_SPOT',
+      tripId: trip.id,
+      dayId: day.id,
+      spotId: spot.id,
+      patch: { ...suggestion, name: spot.name },
+    });
 
   const handleDelete = async () => {
     const action = { type: 'DELETE_SPOT', tripId: trip.id, dayId: day.id, spotId: spot.id };
@@ -120,13 +131,22 @@ export default function SpotCard({
         </>
       }
       extra={
-        thumbs.length > 0 && (
-          <div className={styles.thumbs}>
-            {thumbs.map((photo) => (
-              <img key={photo.id} className={styles.thumb} src={photoUrls[photo.id]} alt="" loading="lazy" />
-            ))}
-            {extra > 0 && <span className={styles.more}>+{extra}</span>}
-          </div>
+        (suggestion || thumbs.length > 0) && (
+          <>
+            {suggestion && (
+              <Button size="sm" onClick={applySuggestion}>
+                {suggestion.nameLocal} 위치로 지정
+              </Button>
+            )}
+            {thumbs.length > 0 && (
+              <div className={styles.thumbs}>
+                {thumbs.map((photo) => (
+                  <img key={photo.id} className={styles.thumb} src={photoUrls[photo.id]} alt="" loading="lazy" />
+                ))}
+                {extra > 0 && <span className={styles.more}>+{extra}</span>}
+              </div>
+            )}
+          </>
         )
       }
     >

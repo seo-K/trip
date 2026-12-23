@@ -1,5 +1,4 @@
 import { useTrips } from '../../context/TripContext.jsx';
-import { useSettings } from '../../context/SettingsContext.jsx';
 import { collectPhotos, deletePhotos } from '../../data/photoStore.js';
 import { tripEndDate } from '../../data/models.js';
 import { countSpots } from '../../data/tripPlaces.js';
@@ -9,7 +8,6 @@ import styles from './TripHeader.module.css';
 
 export default function TripHeader({ onCreate }) {
   const { trips, activeTrip, activeTripId, dispatch } = useTrips();
-  const { openSettings } = useSettings();
 
   const handleDelete = async () => {
     const ok = window.confirm(
@@ -40,9 +38,6 @@ export default function TripHeader({ onCreate }) {
         )}
         <Button size="sm" onClick={onCreate}>
           + 새 여행
-        </Button>
-        <Button size="sm" variant="ghost" className={styles.settings} onClick={openSettings}>
-          지도 설정
         </Button>
       </div>
 
