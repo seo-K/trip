@@ -16,7 +16,7 @@ export default function FlightFields({ flight, number, onChange, onRemove }) {
   });
 
   return (
-    <section className={styles.flight} aria-label={`항공편 ${number}`}>
+    <section className={styles.item} aria-label={`항공편 ${number}`}>
       <div className={styles.row}>
         <label className={styles.field}>
           <span className={styles.label}>구분</span>

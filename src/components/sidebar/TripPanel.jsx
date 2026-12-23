@@ -12,11 +12,15 @@ import styles from './TripPanel.module.css';
 const BookingModal = lazy(() => import('../booking/BookingModal.jsx'));
 
 export default function TripPanel() {
-  const { activeTrip } = useTrips();
+  const { activeTrip, dismissUndo } = useTrips();
   const { openCourseList } = usePlanner();
   const [openModal, setOpenModal] = useState(null);
   const openForm = () => setOpenModal('trip');
-  const openBooking = () => setOpenModal('booking');
+  const openBooking = () => {
+    // 방금 넣은 뒤 이어서 열면 알림이 창을 가린다.
+    dismissUndo();
+    setOpenModal('booking');
+  };
   const closeModal = () => setOpenModal(null);
 
   return (
