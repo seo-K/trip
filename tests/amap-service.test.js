@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import amapService from '../netlify/functions/amap-service.mjs';
 
-const call = (path) => amapService(new Request(`https://example.com/_AMapService${path}`));
+const call = (path, headers) =>
+  amapService(new Request(`https://example.com/_AMapService${path}`, { headers }));
 
 describe('고덕 보안 키 프록시', () => {
   const upstream = vi.fn();
@@ -31,6 +32,16 @@ describe('고덕 보안 키 프록시', () => {
   it('경로를 바꿔도 고덕 밖으로 요청하지 않는다', async () => {
     await call('//evil.example/a');
     expect(new URL(String(upstream.mock.calls[0]?.[0])).host).toBe('restapi.amap.com');
+  });
+
+  it('고덕이 도메인을 확인할 수 있게 Referer를 전달한다', async () => {
+    await call('/v3/place/text', { referer: 'https://example.com/' });
+    expect(upstream.mock.calls[0]?.[1].headers).toEqual({ referer: 'https://example.com/' });
+  });
+
+  it('고덕 응답에 담긴 보안 키를 지운다', async () => {
+    upstream.mockResolvedValue(Response.json({ status: '0', sec_code: 'secret-code' }));
+    expect(await (await call('/v3/place/text')).json()).toEqual({ status: '0', sec_code: '' });
   });
 
   it('다른 키로 온 요청은 막는다', async () => {
