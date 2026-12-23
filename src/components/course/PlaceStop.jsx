@@ -1,0 +1,65 @@
+import { useState } from 'react';
+import { usePlanner } from '../../context/PlannerContext.jsx';
+import { useMapControl } from '../../context/MapContext.jsx';
+import { placeToSpot } from '../../data/places.js';
+import { placeSpotId } from '../../data/tripPlaces.js';
+import Button from '../ui/Button.jsx';
+import PlaceInfo from '../ui/PlaceInfo.jsx';
+import Stop from '../ui/Stop.jsx';
+import { usePlaceActions } from './usePlaceActions.js';
+import styles from './Course.module.css';
+
+/** 담기 버튼이 있는 추천 장소 한 줄. */
+export default function PlaceStop({ place, number, dayIndex = 0 }) {
+  const { targetTrip, savedIds } = usePlanner();
+  const { activeSpotId, toggleSpot } = useMapControl();
+  const { addPlace } = usePlaceActions();
+  const [picking, setPicking] = useState(false);
+
+  const saved = savedIds.has(place.id);
+  const mapId = placeSpotId(place.id);
+
+  const add = (day) => {
+    addPlace(place, day);
+    setPicking(false);
+  };
+
+  return (
+    <Stop
+      number={number}
+      name={place.name}
+      nameLocal={place.nameLocal}
+      dayIndex={dayIndex}
+      filled={saved}
+      active={activeSpotId === mapId}
+      onToggle={() => toggleSpot(mapId)}
+      tools={
+        <Button
+          disabled={saved}
+          aria-label={`${place.name} ${saved ? '담음' : '담기'}`}
+          aria-expanded={targetTrip && !saved ? picking : undefined}
+          onClick={() => (targetTrip ? setPicking((open) => !open) : add())}
+        >
+          {saved ? '담음' : '담기'}
+        </Button>
+      }
+      extra={
+        picking &&
+        !saved &&
+        targetTrip && (
+          <div className={styles.dayPicker}>
+            <p>어느 날에 담을까요?</p>
+            {targetTrip.days.map((day) => (
+              <Button key={day.id} onClick={() => add(day)}>
+                Day {day.dayIndex + 1}
+              </Button>
+            ))}
+            <Button onClick={() => add()}>새 날</Button>
+          </div>
+        )
+      }
+    >
+      <PlaceInfo spot={placeToSpot(place)} description={place.description} metro={place.metro} />
+    </Stop>
+  );
+}

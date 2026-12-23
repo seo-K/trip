@@ -1,0 +1,106 @@
+/**
+ * 고덕(Amap) 외부 링크 + 클립보드 유틸.
+ *
+ * 택시 호출을 바로 띄우는 공개 딥링크는 고덕이 제공하지 않는다. 공식 문서
+ * (lbs.amap.com/api/amap-mobile, /api/uri-api)에 打车 전용 URI가 없고, 유일한
+ * 택시 관련 문서는 AIoT 하드웨어 SDK용이라 웹에서 쓸 수 없다. 그래서 목적지가
+ * 설정된 길찾기 화면까지 열어주고, 「打车」 탭은 사용자가 누른다.
+ */
+
+const NAV_ENDPOINT = 'https://uri.amap.com/navigation';
+const MARKER_ENDPOINT = 'https://uri.amap.com/marker';
+const SRC = 'trip-app';
+
+/** 좌표가 있어 외부 지도로 넘길 수 있는 장소인지. */
+export function canNavigate(spot) {
+  return typeof spot?.lng === 'number' && typeof spot?.lat === 'number';
+}
+
+/** 외부 앱에 넘길 표시 이름 — 기사가 알아보는 중국어를 우선한다. */
+function destinationLabel(spot) {
+  return spot.nameLocal || spot.addressLocal || spot.address || spot.name || '';
+}
+
+/**
+ * 고덕 앱/웹 길찾기 URL.
+ *
+ * - `to`는 **경도가 먼저** (`lng,lat,name`). 순서를 바꾸면 엉뚱한 곳으로 간다.
+ * - 좌표는 JS API v2.0이 준 GCJ-02 그대로 넘긴다. `coordinate=wgs84`를 붙이면
+ *   고덕이 한 번 더 변환해서 수백 미터 어긋난다.
+ * - 출발지(`from`)는 생략 → 앱이 현재 위치를 쓴다.
+ * - `callnative=1`은 모바일에서만 앱 실행을 시도하고, 데스크톱에서는 무시되어
+ *   웹 지도가 열린다 (깨지지 않음).
+ */
+export function buildNavigationUrl(spot) {
+  if (!canNavigate(spot)) return null;
+  const to = `${spot.lng},${spot.lat},${destinationLabel(spot)}`;
+  const params = new URLSearchParams({
+    to,
+    mode: 'car',
+    policy: '1',
+    src: SRC,
+    callnative: '1',
+  });
+  return `${NAV_ENDPOINT}?${params}`;
+}
+
+/** 길찾기 없이 지도에 위치만 찍어 보여주는 URL. */
+export function buildMarkerUrl(spot) {
+  if (!canNavigate(spot)) return null;
+  const params = new URLSearchParams({
+    position: `${spot.lng},${spot.lat}`,
+    name: destinationLabel(spot),
+    src: SRC,
+    coordinate: 'gaode', // 이미 GCJ-02
+    callnative: '1',
+  });
+  return `${MARKER_ENDPOINT}?${params}`;
+}
+
+/** 기사에게 보여주거나 붙여넣을 텍스트: 중국어 지명 + 주소. */
+export function buildLocalText(spot) {
+  const name = spot.nameLocal || spot.name || '';
+  const address = spot.addressLocal || spot.address || '';
+  return [name, address].filter(Boolean).join('\n');
+}
+
+/** 이 장소에 복사할 만한 현지 정보가 있는지. */
+export function hasLocalInfo(spot) {
+  return Boolean(spot?.nameLocal || spot?.addressLocal || spot?.address);
+}
+
+/**
+ * 클립보드 복사. `navigator.clipboard`는 보안 컨텍스트(https·localhost)에서만
+ * 동작하므로 LAN IP 접속을 위해 execCommand 폴백을 둔다.
+ *
+ * @returns {Promise<boolean>} 성공 여부
+ */
+export async function copyText(text) {
+  if (!text) return false;
+
+  if (navigator.clipboard?.writeText) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      // 권한 거부 등 — 아래 폴백으로 넘어간다.
+    }
+  }
+
+  try {
+    const textarea = document.createElement('textarea');
+    textarea.value = text;
+    // 화면 밖에 두되 focus는 받을 수 있어야 execCommand가 동작한다.
+    textarea.setAttribute('readonly', '');
+    textarea.style.position = 'fixed';
+    textarea.style.top = '-1000px';
+    textarea.style.opacity = '0';
+    document.body.appendChild(textarea);
+    textarea.select();
+    const ok = document.execCommand('copy');
+    document.body.removeChild(textarea);
+    return ok;
+  } catch {
+    return false;
+  }
+}

@@ -94,6 +94,7 @@ export default function DayList({ trip }) {
       <Button
         variant="secondary"
         block
+        className={styles.addDay}
         onClick={() => dispatch({ type: 'ADD_DAY', tripId: trip.id })}
       >
         + Day {days.length + 1} 추가

@@ -1,31 +1,31 @@
 import { useEffect, useState } from 'react';
 
-/** Beijing — a sensible default view before any spot has coordinates. */
-const DEFAULT_CENTER = [116.397428, 39.90923];
-
 /**
  * Creates the AMap.Map once the SDK is ready and the container node exists,
  * and destroys it on unmount.
  *
  * @param {React.RefObject<HTMLElement>} containerRef
  * @param {object|null} AMap
+ * @param {[number, number]} center  좌표가 있는 장소가 없을 때 보여줄 위치
  * @returns {object|null} the map instance
  */
-export function useMapInstance(containerRef, AMap) {
+export function useMapInstance(containerRef, AMap, center) {
   const [map, setMap] = useState(null);
+  const [initialCenter] = useState(center);
 
   useEffect(() => {
     if (!AMap || !containerRef.current) return undefined;
 
     const instance = new AMap.Map(containerRef.current, {
       zoom: 11,
-      center: DEFAULT_CENTER,
+      center: initialCenter,
       viewMode: '2D',
       resizeEnable: true,
     });
 
-    instance.addControl(new AMap.ToolBar({ position: { top: '90px', right: '16px' } }));
+    instance.addControl(new AMap.ToolBar({ position: { top: '16px', right: '16px' } }));
     instance.addControl(new AMap.Scale());
+    instance.addControl(new AMap.Geolocation({ position: 'RT', offset: [16, 96], zoomToAccuracy: true }));
 
     setMap(instance);
 
@@ -33,7 +33,7 @@ export function useMapInstance(containerRef, AMap) {
       instance.destroy();
       setMap(null);
     };
-  }, [AMap, containerRef]);
+  }, [AMap, containerRef, initialCenter]);
 
   return map;
 }

@@ -1,41 +1,48 @@
-import { useState } from 'react';
+import { usePlanner } from '../../context/PlannerContext.jsx';
 import { useTrips } from '../../context/TripContext.jsx';
-import TripHeader from './TripHeader.jsx';
-import DayList from './DayList.jsx';
-import NewTripModal from '../trip/NewTripModal.jsx';
-import Button from '../ui/Button.jsx';
+import { countSpots } from '../../data/tripPlaces.js';
+import CourseList from '../course/CourseList.jsx';
+import CourseDetail from '../course/CourseDetail.jsx';
+import TripPanel from './TripPanel.jsx';
 import styles from './Sidebar.module.css';
 
 export default function Sidebar() {
-  const { trips, activeTrip } = useTrips();
-  const [creating, setCreating] = useState(false);
+  const { activeTrip } = useTrips();
+  const { tab, course, openTrip, openCourseList } = usePlanner();
+  const spotCount = countSpots(activeTrip);
+
+  const tabs = [
+    { id: 'course', label: '추천 코스', open: openCourseList },
+    { id: 'trip', label: '내 일정', count: spotCount, open: openTrip },
+  ];
 
   return (
-    <div className={styles.sidebar}>
-      <TripHeader />
+    <>
+      <header className={styles.header}>
+        <h1 className={styles.brand}>
+          <span className={styles.brandMark} aria-hidden="true">
+            ✈
+          </span>
+          쩌리바
+        </h1>
+        <nav className={styles.tabs} aria-label="화면 전환">
+          {tabs.map(({ id, label, count, open }) => (
+            <button
+              key={id}
+              type="button"
+              className={styles.tab}
+              aria-current={tab === id ? 'page' : undefined}
+              onClick={open}
+            >
+              {label}
+              {count > 0 && <span className={styles.tabCount}>{count}</span>}
+            </button>
+          ))}
+        </nav>
+      </header>
 
-      {activeTrip ? (
-        <div className={styles.scroll}>
-          <DayList trip={activeTrip} />
-        </div>
-      ) : (
-        <div className={styles.scroll}>
-          <div className={styles.empty}>
-            <h2 className={styles.emptyTitle}>
-              {trips.length === 0 ? '첫 여행을 만들어 보세요' : '여행을 선택해 주세요'}
-            </h2>
-            <p className={styles.emptyText}>
-              도시와 기간을 정하면 날짜별 일정이 만들어지고, 공항이 첫날·마지막날에 자동으로
-              들어갑니다.
-            </p>
-            <Button variant="primary" onClick={() => setCreating(true)}>
-              새 여행 만들기
-            </Button>
-          </div>
-        </div>
-      )}
-
-      {creating && <NewTripModal onClose={() => setCreating(false)} />}
-    </div>
+      {tab === 'trip' && <TripPanel />}
+      {tab === 'course' && (course ? <CourseDetail course={course} /> : <CourseList />)}
+    </>
   );
 }

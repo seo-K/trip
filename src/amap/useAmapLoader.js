@@ -7,6 +7,7 @@ export const AMAP_PLUGINS = [
   'AMap.Geocoder',
   'AMap.ToolBar',
   'AMap.Scale',
+  'AMap.Geolocation',
 ];
 
 /**
@@ -15,6 +16,18 @@ export const AMAP_PLUGINS = [
  * double-mount in development.
  */
 let loaderPromise = null;
+
+const LOAD_TIMEOUT_MS = 12_000;
+
+/** 연결이 느려 응답이 없으면 실패로 보고 오프라인 지도로 넘어가게 한다. */
+function withTimeout(promise) {
+  return Promise.race([
+    promise,
+    new Promise((_, reject) => {
+      setTimeout(() => reject(new Error('고덕지도 응답 시간 초과')), LOAD_TIMEOUT_MS);
+    }),
+  ]);
+}
 
 /**
  * Loads the Amap JS API v2.0.
@@ -27,27 +40,29 @@ let loaderPromise = null;
  *
  * @returns {{AMap: object|null, status: 'idle'|'loading'|'ready'|'error', error: Error|null}}
  */
-export function useAmapLoader(key, securityCode) {
+export function useAmapLoader(credentials) {
   const [state, setState] = useState(() => ({
     AMap: null,
-    status: key && securityCode ? 'loading' : 'idle',
+    status: credentials ? 'loading' : 'idle',
     error: null,
   }));
 
   useEffect(() => {
-    if (!key || !securityCode) {
+    if (!credentials) {
       setState({ AMap: null, status: 'idle', error: null });
       return;
     }
 
     if (!loaderPromise) {
       // Order matters: security config first, then the script injection below.
-      window._AMapSecurityConfig = { securityJsCode: securityCode };
-      loaderPromise = AMapLoader.load({
-        key,
-        version: '2.0',
-        plugins: AMAP_PLUGINS,
-      });
+      window._AMapSecurityConfig = credentials.security;
+      loaderPromise = withTimeout(
+        AMapLoader.load({
+          key: credentials.key,
+          version: '2.0',
+          plugins: AMAP_PLUGINS,
+        }),
+      );
     }
 
     let cancelled = false;
@@ -66,7 +81,7 @@ export function useAmapLoader(key, securityCode) {
     return () => {
       cancelled = true;
     };
-  }, [key, securityCode]);
+  }, [credentials]);
 
   return state;
 }

@@ -1,0 +1,84 @@
+/*
+ * Styles for DOM that the map SDK owns (markers). These cannot be CSS Modules:
+ * the nodes are injected by the SDK, so the class names must be global and
+ * stable. All app-authored components use CSS Modules instead.
+ */
+
+/* 상자 아래 가운데가 실제 좌표다. 이름표는 상자 밖에 두어 위치를 밀지 않는다. */
+.trip-marker {
+  position: relative;
+  width: 32px;
+  height: 38px;
+  cursor: pointer;
+}
+
+.trip-marker__pin {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 2px solid #fff;
+  border-radius: 50% 50% 50% 0;
+  background: var(--day-color);
+  box-shadow: 0 3px 8px rgba(16, 24, 40, 0.28);
+  color: #fff;
+  transform: rotate(-45deg);
+}
+
+/* 아직 담지 않은 추천 장소 */
+.trip-marker--preview .trip-marker__pin {
+  border: 3px solid var(--day-color);
+  background: #fff;
+  color: var(--color-text);
+}
+
+.trip-marker__seq {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  transform: rotate(45deg);
+}
+
+.trip-marker__label {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 50%;
+  max-width: 150px;
+  padding: 2px 9px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(16, 24, 40, 0.22);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+.trip-marker--active .trip-marker__pin {
+  transform: rotate(-45deg) scale(1.2);
+}
+
+.trip-marker--active .trip-marker__label {
+  background: var(--color-text);
+  color: #fff;
+}
+
+/* 좁은 지도에서는 이름표가 겹쳐 선택한 장소만 표시한다. */
+@media (max-width: 860px) {
+  .trip-marker:not(.trip-marker--active) .trip-marker__label {
+    display: none;
+  }
+  /* 아래 패널의 둥근 모서리에 지도 출처와 축척이 가리지 않게 올린다. */
+  .maplibregl-ctrl-bottom-left,
+  .amap-logo,
+  .amap-copyright,
+  .amap-scalecontrol {
+    margin-bottom: 18px;
+  }
+}

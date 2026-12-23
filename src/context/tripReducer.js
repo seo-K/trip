@@ -1,5 +1,7 @@
 import { createTrip, createDay, createSpot, applyTripDates } from '../data/models.js';
 import { getCity, defaultGateway, getGateway, gatewayToSpot } from '../data/cities.js';
+import { getPlace, placeToSpot } from '../data/places.js';
+import { placeIdsIn } from '../data/tripPlaces.js';
 
 /** Reassigns contiguous 0-based `order` values after any insert/remove/move. */
 function reindexSpots(spots) {
@@ -25,6 +27,25 @@ function mapDay(state, tripId, dayId, fn) {
     ...trip,
     days: trip.days.map((day) => (day.id === dayId ? fn(day) : day)),
   }));
+}
+
+/** 이미 담은 장소를 빼고 일정에 넣을 장소를 만든다. */
+function createPlaceSpots(placeIds, savedIds) {
+  return placeIds
+    .filter((id) => !savedIds.has(id) && getPlace(id))
+    .map((id) => createSpot(placeToSpot(getPlace(id))));
+}
+
+/** 코스의 하루치를 빈 날부터 차례로 채우고, 빈 날이 없으면 새 날을 붙인다. */
+function fillDays(tripDays, courseDays) {
+  const days = [...tripDays];
+  for (const spots of courseDays) {
+    if (spots.length === 0) continue;
+    const empty = days.findIndex((day) => day.spots.length === 0);
+    if (empty >= 0) days[empty] = { ...days[empty], spots };
+    else days.push(createDay({ spots }));
+  }
+  return days;
 }
 
 export const initialState = { trips: [], activeTripId: null };
@@ -94,6 +115,39 @@ export function tripReducer(state, action) {
       );
 
       return { ...state, trips: [...state.trips, trip], activeTripId: trip.id };
+    }
+
+    /**
+     * 추천 코스를 통째로 담는다. tripId가 없으면 그 도시의 새 여행을 만든다.
+     */
+    case 'ADD_COURSE': {
+      const { tripId, cityId, days } = action;
+      const saved = placeIdsIn(state.trips.find((t) => t.id === tripId));
+      const courseDays = days.map((ids) => createPlaceSpots(ids, saved));
+      if (tripId) {
+        const next = mapTrip(state, tripId, (trip) =>
+          applyTripDates({ ...trip, cityId, days: fillDays(trip.days, courseDays) }),
+        );
+        return { ...next, activeTripId: tripId };
+      }
+      const trip = applyTripDates(
+        createTrip({ name: `${getCity(cityId).name} 여행`, cityId, days: fillDays([], courseDays) }),
+      );
+      return { trips: [...state.trips, trip], activeTripId: trip.id };
+    }
+
+    /** 추천 장소 한 곳을 고른 날에 담는다. dayId가 없으면 새 날을 붙인다. */
+    case 'ADD_PLACE': {
+      const { tripId, dayId, placeId } = action;
+      return mapTrip(state, tripId, (trip) => {
+        const spots = createPlaceSpots([placeId], placeIdsIn(trip));
+        const days = dayId
+          ? trip.days.map((day) =>
+              day.id === dayId ? { ...day, spots: [...day.spots, ...spots] } : day,
+            )
+          : [...trip.days, createDay({ spots })];
+        return applyTripDates({ ...trip, days });
+      });
     }
 
     /** 숙소 정보 수정. */

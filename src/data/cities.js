@@ -32,6 +32,15 @@
 /** @type {City[]} */
 export const CITIES = [
   {
+    id: 'shanghai',
+    name: '상하이',
+    nameLocal: '上海',
+    lng: 121.473667,
+    lat: 31.230525,
+    // 공항 좌표를 고덕에서 확인하면 추가한다. 비어 있으면 공항을 자동으로 넣지 않는다.
+    gateways: [],
+  },
+  {
     id: 'qingdao',
     name: '칭다오',
     nameLocal: '青岛',

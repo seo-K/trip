@@ -1,4 +1,4 @@
-import { createContext, useContext, useMemo, useRef, useState } from 'react';
+import { createContext, useCallback, useContext, useMemo, useRef, useState } from 'react';
 
 /**
  * Bridges the map pane and the sidebar: the sidebar needs to focus a marker and
@@ -8,23 +8,32 @@ import { createContext, useContext, useMemo, useRef, useState } from 'react';
 const MapContext = createContext(null);
 
 export function MapControlProvider({ children }) {
-  const handlesRef = useRef({ focusSpot: null, fitAll: null });
+  const handlesRef = useRef(null); // 지금 화면에 있는 지도의 { focusSpot, fitAll } ref
 
   // Pick-on-map mode. When armed, the next map click resolves this callback.
   const [pickMode, setPickMode] = useState(false);
   const pickCallbackRef = useRef(null);
   const [activeSpotId, setActiveSpotId] = useState(null);
 
+  /** 지도가 바뀌면(고덕 ↔ 오프라인) 새 지도의 조작 함수로 바꾼다. */
+  const registerHandles = useCallback((mapHandlesRef) => {
+    handlesRef.current = mapHandlesRef;
+    return () => {
+      if (handlesRef.current === mapHandlesRef) handlesRef.current = null;
+    };
+  }, []);
+
   const value = useMemo(
     () => ({
-      registerHandles: (handles) => {
-        handlesRef.current = handles;
+      registerHandles,
+      fitAll: () => handlesRef.current?.current.fitAll(),
+
+      /** 목록에서 장소를 누르면 펼치고 지도를 옮기고, 다시 누르면 접는다. */
+      toggleSpot: (id) => {
+        const next = activeSpotId === id ? null : id;
+        setActiveSpotId(next);
+        if (next) handlesRef.current?.current.focusSpot(next);
       },
-      focusSpot: (id) => {
-        setActiveSpotId(id);
-        handlesRef.current.focusSpot?.(id);
-      },
-      fitAll: () => handlesRef.current.fitAll?.(),
 
       activeSpotId,
       setActiveSpotId,
@@ -47,7 +56,7 @@ export function MapControlProvider({ children }) {
         cb?.(result);
       },
     }),
-    [pickMode, activeSpotId],
+    [registerHandles, pickMode, activeSpotId],
   );
 
   return <MapContext.Provider value={value}>{children}</MapContext.Provider>;

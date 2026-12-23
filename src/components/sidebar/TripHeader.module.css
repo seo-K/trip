@@ -1,45 +1,11 @@
 .header {
-  flex-shrink: 0;
-  padding: var(--space-4);
+  padding-bottom: var(--space-4);
   border-bottom: 1px solid var(--color-border);
-  background: var(--color-surface);
 }
 
-.topRow {
+.bar {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-  margin-bottom: var(--space-3);
-}
-
-.brand {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  font-size: var(--text-lg);
-  font-weight: 800;
-  letter-spacing: -0.01em;
-}
-
-.brandMark {
-  display: grid;
-  place-items: center;
-  width: 24px;
-  height: 24px;
-  border-radius: var(--radius-sm);
-  background: var(--color-accent);
-  color: #fff;
-  font-size: var(--text-sm);
-}
-
-.actions {
-  display: flex;
-  gap: var(--space-1);
-}
-
-.selectRow {
-  display: flex;
   gap: var(--space-2);
 }
 
@@ -47,12 +13,15 @@
   flex: 1;
   min-width: 0;
   height: 34px;
-  padding: 0 var(--space-3);
+  padding: 0 var(--space-2);
   border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-sm);
   background: var(--color-surface);
-  font-size: var(--text-base);
   font-weight: 600;
+}
+
+.settings {
+  margin-left: auto;
 }
 
 .nameRow {
@@ -65,69 +34,48 @@
 .nameInput {
   flex: 1;
   min-width: 0;
-  height: 34px;
-  padding: 0 var(--space-3);
+  height: 38px;
+  margin-left: calc(var(--space-2) * -1);
+  padding: 0 var(--space-2);
   border: 1px solid transparent;
   border-radius: var(--radius-sm);
-  background: var(--color-surface-alt);
-  font-size: var(--text-md);
-  font-weight: 700;
+  background: none;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
 }
+
+.nameInput:hover {
+  border-color: var(--color-border);
+}
+
 .nameInput:focus {
   border-color: var(--color-accent);
-  background: var(--color-surface);
   outline: none;
 }
 
 .dateRow {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
-  margin-top: var(--space-3);
-}
-
-.dateLabel {
+  margin-top: 6px;
   color: var(--color-text-muted);
-  font-size: var(--text-sm);
-  font-weight: 700;
-  white-space: nowrap;
 }
 
 .dateInput {
-  height: 30px;
+  height: 34px;
   padding: 0 var(--space-2);
   border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-sm);
   background: var(--color-surface);
-  font-size: var(--text-sm);
-}
-.dateInput:focus {
-  border-color: var(--color-accent);
-  outline: none;
-}
-
-.range {
-  color: var(--color-text-muted);
-  font-size: var(--text-sm);
-  white-space: nowrap;
-}
-
-.summary {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-  margin-top: var(--space-3);
-  color: var(--color-text-muted);
-  font-size: var(--text-sm);
-}
-
-.summaryItem {
-  display: flex;
-  align-items: center;
-  gap: var(--space-1);
-}
-
-.summaryValue {
   color: var(--color-text);
-  font-weight: 700;
+}
+
+@media (max-width: 860px) {
+  .select,
+  .dateInput {
+    height: 42px;
+    font-size: 16px; /* iOS가 입력할 때 화면을 확대하지 않게 */
+  }
 }

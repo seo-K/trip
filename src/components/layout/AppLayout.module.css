@@ -1,6 +1,6 @@
 .appShell {
   display: grid;
-  grid-template-columns: minmax(320px, 400px) 1fr;
+  grid-template-columns: 400px minmax(0, 1fr);
   height: 100dvh;
   overflow: hidden;
 }
@@ -8,6 +8,7 @@
 .sidebar {
   display: flex;
   flex-direction: column;
+  min-width: 0;
   min-height: 0; /* lets the inner list scroll instead of stretching the grid */
   border-right: 1px solid var(--color-border);
   background: var(--color-surface);
@@ -19,11 +20,11 @@
   height: 100%;
 }
 
-/* Stack the panes on narrow screens: map on top, itinerary below. */
+/* Stack the panes on narrow screens: map on top, itinerary sheet below. */
 @media (max-width: 860px) {
   .appShell {
-    grid-template-columns: 1fr;
-    grid-template-rows: 45dvh 55dvh;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 40dvh minmax(0, 60dvh);
   }
 
   .mapPane {
@@ -31,8 +32,11 @@
   }
 
   .sidebar {
+    z-index: var(--z-sticky);
     order: 2;
+    margin-top: -18px;
     border-right: none;
-    border-top: 1px solid var(--color-border);
+    border-radius: 18px 18px 0 0;
+    box-shadow: 0 -4px 16px rgba(16, 24, 40, 0.12);
   }
 }

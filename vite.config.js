@@ -1,7 +1,40 @@
-import { defineConfig } from 'vite'
-import react from '@vitejs/plugin-react'
+import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
+import { VitePWA } from 'vite-plugin-pwa';
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react()],
-})
+  // AMAP_KEY는 브라우저에 공개되는 값이다. 보안 키(AMAP_SECURITY_CODE)는 여기서 읽지 않는다.
+  define: { __AMAP_KEY__: JSON.stringify(process.env.AMAP_KEY?.trim() ?? '') },
+  worker: { format: 'es' },
+  plugins: [
+    react(),
+    VitePWA({
+      registerType: 'autoUpdate',
+      manifest: {
+        name: '쩌리바 - 중국 여행 일정',
+        short_name: '쩌리바',
+        description: '추천 코스를 담거나 직접 짜는 중국 여행 일정',
+        lang: 'ko',
+        display: 'standalone',
+        start_url: '/',
+        background_color: '#ffffff',
+        theme_color: '#ffffff',
+        icons: [
+          { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },
+          { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' },
+          { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+        ],
+      },
+      workbox: {
+        // 지도 데이터와 글꼴까지 첫 방문 때 모두 저장해야 현지에서 오프라인으로 열린다.
+        globPatterns: ['**/*.{html,js,css,svg,png,webp,json,pbf,pmtiles}'],
+        // 이 빌드 다음에 만들어지는 개편 전 화면은 저장하지 않는다.
+        globIgnores: ['basic/**'],
+        navigateFallbackDenylist: [/^\/basic(\/|$)/, /^\/_AMapService/, /^\/\.netlify/],
+        maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
+      },
+    }),
+  ],
+  test: { include: ['tests/**/*.test.js'] },
+});

@@ -99,7 +99,6 @@ export default function SpotForm({ trip, day, spot, onDone, onCancel }) {
           value={draft.name}
           onChange={(e) => update({ name: e.target.value })}
           placeholder="예: 와이탄 야경"
-          autoFocus
         />
       </div>
 

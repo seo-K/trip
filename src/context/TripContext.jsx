@@ -1,4 +1,13 @@
-import { createContext, useContext, useEffect, useMemo, useReducer, useRef } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useReducer,
+  useRef,
+  useState,
+} from 'react';
 import { tripReducer, initialState } from './tripReducer.js';
 import { loadTrips, saveTrips } from '../data/storage.js';
 import { flattenSpots } from '../data/models.js';
@@ -33,9 +42,40 @@ export function TripProvider({ children }) {
   // The ordered, mappable spot list that drives markers and the route polyline.
   const orderedSpots = useMemo(() => flattenSpots(activeTrip), [activeTrip]);
 
+  // 되돌릴 수 있는 마지막 변경. 알림이 닫히면 함께 사라진다.
+  const [undoable, setUndoable] = useState(null);
+
+  /** 변경하고 "실행 취소"가 있는 알림을 띄운다. */
+  const dispatchWithUndo = useCallback(
+    (action, message) => {
+      setUndoable({ message, before: state });
+      dispatch(action);
+    },
+    [state],
+  );
+  /** 되돌리기는 바로 전 변경에만 적용되므로, 다른 변경이 생기면 알림을 닫는다. */
+  const dispatchChange = useCallback((action) => {
+    setUndoable(null);
+    dispatch(action);
+  }, []);
+  const dismissUndo = useCallback(() => setUndoable(null), []);
+  const undo = useCallback(() => {
+    if (undoable) dispatch({ type: 'HYDRATE', ...undoable.before });
+    setUndoable(null);
+  }, [undoable]);
+
   const value = useMemo(
-    () => ({ ...state, activeTrip, orderedSpots, dispatch }),
-    [state, activeTrip, orderedSpots],
+    () => ({
+      ...state,
+      activeTrip,
+      orderedSpots,
+      dispatch: dispatchChange,
+      dispatchWithUndo,
+      undoMessage: undoable?.message ?? null,
+      undo,
+      dismissUndo,
+    }),
+    [state, activeTrip, orderedSpots, dispatchChange, dispatchWithUndo, undoable, undo, dismissUndo],
   );
 
   return <TripContext.Provider value={value}>{children}</TripContext.Provider>;

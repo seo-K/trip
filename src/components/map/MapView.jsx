@@ -1,146 +1,100 @@
-import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { lazy, Suspense, useCallback, useState } from 'react';
 import { useAmapLoader } from '../../amap/useAmapLoader.js';
-import { useMapInstance } from '../../amap/useMapInstance.js';
-import { useMarkersAndPolyline } from '../../amap/useMarkersAndPolyline.js';
-import { reverseGeocode } from '../../amap/geocode.js';
-import { dayColor } from '../../amap/markerContent.js';
 import { useSettings } from '../../context/SettingsContext.jsx';
 import { useTrips } from '../../context/TripContext.jsx';
 import { useMapControl } from '../../context/MapContext.jsx';
-import { dayTitle } from '../../data/models.js';
+import { usePlanner } from '../../context/PlannerContext.jsx';
+import { CITIES, getCity } from '../../data/cities.js';
+import { isCoveredOffline } from '../../offline/coverage.js';
+import { useOnline } from '../../utils/useOnline.js';
 import Button from '../ui/Button.jsx';
+import AmapCanvas from './AmapCanvas.jsx';
 import styles from './MapView.module.css';
 
+const OfflineCanvas = lazy(() => import('./OfflineCanvas.jsx'));
+
+/** 온라인이면 고덕지도를, 키가 없거나 연결이 안 되면 저장해 둔 오프라인 지도를 보여준다. */
 export default function MapView() {
-  const containerRef = useRef(null);
-  const { key, securityCode, hasKeys, openSettings } = useSettings();
-  const { activeTrip, orderedSpots } = useTrips();
-  const { registerHandles, setActiveSpotId, activeSpotId, pickMode, cancelPick, resolvePick } =
-    useMapControl();
+  const { credentials, openSettings } = useSettings();
+  const { activeTrip } = useTrips();
+  const { tab, cityId, mapView } = usePlanner();
+  const { setActiveSpotId, fitAll, pickMode, cancelPick } = useMapControl();
+  const online = useOnline();
+  const { AMap, status } = useAmapLoader(credentials);
+  const [drawFailed, setDrawFailed] = useState(false);
+  const [preferOffline, setPreferOffline] = useState(false);
 
-  const { AMap, status, error } = useAmapLoader(key, securityCode);
-  const map = useMapInstance(containerRef, AMap);
+  const onMarkerClick = useCallback((spotId) => setActiveSpotId(spotId), [setActiveSpotId]);
+  const onFail = useCallback(() => setDrawFailed(true), []);
 
-  const onMarkerClick = useCallback((spot) => setActiveSpotId(spot.id), [setActiveSpotId]);
+  const amapReady = online && status === 'ready' && !drawFailed;
+  const amapLoading = online && status === 'loading';
+  // 위치를 고르려면 주소를 찾을 수 있는 고덕지도가 필요하다.
+  const showAmap = amapReady && (!preferOffline || pickMode);
 
-  const { focusSpot, fitAll } = useMarkersAndPolyline(map, AMap, orderedSpots, {
-    activeSpotId,
-    onMarkerClick,
-  });
+  const city = getCity(tab === 'trip' ? activeTrip?.cityId : cityId) ?? CITIES[0];
+  const center = [city.lng, city.lat];
+  const covered = isCoveredOffline(mapView.spots.length > 0 ? mapView.spots : [city]);
 
-  // Publish the imperative handles so the sidebar can drive the map.
-  useEffect(() => {
-    registerHandles({ focusSpot, fitAll });
-  }, [registerHandles, focusSpot, fitAll]);
-
-  /* Pick-on-map: one click resolves to coordinates + a reverse-geocoded address. */
-  useEffect(() => {
-    if (!map || !AMap || !pickMode) return undefined;
-
-    const handleClick = async (e) => {
-      const lng = e.lnglat.getLng();
-      const lat = e.lnglat.getLat();
-      const geo = await reverseGeocode(AMap, lng, lat);
-      resolvePick({ lng, lat, address: geo?.address ?? '', name: geo?.name ?? '' });
-    };
-
-    map.on('click', handleClick);
-    return () => map.off('click', handleClick);
-  }, [map, AMap, pickMode, resolvePick]);
-
-  // Days that actually have mapped spots — the legend only shows those.
-  const legendDays = useMemo(() => {
-    if (!activeTrip) return [];
-    const withSpots = new Set(orderedSpots.map((s) => s.dayId));
-    return activeTrip.days
-      .filter((d) => withSpots.has(d.id))
-      .sort((a, b) => a.dayIndex - b.dayIndex);
-  }, [activeTrip, orderedSpots]);
+  const canvas = { view: mapView, center, onMarkerClick };
 
   return (
     <div className={`${styles.wrapper} ${pickMode ? styles.picking : ''}`}>
-      <div ref={containerRef} className={styles.canvas} />
+      {showAmap && <AmapCanvas key={city.id} {...canvas} AMap={AMap} onFail={onFail} />}
 
-      {status === 'ready' && (
-        <>
-          <div className={styles.toolbar}>
-            {pickMode ? (
-              <div className={styles.pickBanner}>
-                지도를 클릭해 위치를 선택하세요
-                <button type="button" className={styles.pickCancel} onClick={cancelPick}>
-                  취소
-                </button>
-              </div>
-            ) : (
-              orderedSpots.length > 0 && (
-                <button type="button" className={styles.fitButton} onClick={fitAll}>
-                  전체 경로 보기
-                </button>
-              )
-            )}
-          </div>
+      {!showAmap && amapLoading && (
+        <p className={styles.message} role="status">
+          지도를 불러오는 중입니다
+        </p>
+      )}
 
-          {legendDays.length > 0 && (
-            <div className={styles.legend}>
-              {legendDays.map((day) => (
-                <div key={day.id} className={styles.legendRow}>
-                  <span
-                    className={styles.legendDot}
-                    style={{ background: dayColor(day.dayIndex) }}
-                  />
-                  {dayTitle(day)}
-                </div>
-              ))}
-            </div>
+      {!showAmap && !amapLoading && covered && (
+        <Suspense fallback={null}>
+          <OfflineCanvas key={city.id} {...canvas} />
+        </Suspense>
+      )}
+
+      {!showAmap && !amapLoading && !covered && (
+        <section className={styles.message}>
+          <h2 className={styles.messageTitle}>
+            {online ? '고덕지도에 연결되지 않았습니다' : '인터넷에 연결되어 있지 않습니다'}
+          </h2>
+          <p>오프라인 지도는 상하이 시내만 볼 수 있습니다. 일정은 그대로 보고 고칠 수 있습니다.</p>
+          {online && (
+            <Button variant="primary" onClick={openSettings}>
+              지도 설정 열기
+            </Button>
           )}
-        </>
+        </section>
       )}
 
-      {status === 'idle' && (
-        <div className={styles.overlay}>
-          <div className={styles.overlayCard}>
-            <h2 className={styles.overlayTitle}>지도 키가 필요합니다</h2>
-            <p className={styles.overlayText}>
-              Amap API 키를 입력하면 지도가 표시됩니다. 키 없이도 왼쪽에서 일정은 계속 기록할 수
-              있습니다.
-            </p>
-            <Button variant="primary" onClick={openSettings}>
-              키 설정하기
-            </Button>
-          </div>
-        </div>
-      )}
-
-      {status === 'loading' && (
-        <div className={styles.overlay}>
-          <div className={styles.overlayCard}>
-            <div className={styles.spinner} />
-            <p className={styles.overlayText}>지도를 불러오는 중…</p>
-          </div>
-        </div>
-      )}
-
-      {status === 'error' && (
-        <div className={styles.overlay}>
-          <div className={styles.overlayCard}>
-            <h2 className={styles.overlayTitle}>지도를 불러오지 못했습니다</h2>
-            <p className={styles.overlayText}>
-              API 키 또는 보안 키가 올바른지, 그리고 키의 서비스 플랫폼이 Web端(JS API)으로
-              설정되어 있는지 확인해 주세요.
-            </p>
-            {error?.message && <p className={styles.errorDetail}>{String(error.message)}</p>}
-            <Button variant="primary" onClick={openSettings}>
-              키 다시 입력하기
-            </Button>
-          </div>
-        </div>
-      )}
-
-      {status === 'ready' && hasKeys && orderedSpots.length === 0 && (
-        <div className={styles.legend} style={{ left: 'var(--space-4)', right: 'auto' }}>
-          왼쪽에서 장소를 추가하면 경로가 그려집니다
-        </div>
-      )}
+      <div className={styles.toolbar}>
+        {pickMode ? (
+          <p className={styles.pickBanner}>
+            지도를 클릭해 위치를 선택하세요
+            <button type="button" className={styles.pickCancel} onClick={cancelPick}>
+              취소
+            </button>
+          </p>
+        ) : (
+          <>
+            {mapView.spots.length > 0 && (showAmap || covered) && (
+              <button type="button" className={styles.pill} onClick={fitAll}>
+                {mapView.showRoute ? '전체 경로 보기' : '전체 장소 보기'}
+              </button>
+            )}
+            {amapReady && (covered || preferOffline) && (
+              <button
+                type="button"
+                className={styles.pill}
+                onClick={() => setPreferOffline((value) => !value)}
+              >
+                {preferOffline ? '고덕지도로 보기' : '오프라인 지도로 보기'}
+              </button>
+            )}
+          </>
+        )}
+      </div>
     </div>
   );
 }

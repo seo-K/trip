@@ -1,0 +1,37 @@
+.region {
+  position: absolute;
+  right: var(--space-4);
+  bottom: 28px;
+  left: var(--space-4);
+  z-index: var(--z-overlay);
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-width: 0;
+  padding: var(--space-3) var(--space-5);
+  border-radius: var(--radius-md);
+  background: var(--color-text);
+  color: #fff;
+  font-size: var(--text-md);
+  font-weight: 600;
+  pointer-events: auto;
+}
+
+.message {
+  min-width: 0;
+}
+
+.undo {
+  flex-shrink: 0;
+  padding: var(--space-1) 0;
+  border: none;
+  background: none;
+  color: #9cc2ff;
+  font-weight: 700;
+}
