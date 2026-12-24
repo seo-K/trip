@@ -37,8 +37,14 @@ export default defineConfig({
         globPatterns: ['**/*.{html,js,css,svg,png,webp,json,pbf}'],
         // 이 빌드 다음에 만들어지는 개편 전 화면은 저장하지 않는다.
         // 글자 인식 파일은 커서, 예약 사진을 처음 읽을 때 받아 저장한다.
-        globIgnores: ['basic/**', 'ocr/**'],
+        // 장소 사진은 본 것만 저장한다. "오프라인에서 보기"를 누르면 도시 전체를 저장한다.
+        globIgnores: ['basic/**', 'ocr/**', 'places/**'],
         runtimeCaching: [
+          {
+            urlPattern: ({ sameOrigin, url }) => sameOrigin && url.pathname.startsWith('/places/'),
+            handler: 'CacheFirst',
+            options: { cacheName: 'place-photos', cacheableResponse: { statuses: [200] } },
+          },
           {
             urlPattern: ({ sameOrigin, url }) => sameOrigin && url.pathname.startsWith('/ocr/'),
             handler: 'CacheFirst',

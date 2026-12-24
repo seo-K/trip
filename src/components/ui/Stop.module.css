@@ -39,7 +39,9 @@
 
 .open {
   position: relative;
-  display: block;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
   min-width: 0;
   padding: 0;
   border: none;
@@ -53,6 +55,19 @@
   inset: -6px 0 -6px -40px;
   z-index: 2;
   content: '';
+}
+
+.image {
+  flex: none;
+  width: 72px;
+  height: 54px;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-alt);
+  object-fit: cover;
+}
+
+.names {
+  min-width: 0;
 }
 
 .name {

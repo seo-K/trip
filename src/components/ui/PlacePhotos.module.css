@@ -1,0 +1,100 @@
+.photos {
+  position: relative;
+  container-type: inline-size;
+  margin: var(--space-2) 0;
+}
+
+.track {
+  display: flex;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  border-radius: var(--radius-md);
+  scroll-behavior: smooth;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.track::-webkit-scrollbar {
+  display: none;
+}
+
+.slide {
+  flex: 0 0 100%;
+  min-width: 0;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+.image {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  border-radius: var(--radius-md);
+  background: var(--color-border);
+  object-fit: cover;
+}
+
+.caption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 var(--space-2);
+  padding-top: var(--space-1);
+  font-size: var(--text-sm);
+}
+
+.credit {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+
+.credit a {
+  color: inherit;
+}
+
+/* 버튼과 번호는 사진(3:2) 안에 둔다. */
+.arrow,
+.count {
+  position: absolute;
+  background: rgba(255, 255, 255, 0.88);
+  color: var(--color-text);
+}
+
+.arrow {
+  top: calc((100cqw * 2 / 3 - 40px) / 2);
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+}
+
+.arrow:disabled {
+  visibility: hidden;
+}
+
+.previous {
+  left: var(--space-2);
+}
+
+.next {
+  right: var(--space-2);
+}
+
+.count {
+  top: var(--space-2);
+  right: var(--space-2);
+  padding: 2px 9px;
+  border-radius: var(--radius-full);
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track {
+    scroll-behavior: auto;
+  }
+}
