@@ -28,6 +28,14 @@
   line-height: 1;
 }
 
+/* 손가락으로 누르기 쉽게 핀보다 넓게 눌린다. */
+.trip-marker::before {
+  position: absolute;
+  inset: -7px;
+  border-radius: 50%;
+  content: '';
+}
+
 /* 아직 담지 않은 추천 장소 */
 .trip-marker--preview .trip-marker__pin {
   background: #fff;

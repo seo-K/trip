@@ -1,5 +1,6 @@
-import { buildNavigationUrl, buildLocalText } from '../../utils/amapLinks.js';
+import { buildLocalText } from '../../utils/amapLinks.js';
 import CopyButton from './CopyButton.jsx';
+import NavigationLink from './NavigationLink.jsx';
 import styles from './PlaceInfo.module.css';
 
 /**
@@ -8,7 +9,6 @@ import styles from './PlaceInfo.module.css';
  * @param {{spot: object, description?: string, metro?: string, notes?: string, children?: React.ReactNode}} props
  */
 export default function PlaceInfo({ spot, description, metro, notes, children }) {
-  const navUrl = buildNavigationUrl(spot);
   const localText = buildLocalText(spot);
   const address = spot.addressLocal || spot.address;
 
@@ -27,19 +27,7 @@ export default function PlaceInfo({ spot, description, metro, notes, children })
       {notes && <p className={`${styles.text} ${styles.notes}`}>{notes}</p>}
       <div className={styles.actions}>
         {localText && <CopyButton text={localText} label="중국어 복사" />}
-        {navUrl && (
-          // 고덕 앱이 목적지가 설정된 길찾기 화면으로 열린다. 「打车」는
-          // 앱 안에서 눌러야 한다 — 택시 호출 딥링크는 공개된 게 없다.
-          <a
-            className={styles.taxiLink}
-            href={navUrl}
-            target="_blank"
-            rel="noreferrer"
-            title="고덕 지도에서 목적지로 길찾기 (앱에서 打车 선택)"
-          >
-            택시 · 길찾기
-          </a>
-        )}
+        <NavigationLink spot={spot} className={styles.taxiLink} />
         {children}
       </div>
     </>

@@ -7,7 +7,7 @@ import styles from './DayTabs.module.css';
 export default function DayTabs({ days }) {
   const { dayIndex, selectDay } = usePlanner();
   return (
-    <div className={styles.tabs} role="group" aria-label="날짜 선택">
+    <div className={styles.tabs} role="group" aria-label="날짜 선택" data-day-tabs>
       {days.map((day, i) => (
         <button
           key={day.id}

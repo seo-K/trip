@@ -38,12 +38,21 @@
 }
 
 .open {
+  position: relative;
   display: block;
   min-width: 0;
   padding: 0;
   border: none;
   background: none;
   text-align: left;
+}
+
+/* 왼쪽 번호를 눌러도 열린다. */
+.open::before {
+  position: absolute;
+  inset: -6px 0 -6px -40px;
+  z-index: 2;
+  content: '';
 }
 
 .name {

@@ -288,6 +288,16 @@ export function tripReducer(state, action) {
         spots: reindexSpots(day.spots.filter((s) => s.id !== action.spotId)),
       }));
 
+    /** 추천 장소를 여행에서 뺀다. 여러 날에 담겨 있으면 모두 뺀다. */
+    case 'REMOVE_PLACE':
+      return mapTrip(state, action.tripId, (trip) => ({
+        ...trip,
+        days: trip.days.map((day) => ({
+          ...day,
+          spots: reindexSpots(day.spots.filter((s) => s.placeId !== action.placeId)),
+        })),
+      }));
+
     /**
      * 장소를 임의의 (날, 위치)로 옮긴다. 드래그앤드롭과 ↑↓ 버튼이 **둘 다** 이걸
      * 쓴다. 예전 MOVE_SPOT은 방향(±1)만 받아서 날 경계를 넘는 판정을 호출부가

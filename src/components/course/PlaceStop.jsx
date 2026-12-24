@@ -4,16 +4,17 @@ import { useMapControl } from '../../context/MapContext.jsx';
 import { placeToSpot } from '../../data/places.js';
 import { placeSpotId } from '../../data/tripPlaces.js';
 import Button from '../ui/Button.jsx';
+import Icon from '../ui/Icon.jsx';
 import PlaceInfo from '../ui/PlaceInfo.jsx';
 import Stop from '../ui/Stop.jsx';
 import { usePlaceActions } from './usePlaceActions.js';
 import styles from './Course.module.css';
 
-/** 담기 버튼이 있는 추천 장소 한 줄. */
+/** 담고 빼는 버튼이 있는 추천 장소 한 줄. */
 export default function PlaceStop({ place, number, dayIndex = 0 }) {
   const { targetTrip, savedIds } = usePlanner();
   const { activeSpotId, toggleSpot } = useMapControl();
-  const { addPlace } = usePlaceActions();
+  const { addPlace, removePlace } = usePlaceActions();
   const [picking, setPicking] = useState(false);
 
   const saved = savedIds.has(place.id);
@@ -22,6 +23,12 @@ export default function PlaceStop({ place, number, dayIndex = 0 }) {
   const add = (day) => {
     addPlace(place, day);
     setPicking(false);
+  };
+
+  const handleClick = () => {
+    if (saved) removePlace(place);
+    else if (targetTrip) setPicking((open) => !open);
+    else add();
   };
 
   return (
@@ -35,11 +42,13 @@ export default function PlaceStop({ place, number, dayIndex = 0 }) {
       onToggle={() => toggleSpot(mapId)}
       tools={
         <Button
-          disabled={saved}
-          aria-label={`${place.name} ${saved ? '담음' : '담기'}`}
+          className={saved ? styles.saved : ''}
+          aria-label={`${place.name} ${saved ? '빼기' : '담기'}`}
+          title={saved ? '누르면 일정에서 뺍니다' : undefined}
           aria-expanded={targetTrip && !saved ? picking : undefined}
-          onClick={() => (targetTrip ? setPicking((open) => !open) : add())}
+          onClick={handleClick}
         >
+          {saved && <Icon name="check" size={16} weight={3} />}
           {saved ? '담음' : '담기'}
         </Button>
       }

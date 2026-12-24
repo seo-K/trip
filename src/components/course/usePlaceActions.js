@@ -1,10 +1,12 @@
 import { useCallback } from 'react';
 import { useTrips } from '../../context/TripContext.jsx';
 import { usePlanner } from '../../context/PlannerContext.jsx';
+import { useSpotRemoval } from '../sidebar/useSpotRemoval.js';
 
-/** 추천 장소와 코스를 내 일정에 담는 동작. */
+/** 추천 장소와 코스를 일정에 담고 빼는 동작. */
 export function usePlaceActions() {
   const { dispatchWithUndo } = useTrips();
+  const remove = useSpotRemoval();
   const { cityId, targetTrip, savedIds, openTrip } = usePlanner();
 
   const addCourse = useCallback(
@@ -31,5 +33,13 @@ export function usePlaceActions() {
     [dispatchWithUndo, targetTrip, cityId],
   );
 
-  return { addCourse, addPlace };
+  /** 담은 장소를 다시 뺀다. */
+  const removePlace = (place) =>
+    remove({
+      name: place.name,
+      spots: targetTrip.days.flatMap((day) => day.spots).filter((s) => s.placeId === place.id),
+      action: { type: 'REMOVE_PLACE', tripId: targetTrip.id, placeId: place.id },
+    });
+
+  return { addCourse, addPlace, removePlace };
 }

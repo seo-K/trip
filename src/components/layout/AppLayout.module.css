@@ -23,6 +23,11 @@
   height: 100%;
 }
 
+/* 폰에서 목록을 끌어 내리는 손잡이 */
+.grip {
+  display: none;
+}
+
 /*
  * 폰에서는 지도와 목록이 한 화면으로 함께 스크롤되고, 메뉴만 아래에 고정된다.
  * 추천 코스는 지도와 목록을 나란히 비교하므로 위아래로 나눈다.
@@ -33,6 +38,12 @@
     flex-direction: column;
     height: auto;
     min-height: 100dvh;
+    --grip-height: 28px;
+    --tabs-height: 0px;
+    --open-height: calc(
+      100dvh - var(--nav-height) - env(safe-area-inset-bottom) - var(--grip-height) -
+        var(--tabs-height)
+    );
     padding-bottom: calc(var(--nav-height) + env(safe-area-inset-bottom));
     overflow: visible;
   }
@@ -40,7 +51,26 @@
   .mapPane {
     flex: none;
     order: 1;
-    height: 232px;
+    height: clamp(232px, calc(232px + var(--map-pull)), var(--open-height));
+    transition: height 0.25s ease-out;
+  }
+
+  .grip {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 100%;
+    height: var(--grip-height);
+    padding: 0;
+    border: none;
+    background: var(--color-surface);
+  }
+
+  .gripBar {
+    width: 40px;
+    height: 5px;
+    border-radius: var(--radius-full);
+    background: var(--color-border);
   }
 
   .sidebar {
@@ -71,10 +101,44 @@
   }
 
   .appShell[data-view='course'] .mapPane {
-    height: 40dvh;
+    height: clamp(40dvh, calc(40dvh + var(--map-pull)), var(--open-height));
   }
 
   .appShell[data-view='course'] .sidebar {
     min-height: 0;
+  }
+
+  /* 지도를 펼친 화면. 날짜 버튼은 남겨 지도에서 날을 바꿔 볼 수 있게 한다. */
+  .appShell:has([data-day-tabs]) {
+    --tabs-height: 62px;
+  }
+
+  .appShell[data-map='open'] {
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  .appShell[data-map='open'] .mapPane {
+    height: clamp(232px, calc(var(--open-height) + var(--map-pull)), var(--open-height));
+  }
+
+  .appShell[data-map='open'] .sidebar {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .appShell[data-map='open']:not([data-pulling]) [data-list] {
+    visibility: hidden;
+    transition: visibility 0s 0.25s;
+  }
+
+  .appShell[data-pulling] .mapPane {
+    transition: none;
+  }
+}
+
+@media (max-width: 860px) and (prefers-reduced-motion: reduce) {
+  .mapPane {
+    transition-duration: 0.01ms;
   }
 }

@@ -44,6 +44,49 @@ export function buildNavigationUrl(spot) {
   return `${NAV_ENDPOINT}?${params}`;
 }
 
+/** 고덕 앱의 길찾기 주소에 붙는 값. dev=0은 이미 GCJ-02라 변환하지 말라는 뜻이다. */
+function appParams(spot) {
+  // 앱은 +를 빈칸으로 읽지 않으므로 URLSearchParams 대신 직접 만든다.
+  return Object.entries({
+    sourceApplication: SRC,
+    dlat: spot.lat,
+    dlon: spot.lng,
+    dname: destinationLabel(spot),
+    dev: 0,
+    t: 0, // 자동차
+    m: 0,
+  })
+    .map(([key, value]) => `${key}=${encodeURIComponent(value)}`)
+    .join('&');
+}
+
+/**
+ * 길찾기를 여는 주소. 폰에서는 웹 페이지를 거치지 않고 앱을 바로 연다.
+ * 형식: https://lbs.amap.com/api/amap-mobile/guide/ios/route , .../android/route
+ *
+ * @param {'ios'|'android'|null} system
+ * @returns {{href: string, webUrl: string, opensApp: boolean}|null}
+ */
+export function buildNavigation(spot, system) {
+  const webUrl = buildNavigationUrl(spot);
+  if (!webUrl) return null;
+  if (system === 'ios') {
+    return { href: `iosamap://path?${appParams(spot)}`, webUrl, opensApp: true };
+  }
+  if (system === 'android') {
+    // 앱이 없으면 크롬이 browser_fallback_url을 연다.
+    const intent = [
+      'Intent',
+      'scheme=amapuri',
+      'package=com.autonavi.minimap',
+      `S.browser_fallback_url=${encodeURIComponent(webUrl)}`,
+      'end',
+    ].join(';');
+    return { href: `intent://route/plan/?${appParams(spot)}#${intent}`, webUrl, opensApp: true };
+  }
+  return { href: webUrl, webUrl, opensApp: false };
+}
+
 /** 길찾기 없이 지도에 위치만 찍어 보여주는 URL. */
 export function buildMarkerUrl(spot) {
   if (!canNavigate(spot)) return null;
