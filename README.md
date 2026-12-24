@@ -45,7 +45,7 @@ npm run dev      # http://localhost:5173
 | 3 | `/basic/`의 설정 화면에서 저장한 키 | 저장한 브라우저만 |
 
 - Netlify에 넣은 보안 키는 `netlify/functions/amap-service.mjs`가 서버에서 붙이므로 브라우저에 내려가지 않습니다.
-- 키가 없거나 고덕에 연결되지 않으면 저장된 오프라인 지도(상하이)로 바뀝니다.
+- 키가 없거나 고덕에 연결되지 않으면 저장된 오프라인 지도(상하이, 칭다오)로 바뀝니다.
 
 ## 추천 장소와 코스 추가
 
@@ -54,7 +54,7 @@ npm run dev      # http://localhost:5173
 - 코스: `src/data/courses.js`. `note`에 추천하는 이유를 적으면 코스 화면에 나옵니다.
 - 도시와 공항, 기차역: `src/data/cities.js`
 
-오프라인 지도 `public/map/`은 [Protomaps](https://protomaps.com)에서 상하이만 잘라 낸 파일입니다
+오프라인 지도 `public/map/`은 [Protomaps](https://protomaps.com)에서 상하이와 칭다오만 잘라 낸 파일입니다
 (지도 데이터 © OpenStreetMap contributors, ODbL. 글꼴 Noto Sans, SIL OFL).
 
 ## 사용법
@@ -77,7 +77,7 @@ npm run dev      # http://localhost:5173
 ## 오프라인에서 보기
 
 - 화면은 서비스 워커가 저장하고, 지도 파일은 **저장** 을 눌렀을 때 Cache Storage에 받습니다.
-- 지도 파일이 있는 도시는 `src/offline/offlineMaps.js`에 적습니다. 지금은 상하이만 있습니다.
+- 지도 파일이 있는 도시는 `src/offline/offlineMaps.js`에 적습니다. 지금은 상하이와 칭다오가 있습니다.
 - 아이폰은 사파리와 홈 화면 앱의 저장 공간이 달라, 일정을 복사해 홈 화면 앱에 붙여넣도록 안내합니다.
 
 ## 예약 사진 읽기
@@ -112,7 +112,7 @@ src/
 ├── components/    layout · map · course · sidebar(편집) · trip(일정) · record(기록) · ui
 ├── context/       TripContext(useReducer) · SettingsContext · MapContext · PlannerContext
 ├── data/          모델, 추천 장소와 코스, localStorage, IndexedDB 사진 저장소
-├── offline/       오프라인 지도 (MapLibre, 저장된 상하이 지도 파일)
+├── offline/       오프라인 지도 (MapLibre, 도시별 지도 파일)
 ├── theme/         테마 색
 ├── styles/        tokens.css · reset.css · map-overlays.css (전역)
 └── utils/         id · date · debounce · image

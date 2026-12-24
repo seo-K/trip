@@ -37,6 +37,7 @@ describe('추천 데이터', () => {
   it('공항이 섞여 있어도 상하이 일정은 오프라인 지도로 본다', () => {
     const airport = getCity('shanghai').gateways[0];
     expect(findOfflineMap([airport, ...placesInCity('shanghai')])).toBe('shanghai');
+    expect(findOfflineMap(placesInCity('qingdao'))).toBe('qingdao');
     expect(findOfflineMap(placesInCity('jinan'))).toBeNull();
   });
 });

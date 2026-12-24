@@ -9,6 +9,7 @@ import { findOfflineMap } from '../../offline/offlineMaps.js';
 import { useOnline } from '../../utils/useOnline.js';
 import Button from '../ui/Button.jsx';
 import AmapCanvas from './AmapCanvas.jsx';
+import MapBoundary from './MapBoundary.jsx';
 import styles from './MapView.module.css';
 
 const OfflineCanvas = lazy(() => import('./OfflineCanvas.jsx'));
@@ -41,7 +42,9 @@ export default function MapView() {
 
   return (
     <div className={`${styles.wrapper} ${pickMode ? styles.picking : ''}`}>
-      {showAmap && <AmapCanvas key={city.id} {...canvas} AMap={AMap} onFail={onFail} />}
+      <MapBoundary onFail={onFail}>
+        {showAmap && <AmapCanvas key={city.id} {...canvas} AMap={AMap} onFail={onFail} />}
+      </MapBoundary>
 
       {!showAmap && amapLoading && (
         <p className={styles.message} role="status">

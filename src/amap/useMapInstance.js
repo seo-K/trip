@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { safely } from './safely.js';
 
 /**
  * Creates the AMap.Map once the SDK is ready and the container node exists,
@@ -32,7 +33,7 @@ export function useMapInstance(containerRef, AMap, center) {
     setMap(instance);
 
     return () => {
-      instance.destroy();
+      safely(() => instance.destroy());
       setMap(null);
     };
   }, [AMap, containerRef, initialCenter]);

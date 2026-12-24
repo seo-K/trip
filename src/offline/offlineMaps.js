@@ -1,6 +1,7 @@
 /** 도시별 오프라인 지도 파일(public/map/도시.pmtiles)의 범위(WGS84)와 크기(바이트). */
 const OFFLINE_MAPS = {
   shanghai: { west: 121.03, south: 31.095, east: 121.53, north: 31.27, bytes: 4_057_005 },
+  qingdao: { west: 120.25, south: 36.03, east: 120.5, north: 36.17, bytes: 2_669_808 },
 };
 /** 고덕 좌표(GCJ-02)와의 차이를 넉넉히 본 여유값. */
 const MARGIN = 0.01;

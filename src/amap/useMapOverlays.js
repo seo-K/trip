@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { buildMarkerElement, buildRoutes } from './markerContent.js';
+import { safely } from './safely.js';
 
 /** setFitView 여백: 위, 아래, 왼쪽, 오른쪽. 위쪽은 버튼 자리를 더 비운다. */
 const FIT_PADDING = [80, 40, 50, 50];
@@ -76,7 +77,8 @@ export function useMapOverlays(map, AMap, view, { activeSpotId, onMarkerClick })
     );
     map.add(linesRef.current);
     return () => {
-      map.remove(linesRef.current);
+      // 화면을 떠날 때는 지도가 먼저 없어져 있을 수 있다.
+      safely(() => map.remove(linesRef.current));
       linesRef.current = [];
     };
   }, [map, AMap, spots, showRoute, theme]);
