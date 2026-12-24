@@ -161,7 +161,6 @@ export default function NewTripModal({ onClose, onBooking }) {
           <LocationSearchInput
             value={lodging}
             cityId={cityId}
-            canPickOnMap={false}
             onPick={(loc) =>
               setLodging((prev) => ({
                 ...prev,

@@ -1,12 +1,12 @@
+import { flightNoteOf } from '../../booking/flightNote.js';
 import { usePlanner } from '../../context/PlannerContext.jsx';
 import { useMapControl } from '../../context/MapContext.jsx';
 import { formatDistance } from '../../data/geo.js';
 import { hasCoords } from '../../data/models.js';
-import { arrivalTime, dayProgress, isRecorded, tripPhase } from '../../data/progress.js';
+import { dayProgress, tripPhase } from '../../data/progress.js';
 import { dayFill, dayTone } from '../../theme/themes.js';
 import ActionButton from '../ui/ActionButton.jsx';
 import NextStop, { LodgingStop } from './NextStop.jsx';
-import PhotoRow from './PhotoRow.jsx';
 import styles from './DayTimeline.module.css';
 
 function Item({ number, name, filled, traveled, isLast, onOpen, children }) {
@@ -42,7 +42,7 @@ function Row({ name, nameLocal, side, warn, onOpen }) {
 export default function DayTimeline({ trip, day, onShow }) {
   const { today, setEditing } = usePlanner();
   const { toggleSpot } = useMapControl();
-  const { next, staying, finished } = dayProgress(trip, day, today);
+  const { next, finished } = dayProgress(day, today);
   const { lodging } = trip;
   const lodgingInPlan = day.spots.at(-1)?.name === lodging?.name;
   const showLodging = Boolean(lodging?.name) && !lodgingInPlan && tripPhase(trip, today) === 'during';
@@ -68,8 +68,9 @@ export default function DayTimeline({ trip, day, onShow }) {
     >
       {day.spots.map((spot, i) => {
         const before = day.spots[i - 1];
+        const flight = flightNoteOf(spot);
         const isNext = spot.id === next?.id;
-        const recorded = isRecorded(spot);
+        const visited = Boolean(spot.arrivedAt);
         const open = () => toggleSpot(spot.id);
         return (
           <Item
@@ -77,8 +78,8 @@ export default function DayTimeline({ trip, day, onShow }) {
             number={i + 1}
             name={spot.name}
             onOpen={open}
-            filled={isNext || recorded}
-            traveled={recorded && !isNext}
+            filled={isNext || visited}
+            traveled={visited && !isNext}
             isLast={i === day.spots.length - 1 && !showLodging}
           >
             {isNext ? (
@@ -87,7 +88,6 @@ export default function DayTimeline({ trip, day, onShow }) {
                 day={day}
                 spot={spot}
                 from={before}
-                staying={staying}
                 onShow={() => onShow(spot)}
               />
             ) : (
@@ -95,12 +95,11 @@ export default function DayTimeline({ trip, day, onShow }) {
                 <Row
                   name={spot.name}
                   nameLocal={spot.nameLocal}
-                  side={recorded ? arrivalTime(spot) : distance(spot, before)}
+                  side={visited ? '다녀옴' : distance(spot, before)}
                   warn={!hasCoords(spot) && '편집에서 위치를 지정하면 지도에 나옵니다'}
                   onOpen={open}
                 />
-                <PhotoRow spot={spot} onOpen={open} />
-                {spot.notes && <p className={styles.memo}>{spot.notes}</p>}
+                {flight && <p className={styles.memo}>{flight}</p>}
               </>
             )}
           </Item>

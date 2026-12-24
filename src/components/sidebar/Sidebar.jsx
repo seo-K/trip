@@ -6,7 +6,6 @@ import { findSpot } from '../../data/progress.js';
 import { dayFill } from '../../theme/themes.js';
 import CourseDetail from '../course/CourseDetail.jsx';
 import CourseList from '../course/CourseList.jsx';
-import RecordPage from '../record/RecordPage.jsx';
 import DriverCard from '../trip/DriverCard.jsx';
 import SpotSheet from '../trip/SpotSheet.jsx';
 import TripPage from '../trip/TripPage.jsx';
@@ -15,7 +14,7 @@ import styles from './Sidebar.module.css';
 
 export default function Sidebar() {
   const { activeTrip } = useTrips();
-  const { tab, course, editing, openTrip, openRecord, openCourseList } = usePlanner();
+  const { tab, course, editing, openTrip, openCourseList } = usePlanner();
   const { activeSpotId, setActiveSpotId } = useMapControl();
   const [shown, setShown] = useState(null);
 
@@ -26,7 +25,6 @@ export default function Sidebar() {
 
   const tabs = [
     { id: 'trip', label: '일정', open: openTrip },
-    { id: 'record', label: '기록', open: openRecord },
     { id: 'course', label: '추천 코스', open: openCourseList },
   ];
 
@@ -59,7 +57,6 @@ export default function Sidebar() {
       </header>
 
       {tab === 'trip' && <TripPage onShow={show} />}
-      {tab === 'record' && <RecordPage />}
       {tab === 'course' && (course ? <CourseDetail course={course} /> : <CourseList />)}
 
       {picked && (

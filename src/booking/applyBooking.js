@@ -1,11 +1,11 @@
 import { CITIES, gatewayToSpot } from '../data/cities.js';
 import { applyTripDates, createDay, createSpot } from '../data/models.js';
+import { isAirport } from './flightNote.js';
 import { addDays } from '../utils/date.js';
 
 export const MAX_TRIP_DAYS = 30;
 
 const AIRPORTS = CITIES.flatMap((city) => city.gateways).filter(({ kind }) => kind === 'airport');
-const AIRPORT_NAMES = new Set(AIRPORTS.map(({ nameLocal }) => nameLocal));
 const KIND_LABEL = { arrival: '도착', departure: '출발' };
 
 /** `from`에서 `to`까지 며칠 떨어져 있는지. */
@@ -77,7 +77,7 @@ function putFlight(spots, flight) {
   const label = KIND_LABEL[flight.kind];
   const note = flightNote(flight);
   const at = spots.findIndex(
-    (spot) => AIRPORT_NAMES.has(spot.nameLocal) && (spot.notes ?? '').startsWith(label),
+    (spot) => isAirport(spot) && (spot.notes ?? '').startsWith(label),
   );
   if (at < 0) {
     const spot = createSpot({ ...gatewayToSpot(airport), notes: note });
@@ -95,7 +95,7 @@ function putLodging(spots, lodging, isCheckIn) {
     spot.name === lodging.name || (lodging.nameLocal && spot.nameLocal === lodging.nameLocal);
   if (spots.some(isSame)) return spots;
   const arrival = spots.findIndex(
-    (spot) => AIRPORT_NAMES.has(spot.nameLocal) && (spot.notes ?? '').startsWith(KIND_LABEL.arrival),
+    (spot) => isAirport(spot) && (spot.notes ?? '').startsWith(KIND_LABEL.arrival),
   );
   let at = arrival + 1;
   while (isCheckIn && spots[at]?.notes === '숙소') at += 1;

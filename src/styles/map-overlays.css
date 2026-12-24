@@ -19,7 +19,7 @@
   height: 100%;
   border: 2px solid var(--day-color);
   border-radius: 50%;
-  background: var(--day-fill) center / cover;
+  background: var(--day-fill);
   box-shadow: 0 1px 4px rgba(62, 70, 58, 0.3);
   color: var(--color-text);
   font-family: var(--font-sans);
@@ -39,15 +39,6 @@
 /* 아직 담지 않은 추천 장소 */
 .trip-marker--preview .trip-marker__pin {
   background: #fff;
-}
-
-.trip-marker--photo {
-  width: 44px;
-  height: 44px;
-}
-
-.trip-marker--photo .trip-marker__pin {
-  border: 3px solid #fff;
 }
 
 .trip-marker--next .trip-marker__pin,

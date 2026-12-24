@@ -22,7 +22,7 @@ import { todayISO, addDays } from '../utils/date.js';
  * @property {string} notes
  * @property {string|null} visitedDate  ISO `YYYY-MM-DD`
  * @property {Photo[]} photos
- * @property {string|null} arrivedAt  도착한 때. 시각을 모르면 날짜만 적는다.
+ * @property {string|null} arrivedAt  다녀온 때. 시각을 모르면 날짜만 적는다.
  */
 
 /**
@@ -53,7 +53,6 @@ import { todayISO, addDays } from '../utils/date.js';
  * @property {string|null} gatewayId   입출국 공항 id
  * @property {Lodging|null} lodging    숙소 (여행당 1곳)
  * @property {string|null} themeId     고른 색 테마. 없으면 도시의 기본 색
- * @property {string|null} stayingSpotId  도착해서 아직 머무는 장소
  * @property {string} createdAt    ISO datetime
  * @property {string} updatedAt    ISO datetime
  * @property {Day[]} days
@@ -103,7 +102,6 @@ export function createTrip(partial = {}) {
     gatewayId: null,
     lodging: null,
     themeId: null,
-    stayingSpotId: null,
     createdAt: now,
     updatedAt: now,
     days: [createDay({ dayIndex: 0, date: startDate })],

@@ -109,4 +109,9 @@
     left: 160px; /* 지도 출처 자리 */
     justify-content: flex-end;
   }
+
+  /* 작은 지도에서는 버튼이 지도를 가리므로, 펼쳤을 때만 보여준다. */
+  :global(html):not(:has([data-map='open'])) .optional {
+    display: none;
+  }
 }

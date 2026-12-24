@@ -63,11 +63,7 @@
   margin-top: var(--space-2);
 }
 
-.main {
-  margin-top: var(--space-2);
-}
-
-.arrive {
+.done {
   margin-bottom: 14px;
 }
 

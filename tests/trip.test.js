@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { buildRoutes } from '../src/amap/markerContent.js';
+import { flightNoteOf } from '../src/booking/flightNote.js';
 import { tripReducer } from '../src/context/tripReducer.js';
 import { createDay, createSpot, createTrip, flattenSpots } from '../src/data/models.js';
-import { arrivalTime, dayProgress, recordDays, tripPhase } from '../src/data/progress.js';
+import { dayProgress, tripPhase } from '../src/data/progress.js';
 import { decodeTrip, encodeTrip } from '../src/data/transfer.js';
 import { THEMES, getTheme } from '../src/theme/themes.js';
 import { buildNavigation } from '../src/utils/amapLinks.js';
@@ -20,16 +21,14 @@ const trip = {
 };
 const state = { trips: [trip], activeTripId: 'trip' };
 const reduce = (...actions) => actions.reduce(tripReducer, state).trips.find((t) => t.id === 'trip');
-const arrive = (spotId, staying = true) => ({
+const arrive = (spotId) => ({
   type: 'ARRIVE_SPOT',
   tripId: 'trip',
   dayId: 'day1',
   spotId,
   at: '2030-05-01T10:20:00',
-  staying,
 });
-const leave = { type: 'LEAVE_SPOT', tripId: 'trip' };
-const progress = (current) => dayProgress(current, current.days[0], '2030-05-01');
+const progress = (current) => dayProgress(current.days[0], '2030-05-01');
 
 describe('여행 진행', () => {
   it('출발 전, 여행 중, 다녀온 뒤를 구분한다', () => {
@@ -40,34 +39,33 @@ describe('여행 진행', () => {
     ]);
   });
 
-  it('도착하면 머물고, 떠나면 다음 장소로 넘어간다', () => {
-    expect(progress(trip)).toMatchObject({ next: { id: 'a' }, staying: false });
-    expect(progress(reduce(arrive('a')))).toMatchObject({ next: { id: 'a' }, staying: true });
-    expect(progress(reduce(arrive('a'), leave))).toMatchObject({ next: { id: 'b' }, staying: false });
+  it('다녀오면 다음 장소로 넘어간다', () => {
+    expect(progress(trip)).toMatchObject({ next: { id: 'a' }, finished: false });
+    expect(progress(reduce(arrive('a')))).toMatchObject({ next: { id: 'b' }, finished: false });
   });
 
-  it('건너뛴 장소로 되돌아가지 않고, 마지막 장소를 떠나면 하루가 끝난다', () => {
-    expect(progress(reduce(arrive('b'), leave)).next.id).toBe('c');
-    expect(progress(reduce(arrive('c'), leave))).toEqual({ next: null, staying: false, finished: true });
+  it('건너뛴 장소로 되돌아가지 않고, 마지막 장소를 다녀오면 하루가 끝난다', () => {
+    expect(progress(reduce(arrive('b'))).next.id).toBe('c');
+    expect(progress(reduce(arrive('c')))).toEqual({ next: null, finished: true });
   });
 
-  it('도착을 취소해도 사진과 메모는 남는다', () => {
-    const patch = { notes: '메모', photos: [{ id: 'p', kind: 'url', value: 'https://example.com/a.jpg' }] };
-    const after = reduce(
-      arrive('a'),
-      { type: 'UPDATE_SPOT', tripId: 'trip', dayId: 'day1', spotId: 'a', patch },
-      { type: 'CLEAR_ARRIVAL', tripId: 'trip', dayId: 'day1', spotId: 'a' },
-    );
-    expect(after.stayingSpotId).toBeNull();
-    expect(after.days[0].spots[0]).toMatchObject({ arrivedAt: null, ...patch });
+  it('예전에 남긴 사진과 메모는 장소를 고쳐도 남는다', () => {
+    const old = { notes: '메모', photos: [{ id: 'p', kind: 'url', value: 'https://example.com/a.jpg' }] };
+    const update = (patch) => ({ type: 'UPDATE_SPOT', tripId: 'trip', dayId: 'day1', spotId: 'a', patch });
+    const after = reduce(update(old), arrive('a'), update({ name: '새 이름' }), {
+      type: 'CLEAR_ARRIVAL',
+      tripId: 'trip',
+      dayId: 'day1',
+      spotId: 'a',
+    });
+    expect(after.days[0].spots[0]).toMatchObject({ name: '새 이름', arrivedAt: null, ...old });
   });
 
-  it('다녀온 장소만 기록에 모으고 시각을 보여준다', () => {
-    const after = reduce(arrive('b'), leave);
-    const days = recordDays(after);
-    expect(days.map(({ day, spots }) => [day.id, spots.map((s) => s.id)])).toEqual([['day1', ['b']]]);
-    expect(arrivalTime(days[0].spots[0])).toBe('10:20');
-    expect(arrivalTime({ arrivedAt: '2030-05-01' })).toBe('');
+  it('항공편은 공항에서만 보여주고 다른 메모는 보여주지 않는다', () => {
+    const notes = '도착 KE123 09:00 출발\n메모';
+    expect(flightNoteOf({ nameLocal: '上海浦东国际机场', notes })).toBe('도착 KE123 09:00 출발');
+    expect(flightNoteOf({ nameLocal: '上海浦东国际机场', notes: '도착' })).toBe('');
+    expect(flightNoteOf({ nameLocal: '豫园', notes })).toBe('');
   });
 });
 

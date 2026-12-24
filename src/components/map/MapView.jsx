@@ -75,7 +75,7 @@ export default function MapView() {
       <div className={styles.toolbar}>
         {pickMode ? (
           <p className={styles.pickBanner}>
-            지도를 클릭해 위치를 선택하세요
+            지도를 눌러 고르세요
             <button type="button" className={styles.pickCancel} onClick={cancelPick}>
               취소
             </button>
@@ -90,7 +90,7 @@ export default function MapView() {
             {amapReady && (covered || preferOffline) && (
               <button
                 type="button"
-                className={styles.pill}
+                className={`${styles.pill} ${styles.optional}`}
                 onClick={() => setPreferOffline((value) => !value)}
               >
                 {preferOffline ? '고덕지도로 보기' : '오프라인 지도로 보기'}

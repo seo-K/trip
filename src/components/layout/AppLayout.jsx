@@ -14,17 +14,18 @@ function viewName({ tab, editing }) {
 
 export default function AppLayout() {
   const view = viewName(usePlanner());
-  const { fitAll, activeSpotId, setActiveSpotId } = useMapControl();
+  const { fitAll, activeSpotId, setActiveSpotId, pickMode } = useMapControl();
   const [mapOpen, setMapOpen] = useState(false);
   const sidebarRef = useRef(null);
 
   const canOpen = view === 'trip' || view === 'course';
-  const open = canOpen && mapOpen;
+  // 지도에서 위치를 고를 때도 지도를 펼친다.
+  const open = pickMode || (canOpen && mapOpen);
   const toggleMap = (next) => {
     if (next) setActiveSpotId(null);
     setMapOpen(next);
   };
-  const pulled = useMapPull(sidebarRef, { enabled: canOpen, open, onChange: toggleMap });
+  const pulled = useMapPull(sidebarRef, { enabled: canOpen && !pickMode, open, onChange: toggleMap });
 
   useEffect(() => setMapOpen(false), [view]);
 
