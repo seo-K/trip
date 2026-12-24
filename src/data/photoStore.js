@@ -1,30 +1,13 @@
-import { get, set, del, createStore } from 'idb-keyval';
-import { genId } from '../utils/id.js';
-import { downscaleImage } from '../utils/image.js';
+import { del, createStore } from 'idb-keyval';
 
 /**
  * Photo bytes live in IndexedDB, not localStorage: a handful of base64 photos
  * would blow localStorage's ~5MB quota. Only the photo *id* is kept in the trip
  * JSON, so that stays tiny.
+ *
+ * 새 화면에는 사진 기능이 없고, /basic/에서 넣은 사진을 장소와 함께 지울 때만 쓴다.
  */
 const photoDB = createStore('trip-app-photos', 'photos');
-
-/**
- * Downscales and stores an image file. Returns the id to reference it by.
- * @param {File} file
- * @returns {Promise<string>} photo id
- */
-export async function savePhoto(file) {
-  const blob = await downscaleImage(file);
-  const id = genId();
-  await set(id, blob, photoDB);
-  return id;
-}
-
-/** @returns {Promise<Blob|undefined>} */
-export function getPhoto(id) {
-  return get(id, photoDB);
-}
 
 /** Deletes one stored blob. Missing keys are a no-op. */
 export async function deletePhoto(id) {

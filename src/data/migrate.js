@@ -49,7 +49,6 @@ export function migrateTrip(trip) {
     gatewayId: null,
     lodging: null,
     themeId: null,
-    stayingSpotId: null,
     ...trip,
     startDate,
     days,

@@ -8,7 +8,6 @@ import { dayFill } from '../../theme/themes.js';
 import ActionButton from '../ui/ActionButton.jsx';
 import Icon from '../ui/Icon.jsx';
 import NavigationLink from '../ui/NavigationLink.jsx';
-import RecordEditor from './RecordEditor.jsx';
 import styles from './NextStop.module.css';
 
 /** 중국어 이름이 길면 글자를 줄인다. */
@@ -21,9 +20,9 @@ function nameSize(name) {
 /**
  * 지금 갈 곳을 도로 표지판처럼 크게 보여준다. 누르면 기사에게 보여줄 화면이 열린다.
  *
- * @param {{spot: object, from?: object, isLodging?: boolean, onShow: () => void, children?: React.ReactNode}} props
+ * @param {{spot: object, from?: object, isLodging?: boolean, onShow: () => void}} props
  */
-function Plate({ spot, from, isLodging, onShow, children }) {
+function Plate({ spot, from, isLodging, onShow }) {
   const { dayIndex } = usePlanner();
   const plateRef = useRef(null);
   const localName = spot.nameLocal || spot.name;
@@ -66,12 +65,10 @@ function Plate({ spot, from, isLodging, onShow, children }) {
           )}
         </span>
       </button>
-      {children ?? (
-        <div className={styles.actions}>
-          <NavigationLink as={ActionButton} look="second" spot={spot} />
-          <ActionButton onClick={onShow}>기사에게 보여주기</ActionButton>
-        </div>
-      )}
+      <div className={styles.actions}>
+        <NavigationLink as={ActionButton} look="second" spot={spot} />
+        <ActionButton onClick={onShow}>기사에게 보여주기</ActionButton>
+      </div>
     </div>
   );
 }
@@ -81,39 +78,29 @@ export function LodgingStop({ lodging, onShow }) {
   return <Plate spot={lodging} isLodging onShow={onShow} />;
 }
 
-/** 다음 장소. 도착하면 그 자리에서 사진과 메모를 남긴다. */
-export default function NextStop({ trip, day, spot, from, staying, onShow }) {
-  const { dispatch, dispatchWithUndo } = useTrips();
-  const target = { tripId: trip.id, dayId: day.id, spotId: spot.id };
+/** 다음 장소. 다녀온 뒤 버튼을 누르면 그다음 장소로 넘어간다. */
+export default function NextStop({ trip, day, spot, from, onShow }) {
+  const { dispatchWithUndo } = useTrips();
   const isLast = day.spots.at(-1).id === spot.id;
 
-  const arrive = () =>
+  const goNext = () =>
     dispatchWithUndo(
-      { type: 'ARRIVE_SPOT', ...target, at: new Date().toISOString(), staying: true },
-      `${spot.name} 도착`,
+      {
+        type: 'ARRIVE_SPOT',
+        tripId: trip.id,
+        dayId: day.id,
+        spotId: spot.id,
+        at: new Date().toISOString(),
+      },
+      `${spot.name} 다녀옴`,
       'top',
     );
-
-  if (staying) {
-    return (
-      <Plate spot={spot} onShow={onShow}>
-        <RecordEditor target={target} spot={spot} />
-        <ActionButton
-          look="second"
-          className={styles.main}
-          onClick={() => dispatch({ type: 'LEAVE_SPOT', tripId: trip.id })}
-        >
-          {isLast ? '오늘 일정 끝' : '다음 장소로'}
-        </ActionButton>
-      </Plate>
-    );
-  }
 
   return (
     <>
       <Plate spot={spot} from={from} onShow={onShow} />
-      <ActionButton look="soft" className={styles.arrive} onClick={arrive}>
-        도착
+      <ActionButton look="soft" className={styles.done} onClick={goNext}>
+        {isLast ? '오늘 일정 끝' : '다음 장소로'}
       </ActionButton>
     </>
   );

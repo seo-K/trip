@@ -50,3 +50,8 @@
     bottom: auto;
   }
 }
+
+/* 창이 열려 있을 때는 창의 버튼을 가리지 않게 숨긴다. */
+:global(body):has([role='dialog']) .region {
+  visibility: hidden;
+}

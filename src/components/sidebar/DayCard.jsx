@@ -4,7 +4,8 @@ import { dayFill } from '../../theme/themes.js';
 import { formatShortDate } from '../../utils/date.js';
 import { collectPhotos, deletePhotos } from '../../data/photoStore.js';
 import SpotList from './SpotList.jsx';
-import SpotForm from './SpotForm.jsx';
+import SpotEditor from './SpotEditor.jsx';
+import ActionButton from '../ui/ActionButton.jsx';
 import Button from '../ui/Button.jsx';
 import DayBadge from '../ui/DayBadge.jsx';
 import styles from './DayCard.module.css';
@@ -77,32 +78,24 @@ export default function DayCard({ trip, day, isFirst, isLast }) {
 
           <SpotList trip={trip} day={day} />
 
-          {adding ? (
-            <SpotForm
-              trip={trip}
-              day={day}
-              onDone={() => setAdding(false)}
-              onCancel={() => setAdding(false)}
-            />
-          ) : (
-            <div className={styles.addRow}>
-              <Button variant="ghost" onClick={() => setAdding(true)}>
-                + 장소 추가
-              </Button>
-              {/* 숙소를 등록해 둔 여행에서만 — 매일 숙소를 다시 입력하지 않게. */}
-              {trip.lodging?.name && (
-                <Button
-                  variant="ghost"
-                  onClick={() =>
-                    dispatch({ type: 'ADD_LODGING_TO_DAY', tripId: trip.id, dayId: day.id })
-                  }
-                  title={`${trip.lodging.name}을(를) 이 날에 추가`}
-                >
-                  + 숙소
-                </Button>
-              )}
-            </div>
-          )}
+          <div className={styles.addRow}>
+            <ActionButton look="soft" onClick={() => setAdding(true)}>
+              + 장소 추가
+            </ActionButton>
+            {/* 숙소를 등록해 둔 여행에서만 — 매일 숙소를 다시 입력하지 않게. */}
+            {trip.lodging?.name && (
+              <ActionButton
+                className={styles.addLodging}
+                onClick={() =>
+                  dispatch({ type: 'ADD_LODGING_TO_DAY', tripId: trip.id, dayId: day.id })
+                }
+                title={`${trip.lodging.name}을(를) 이 날에 추가`}
+              >
+                + 숙소
+              </ActionButton>
+            )}
+          </div>
+          {adding && <SpotEditor trip={trip} day={day} onClose={() => setAdding(false)} />}
         </>
       )}
     </section>

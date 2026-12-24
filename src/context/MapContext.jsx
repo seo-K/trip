@@ -23,6 +23,12 @@ export function MapControlProvider({ children }) {
     };
   }, []);
 
+  // 화면이 닫힐 때 정리하는 데 쓰이므로, 상태가 바뀌어도 같은 함수여야 한다.
+  const cancelPick = useCallback(() => {
+    pickCallbackRef.current = null;
+    setPickMode(false);
+  }, []);
+
   const value = useMemo(
     () => ({
       registerHandles,
@@ -44,10 +50,7 @@ export function MapControlProvider({ children }) {
         pickCallbackRef.current = onPick;
         setPickMode(true);
       },
-      cancelPick: () => {
-        pickCallbackRef.current = null;
-        setPickMode(false);
-      },
+      cancelPick,
       /** Called by MapView when the user clicks the map in pick mode. */
       resolvePick: (result) => {
         const cb = pickCallbackRef.current;
@@ -56,7 +59,7 @@ export function MapControlProvider({ children }) {
         cb?.(result);
       },
     }),
-    [registerHandles, pickMode, activeSpotId],
+    [registerHandles, cancelPick, pickMode, activeSpotId],
   );
 
   return <MapContext.Provider value={value}>{children}</MapContext.Provider>;

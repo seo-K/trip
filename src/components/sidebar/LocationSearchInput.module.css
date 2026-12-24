@@ -80,12 +80,6 @@
   font-size: var(--text-sm);
 }
 
-.pickedCoords {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  color: var(--color-text-muted);
-  font-size: var(--text-xs);
-}
-
 .disabledHint {
   margin-top: var(--space-2);
   color: var(--color-text-faint);

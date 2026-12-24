@@ -28,7 +28,9 @@ export function useMapInstance(containerRef, AMap, center) {
 
     instance.addControl(new AMap.ToolBar({ position: { top: '16px', right: '16px' } }));
     instance.addControl(new AMap.Scale());
-    instance.addControl(new AMap.Geolocation({ position: 'RT', offset: [16, 96], zoomToAccuracy: true }));
+    // 폰에서는 확대 버튼이 없고, 위쪽에 여행 이름과 버튼이 있다.
+    const offset = window.matchMedia('(max-width: 860px)').matches ? [12, 62] : [16, 96];
+    instance.addControl(new AMap.Geolocation({ position: 'RT', offset, zoomToAccuracy: true }));
 
     setMap(instance);
 

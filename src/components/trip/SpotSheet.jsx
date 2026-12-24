@@ -1,18 +1,16 @@
 import { useState } from 'react';
 import { usePlanner } from '../../context/PlannerContext.jsx';
 import { useTrips } from '../../context/TripContext.jsx';
-import { arrivalTime } from '../../data/progress.js';
 import { placeInfoOf } from '../../data/tripPlaces.js';
-import SpotForm from '../sidebar/SpotForm.jsx';
+import SpotEditor from '../sidebar/SpotEditor.jsx';
 import ActionButton from '../ui/ActionButton.jsx';
 import Button from '../ui/Button.jsx';
 import Icon from '../ui/Icon.jsx';
 import NavigationLink from '../ui/NavigationLink.jsx';
 import Sheet from '../ui/Sheet.jsx';
-import RecordEditor from './RecordEditor.jsx';
 import styles from './SpotSheet.module.css';
 
-/** 장소 하나의 정보와 기록. 일정과 기록 화면이 같이 쓴다. */
+/** 장소 하나의 정보. */
 export default function SpotSheet({ trip, day, spot, onShow, onClose }) {
   const { dispatch } = useTrips();
   const { today } = usePlanner();
@@ -21,9 +19,8 @@ export default function SpotSheet({ trip, day, spot, onShow, onClose }) {
   const target = { tripId: trip.id, dayId: day.id, spotId: spot.id };
   const place = placeInfoOf(spot);
   const address = spot.addressLocal || spot.address;
-  const time = arrivalTime(spot);
 
-  // 지난날은 도착한 시각을 알 수 없어 날짜만 남긴다.
+  // 지난날은 다녀온 시각을 알 수 없어 날짜만 남긴다.
   const markVisited = () =>
     dispatch({
       type: 'ARRIVE_SPOT',
@@ -32,12 +29,7 @@ export default function SpotSheet({ trip, day, spot, onShow, onClose }) {
     });
 
   if (editing) {
-    const close = () => setEditing(false);
-    return (
-      <Sheet label={`${spot.name} 수정`} onClose={onClose}>
-        <SpotForm trip={trip} day={day} spot={spot} onDone={close} onCancel={close} canPickOnMap={false} />
-      </Sheet>
-    );
+    return <SpotEditor trip={trip} day={day} spot={spot} onClose={() => setEditing(false)} />;
   }
 
   return (
@@ -61,8 +53,6 @@ export default function SpotSheet({ trip, day, spot, onShow, onClose }) {
       {place?.description && <p className={styles.text}>{place.description}</p>}
       {place?.metro && <p className={styles.text}>{place.metro}</p>}
 
-      <RecordEditor target={target} spot={spot} />
-
       <div className={styles.actions}>
         <NavigationLink as={ActionButton} spot={spot} />
         <ActionButton onClick={onShow}>기사에게 보여주기</ActionButton>
@@ -71,9 +61,9 @@ export default function SpotSheet({ trip, day, spot, onShow, onClose }) {
       <footer className={styles.footer}>
         {spot.arrivedAt && (
           <>
-            <span>{time ? `${time} 도착` : '다녀옴'}</span>
+            <span>다녀온 곳</span>
             <Button variant="ghost" onClick={() => dispatch({ type: 'CLEAR_ARRIVAL', ...target })}>
-              도착 취소
+              표시 취소
             </Button>
           </>
         )}

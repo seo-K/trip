@@ -198,25 +198,12 @@ export function tripReducer(state, action) {
 
     /* ---------------- 여행 중 기록 ---------------- */
 
-    /** 도착을 남긴다. staying이면 다음 장소로 떠날 때까지 머무는 것으로 본다. */
-    case 'ARRIVE_SPOT': {
-      const { tripId, dayId, spotId, at, staying } = action;
-      const next = patchSpot(state, tripId, dayId, spotId, { arrivedAt: at });
-      return staying
-        ? mapTrip(next, tripId, (trip) => ({ ...trip, stayingSpotId: spotId }))
-        : next;
-    }
+    /** 다녀온 때를 남긴다. */
+    case 'ARRIVE_SPOT':
+      return patchSpot(state, action.tripId, action.dayId, action.spotId, { arrivedAt: action.at });
 
-    case 'LEAVE_SPOT':
-      return mapTrip(state, action.tripId, (trip) => ({ ...trip, stayingSpotId: null }));
-
-    /** 도착을 취소한다. 사진과 메모는 남긴다. */
-    case 'CLEAR_ARRIVAL': {
-      const { tripId, dayId, spotId } = action;
-      return mapTrip(patchSpot(state, tripId, dayId, spotId, { arrivedAt: null }), tripId, (trip) =>
-        trip.stayingSpotId === spotId ? { ...trip, stayingSpotId: null } : trip,
-      );
-    }
+    case 'CLEAR_ARRIVAL':
+      return patchSpot(state, action.tripId, action.dayId, action.spotId, { arrivedAt: null });
 
     case 'RENAME_TRIP':
       return mapTrip(state, action.tripId, (trip) => ({ ...trip, name: action.name }));
@@ -337,26 +324,6 @@ export function tripReducer(state, action) {
         return { ...trip, days: nextDays };
       });
     }
-
-    /* ---------------- Photos ---------------- */
-
-    case 'ADD_PHOTOS':
-      return mapDay(state, action.tripId, action.dayId, (day) => ({
-        ...day,
-        spots: day.spots.map((s) =>
-          s.id === action.spotId ? { ...s, photos: [...s.photos, ...action.photos] } : s,
-        ),
-      }));
-
-    case 'DELETE_PHOTO':
-      return mapDay(state, action.tripId, action.dayId, (day) => ({
-        ...day,
-        spots: day.spots.map((s) =>
-          s.id === action.spotId
-            ? { ...s, photos: s.photos.filter((p) => p.id !== action.photoId) }
-            : s,
-        ),
-      }));
 
     default:
       return state;

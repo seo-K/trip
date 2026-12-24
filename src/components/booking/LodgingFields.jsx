@@ -78,7 +78,7 @@ export default function LodgingFields({ lodging, number, cityId, onChange, onRem
             {lodging.lng === null && ' (지도에서 아직 찾지 못했습니다)'}
           </p>
         )}
-        <LocationSearchInput value={lodging} cityId={cityId} onPick={pickLocation} canPickOnMap={false} />
+        <LocationSearchInput value={lodging} cityId={cityId} onPick={pickLocation} />
       </div>
       <Button size="sm" variant="danger" className={styles.remove} onClick={onRemove}>
         이 숙소 빼기

@@ -32,7 +32,7 @@ function listenTap(el, onTap) {
 
 /**
  * 번호가 적힌 동그란 핀. 가운데가 실제 좌표다. 번호는 그날의 순서이며 목록의 번호와 같다.
- * 아직 담지 않은 추천 장소는 속을 비우고, 사진을 남긴 장소는 사진을 보여준다.
+ * 아직 담지 않은 추천 장소는 속을 비운다.
  */
 export function buildMarkerElement(spot, { active = false, onTap } = {}) {
   const el = document.createElement('div');
@@ -40,7 +40,6 @@ export function buildMarkerElement(spot, { active = false, onTap } = {}) {
     'trip-marker',
     spot.preview && 'trip-marker--preview',
     spot.compact && 'trip-marker--compact',
-    spot.photoUrl && 'trip-marker--photo',
     spot.isNext && 'trip-marker--next',
     active && 'trip-marker--active',
   ]
@@ -51,8 +50,7 @@ export function buildMarkerElement(spot, { active = false, onTap } = {}) {
 
   const pin = document.createElement('div');
   pin.className = 'trip-marker__pin';
-  if (spot.photoUrl) pin.style.backgroundImage = `url(${JSON.stringify(spot.photoUrl)})`;
-  else pin.textContent = spot.seq;
+  pin.textContent = spot.seq;
 
   const label = document.createElement('div');
   label.className = 'trip-marker__label';
