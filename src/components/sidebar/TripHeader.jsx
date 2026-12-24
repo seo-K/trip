@@ -9,7 +9,7 @@ import CopyButton from '../ui/CopyButton.jsx';
 import styles from './TripHeader.module.css';
 
 /** 여행 고르기, 이름, 시작일. */
-export default function TripHeader({ onCreate, onBooking, onOffline, onPaste }) {
+export default function TripHeader({ onCreate, onBooking, onArrival, onOffline, onPaste }) {
   const { trips, activeTrip, activeTripId, dispatch } = useTrips();
 
   const handleDelete = async () => {
@@ -44,6 +44,9 @@ export default function TripHeader({ onCreate, onBooking, onOffline, onPaste }) 
         </Button>
         <Button size="sm" onClick={onBooking}>
           예약 사진
+        </Button>
+        <Button size="sm" onClick={onArrival}>
+          입국신고서
         </Button>
         <Button size="sm" onClick={onOffline}>
           오프라인에서 보기

@@ -16,13 +16,14 @@ function useAmapInstall() {
   return { opened, open };
 }
 
-/** 출발 전에 챙길 세 가지. */
-export default function PrepTiles({ offlineSaved, onOffline, booked, onBooking }) {
+/** 출발 전에 챙길 것. */
+export default function PrepTiles({ offlineSaved, onOffline, booked, onBooking, arrivalFilled, onArrival }) {
   const amap = useAmapInstall();
   const tiles = [
     { name: '오프라인에서 보기', done: offlineSaved, todo: '저장', finished: '저장됨', open: onOffline },
     { name: '고덕지도 앱', done: amap.opened, todo: '설치', finished: '열어 봄', open: amap.open },
     { name: '항공권과 숙소', done: booked, todo: '넣기', finished: '넣음', open: onBooking },
+    { name: '입국신고서', done: arrivalFilled, todo: '채우기', finished: '채움', open: onArrival },
   ];
 
   return (

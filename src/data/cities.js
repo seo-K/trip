@@ -13,6 +13,7 @@
  * @property {string} name        한국어 표시명
  * @property {string[]} [aliases] 같은 곳을 부르는 다른 한국어 이름. 검색에 쓴다.
  * @property {string} nameLocal   중국어 원본 (택시 기사에게 보여주는 이름)
+ * @property {string} [nameEn]   입국신고서에 적는 영어 이름. 공항에만 있다.
  * @property {number} lng
  * @property {number} lat
  * @property {string} address
@@ -25,6 +26,7 @@
  * @property {string} id
  * @property {string} name
  * @property {string} nameLocal
+ * @property {string} nameEn       입국신고서에 적는 영어 이름
  * @property {number} lng         도심 중심 좌표 (지도 초기 위치)
  * @property {number} lat
  * @property {Gateway[]} gateways
@@ -36,6 +38,7 @@ export const CITIES = [
     id: 'shanghai',
     name: '상하이',
     nameLocal: '上海',
+    nameEn: 'Shanghai',
     lng: 121.473667,
     lat: 31.230525,
     gateways: [
@@ -44,6 +47,7 @@ export const CITIES = [
         name: '상하이 푸둥 국제공항',
         aliases: ['푸둥공항', '푸동공항', '상하이공항'],
         nameLocal: '上海浦东国际机场',
+        nameEn: 'Shanghai Pudong Airport',
         lng: 121.808682,
         lat: 31.142267,
         address: '浦东新区迎宾大道6000号',
@@ -55,6 +59,7 @@ export const CITIES = [
         name: '상하이 훙차오 국제공항',
         aliases: ['훙차오공항', '홍차오공항', 'Hongqiao'],
         nameLocal: '上海虹桥国际机场',
+        nameEn: 'Shanghai Hongqiao Airport',
         lng: 121.339775,
         lat: 31.196029,
         address: '长宁区虹桥路2550号',
@@ -76,6 +81,7 @@ export const CITIES = [
     id: 'jinan',
     name: '지난',
     nameLocal: '济南',
+    nameEn: 'Jinan',
     lng: 117.022086,
     lat: 36.661373,
     gateways: [
@@ -84,6 +90,7 @@ export const CITIES = [
         name: '지난 야오창 국제공항',
         aliases: ['지난공항', '야오창공항'],
         nameLocal: '济南遥墙国际机场',
+        nameEn: 'Jinan Airport',
         lng: 117.211395,
         lat: 36.850971,
         address: '历城区机场路1号',
@@ -116,6 +123,7 @@ export const CITIES = [
     id: 'qingdao',
     name: '칭다오',
     nameLocal: '青岛',
+    nameEn: 'Qingdao',
     lng: 120.382639,
     lat: 36.067082,
     gateways: [
@@ -124,6 +132,7 @@ export const CITIES = [
         name: '칭다오 자오둥 국제공항',
         aliases: ['칭다오공항'],
         nameLocal: '青岛胶东国际机场',
+        nameEn: 'Qingdao Airport',
         lng: 120.093925,
         lat: 36.360083,
         address: '胶东机场地铁站出口步行180米',
@@ -145,6 +154,7 @@ export const CITIES = [
     id: 'beijing',
     name: '베이징',
     nameLocal: '北京',
+    nameEn: 'Beijing',
     lng: 116.397428,
     lat: 39.90923,
     gateways: [
@@ -153,6 +163,7 @@ export const CITIES = [
         name: '베이징 서우두 국제공항',
         aliases: ['서우두공항'],
         nameLocal: '北京首都国际机场',
+        nameEn: 'Beijing Capital Airport',
         lng: 116.602545,
         lat: 40.080213,
         address: '首都机场路11号',
@@ -164,6 +175,7 @@ export const CITIES = [
         name: '베이징 다싱 국제공항',
         aliases: ['다싱공항', 'Daxing'],
         nameLocal: '北京大兴国际机场',
+        nameEn: 'Beijing Daxing Airport',
         lng: 116.429172,
         lat: 39.510561,
         address: '大安路',
@@ -184,6 +196,7 @@ export const CITIES = [
     id: 'harbin',
     name: '하얼빈',
     nameLocal: '哈尔滨',
+    nameEn: 'Harbin',
     lng: 126.627215,
     lat: 45.770125,
     gateways: [
@@ -192,6 +205,7 @@ export const CITIES = [
         name: '하얼빈 타이핑 국제공항',
         aliases: ['하얼빈공항', '타이핑공항'],
         nameLocal: '哈尔滨太平国际机场',
+        nameEn: 'Harbin Airport',
         lng: 126.241474,
         lat: 45.611938,
         address: '道里区迎宾路',
@@ -214,6 +228,7 @@ export const CITIES = [
     id: 'chengdu',
     name: '청두',
     nameLocal: '成都',
+    nameEn: 'Chengdu',
     lng: 104.066541,
     lat: 30.572269,
     gateways: [
@@ -222,6 +237,7 @@ export const CITIES = [
         name: '청두 톈푸 국제공항',
         aliases: ['톈푸공항'],
         nameLocal: '成都天府国际机场',
+        nameEn: 'Chengdu Tianfu Airport',
         lng: 104.446518,
         lat: 30.308016,
         address: '简阳市',
@@ -233,6 +249,7 @@ export const CITIES = [
         name: '청두 솽류 국제공항',
         aliases: ['솽류공항', 'Shuangliu'],
         nameLocal: '成都双流国际机场',
+        nameEn: 'Chengdu Shuangliu Airport',
         lng: 103.951229,
         lat: 30.559807,
         address: '机场北二路',
