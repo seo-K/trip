@@ -86,8 +86,6 @@ export default function DayList({ trip }) {
           day={day}
           isFirst={i === 0}
           isLast={i === days.length - 1}
-          // 번호는 날을 가로질러 이어진다 — 지도 마커 번호와 같아야 한다.
-          startSeq={days.slice(0, i).reduce((n, d) => n + d.spots.length, 0) + 1}
         />
       ))}
 

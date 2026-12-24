@@ -59,7 +59,7 @@
 .addRow {
   display: flex;
   gap: var(--space-1);
-  margin-left: 22px;
+  margin-top: 4px;
 }
 
 @media (max-width: 860px) {

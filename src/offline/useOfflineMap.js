@@ -9,11 +9,11 @@ import {
 import { useEffect, useRef, useState } from 'react';
 import { buildMarkerElement, buildRoutes } from '../amap/markerContent.js';
 import { toMapCoord } from './coords.js';
-import { isInOfflineMap } from './coverage.js';
+import { isInMap } from './offlineMaps.js';
 import { createMapStyle, loadMapArchive } from './mapStyle.js';
 
 const FIT_OPTIONS = {
-  padding: { top: 90, bottom: 50, left: 60, right: 60 },
+  padding: { top: 80, bottom: 40, left: 50, right: 50 },
   maxZoom: 14.5,
   animate: false,
 };
@@ -31,8 +31,8 @@ const LOCALE = {
  *
  * @returns {{state: 'loading'|'ready'|'failed', handlesRef: React.RefObject}}
  */
-export function useOfflineMap(containerRef, view, { center, activeSpotId, onMarkerClick }) {
-  const { key, spots, showRoute } = view;
+export function useOfflineMap(containerRef, view, { mapId, center, activeSpotId, onMarkerClick }) {
+  const { key, spots, showRoute, theme } = view;
   const [state, setState] = useState('loading');
   const [map, setMap] = useState(null);
   const [initialCenter] = useState(center);
@@ -42,12 +42,12 @@ export function useOfflineMap(containerRef, view, { center, activeSpotId, onMark
     let cancelled = false;
     let instance = null;
 
-    loadMapArchive()
+    loadMapArchive(mapId)
       .then(() => {
         if (cancelled || !containerRef.current) return;
         instance = new MapLibreMap({
           container: containerRef.current,
-          style: createMapStyle(),
+          style: createMapStyle(mapId),
           center: toMapCoord({ lng: initialCenter[0], lat: initialCenter[1] }),
           zoom: 12,
           minZoom: 9,
@@ -77,7 +77,7 @@ export function useOfflineMap(containerRef, view, { center, activeSpotId, onMark
       instance?.remove();
       setMap(null);
     };
-  }, [containerRef, initialCenter]);
+  }, [containerRef, initialCenter, mapId]);
 
   useEffect(() => {
     if (!map) return undefined;
@@ -86,14 +86,14 @@ export function useOfflineMap(containerRef, view, { center, activeSpotId, onMark
       const element = buildMarkerElement(spot, { active });
       element.style.zIndex = active ? 2 : 1;
       element.addEventListener('click', () => onMarkerClick(spot.id));
-      return new Marker({ element, anchor: 'bottom' }).setLngLat(toMapCoord(spot)).addTo(map);
+      return new Marker({ element, anchor: 'center' }).setLngLat(toMapCoord(spot)).addTo(map);
     });
     return () => markers.forEach((marker) => marker.remove());
   }, [map, spots, activeSpotId, onMarkerClick]);
 
   useEffect(() => {
     if (!map || !showRoute) return undefined;
-    const routes = buildRoutes(spots);
+    const routes = buildRoutes(spots, theme);
     routes.forEach(({ id, color, dashed, spots: daySpots }) => {
       map.addSource(id, {
         type: 'geojson',
@@ -132,7 +132,7 @@ export function useOfflineMap(containerRef, view, { center, activeSpotId, onMark
         map.removeSource(id);
       });
     };
-  }, [map, spots, showRoute]);
+  }, [map, spots, showRoute, theme]);
 
   const handlesRef = useRef({});
   handlesRef.current = {
@@ -141,7 +141,7 @@ export function useOfflineMap(containerRef, view, { center, activeSpotId, onMark
       if (spot) map?.jumpTo({ center: toMapCoord(spot), zoom: Math.max(map.getZoom(), 14) });
     },
     fitAll: () => {
-      const targets = spots.filter((spot) => !spot.skipFit && isInOfflineMap(spot));
+      const targets = spots.filter((spot) => !spot.skipFit && isInMap(mapId, spot));
       if (!map || targets.length === 0) return;
       const bounds = new LngLatBounds();
       targets.forEach((spot) => bounds.extend(toMapCoord(spot)));

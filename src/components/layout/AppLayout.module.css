@@ -1,11 +1,14 @@
 .appShell {
+  position: relative;
   display: grid;
   grid-template-columns: 400px minmax(0, 1fr);
   height: 100dvh;
   overflow: hidden;
 }
 
+/* 창(Sheet)이 이 패널 위에 뜬다. */
 .sidebar {
+  position: relative;
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -20,23 +23,58 @@
   height: 100%;
 }
 
-/* Stack the panes on narrow screens: map on top, itinerary sheet below. */
+/*
+ * 폰에서는 지도와 목록이 한 화면으로 함께 스크롤되고, 메뉴만 아래에 고정된다.
+ * 추천 코스는 지도와 목록을 나란히 비교하므로 위아래로 나눈다.
+ */
 @media (max-width: 860px) {
   .appShell {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: 40dvh minmax(0, 60dvh);
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    min-height: 100dvh;
+    padding-bottom: calc(var(--nav-height) + env(safe-area-inset-bottom));
+    overflow: visible;
   }
 
   .mapPane {
+    flex: none;
     order: 1;
+    height: 232px;
   }
 
   .sidebar {
-    z-index: var(--z-sticky);
+    position: static;
+    flex: 1;
     order: 2;
-    margin-top: -18px;
     border-right: none;
-    border-radius: 18px 18px 0 0;
-    box-shadow: 0 -4px 16px rgba(16, 24, 40, 0.12);
+  }
+
+  /* 끌어 옮기는 동안 지도에서 경로를 볼 수 있게 고정한다. */
+  .appShell[data-view='edit'] .mapPane {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    height: 200px;
+  }
+
+  /* 지도를 지웠다 다시 만들지 않도록 크기는 남기고 숨긴다. */
+  .appShell[data-view='record'] .mapPane {
+    position: absolute;
+    width: 100%;
+    visibility: hidden;
+  }
+
+  .appShell[data-view='course'] {
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  .appShell[data-view='course'] .mapPane {
+    height: 40dvh;
+  }
+
+  .appShell[data-view='course'] .sidebar {
+    min-height: 0;
   }
 }

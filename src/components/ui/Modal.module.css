@@ -5,7 +5,7 @@
   display: grid;
   place-items: center;
   padding: var(--space-4);
-  background: rgba(16, 24, 40, 0.45);
+  background: var(--color-scrim);
   overflow-y: auto;
 }
 

@@ -22,17 +22,16 @@ export function findTargetTrip(trips, activeTripId, cityId) {
   return trips.find((trip) => trip.cityId === cityId) ?? null;
 }
 
-/** 추천 장소를 지도에 찍을 수 있는 형태로 바꾼다. 번호는 날을 가로질러 이어진다. */
+/** 추천 장소를 지도에 찍을 수 있는 형태로 바꾼다. 번호는 날마다 1부터 시작한다. */
 export function placesToMapSpots(days, savedIds) {
-  let seq = 0;
   return days.flatMap((places, dayIndex) =>
-    places.map((place) => ({
+    places.map((place, i) => ({
       id: placeSpotId(place.id),
       name: place.name,
       lng: place.lng,
       lat: place.lat,
       dayIndex,
-      seq: (seq += 1),
+      seq: i + 1,
       preview: !savedIds.has(place.id),
       skipFit: Boolean(place.isSuburb),
     })),

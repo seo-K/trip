@@ -1,0 +1,117 @@
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 12px;
+}
+
+.title {
+  flex: 1;
+  min-width: 0;
+  font-size: inherit;
+}
+
+.name,
+.theme,
+.lodging,
+.edit {
+  height: 44px;
+  border: none;
+  border-radius: 8px;
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.name {
+  display: inline-flex;
+  flex-direction: column;
+  justify-content: center;
+  max-width: 100%;
+  padding: 0 12px;
+  text-align: left;
+}
+
+.nameText {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.daysLeft {
+  color: var(--color-accent-strong);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.theme {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  padding: 0;
+}
+
+.swatch {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--color-fill) 50%, var(--color-second) 50%);
+}
+
+.lodging,
+.edit {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+  padding: 0 14px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.lodging {
+  padding-left: 11px;
+  background: var(--color-second);
+}
+
+.editing {
+  background: var(--color-fill);
+}
+
+@media (min-width: 861px) {
+  .bar {
+    flex-shrink: 0;
+    border-bottom: 1px solid var(--color-surface-alt);
+  }
+
+  .edit:not(.editing) {
+    border: 1px solid var(--color-border);
+  }
+}
+
+@media (max-width: 860px) {
+  .bar {
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    z-index: var(--z-sticky);
+    pointer-events: none; /* 빈 곳은 지도를 움직일 수 있게 */
+  }
+
+  .bar button {
+    box-shadow: 0 1px 5px rgba(62, 70, 58, 0.2);
+    pointer-events: auto;
+  }
+
+  /* 편집할 때는 지도가 위에 고정되므로 버튼도 함께 고정한다. */
+  .bar:has(.editing) {
+    position: fixed;
+  }
+}

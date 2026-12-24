@@ -5,7 +5,7 @@ import { useTrips } from '../../context/TripContext.jsx';
 import { useMapControl } from '../../context/MapContext.jsx';
 import { usePlanner } from '../../context/PlannerContext.jsx';
 import { CITIES, getCity } from '../../data/cities.js';
-import { hasOfflineMap } from '../../offline/coverage.js';
+import { findOfflineMap } from '../../offline/offlineMaps.js';
 import { useOnline } from '../../utils/useOnline.js';
 import Button from '../ui/Button.jsx';
 import AmapCanvas from './AmapCanvas.jsx';
@@ -32,9 +32,10 @@ export default function MapView() {
   // 위치를 고르려면 주소를 찾을 수 있는 고덕지도가 필요하다.
   const showAmap = amapReady && (!preferOffline || pickMode);
 
-  const city = getCity(tab === 'trip' ? activeTrip?.cityId : cityId) ?? CITIES[0];
+  const city = getCity(tab === 'course' ? cityId : activeTrip?.cityId) ?? CITIES[0];
   const center = [city.lng, city.lat];
-  const covered = hasOfflineMap(mapView.spots.length > 0 ? mapView.spots : [city]);
+  const offlineMapId = findOfflineMap(mapView.spots.length > 0 ? mapView.spots : [city]);
+  const covered = offlineMapId !== null;
 
   const canvas = { view: mapView, center, onMarkerClick };
 
@@ -50,7 +51,7 @@ export default function MapView() {
 
       {!showAmap && !amapLoading && covered && (
         <Suspense fallback={null}>
-          <OfflineCanvas key={city.id} {...canvas} />
+          <OfflineCanvas key={offlineMapId} mapId={offlineMapId} {...canvas} />
         </Suspense>
       )}
 
@@ -59,7 +60,7 @@ export default function MapView() {
           <h2 className={styles.messageTitle}>
             {online ? '고덕지도에 연결되지 않았습니다' : '인터넷에 연결되어 있지 않습니다'}
           </h2>
-          <p>오프라인 지도는 상하이 시내만 볼 수 있습니다. 일정은 그대로 보고 고칠 수 있습니다.</p>
+          <p>이 지역은 오프라인 지도가 아직 없습니다. 일정은 그대로 볼 수 있습니다.</p>
           {online && (
             <Button variant="primary" onClick={() => window.location.reload()}>
               다시 연결하기

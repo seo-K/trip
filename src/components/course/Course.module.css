@@ -77,8 +77,7 @@
   left: 10px;
   padding: 3px 10px;
   border-radius: var(--radius-full);
-  background: var(--color-text);
-  color: #fff;
+  background: var(--color-surface);
   font-size: var(--text-sm);
   font-weight: 700;
 }
@@ -150,9 +149,8 @@
 }
 
 .cityActive {
-  border-color: var(--color-text);
-  background: var(--color-text);
-  color: #fff;
+  border-color: var(--color-accent);
+  background: var(--color-fill);
 }
 
 .kind {

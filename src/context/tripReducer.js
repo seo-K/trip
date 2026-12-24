@@ -30,6 +30,14 @@ function mapDay(state, tripId, dayId, fn) {
   }));
 }
 
+/** 장소 하나의 값을 바꾼다. */
+function patchSpot(state, tripId, dayId, spotId, patch) {
+  return mapDay(state, tripId, dayId, (day) => ({
+    ...day,
+    spots: day.spots.map((spot) => (spot.id === spotId ? { ...spot, ...patch } : spot)),
+  }));
+}
+
 /** 이미 담은 장소를 빼고 일정에 넣을 장소를 만든다. */
 function createPlaceSpots(placeIds, savedIds) {
   return placeIds
@@ -181,6 +189,35 @@ export function tripReducer(state, action) {
         return { ...day, spots: [...day.spots, spot] };
       });
 
+    case 'SET_THEME':
+      return mapTrip(state, action.tripId, (trip) => ({ ...trip, themeId: action.themeId }));
+
+    /** 다른 기기에서 복사해 온 여행을 넣는다. */
+    case 'IMPORT_TRIP':
+      return { trips: [...state.trips, action.trip], activeTripId: action.trip.id };
+
+    /* ---------------- 여행 중 기록 ---------------- */
+
+    /** 도착을 남긴다. staying이면 다음 장소로 떠날 때까지 머무는 것으로 본다. */
+    case 'ARRIVE_SPOT': {
+      const { tripId, dayId, spotId, at, staying } = action;
+      const next = patchSpot(state, tripId, dayId, spotId, { arrivedAt: at });
+      return staying
+        ? mapTrip(next, tripId, (trip) => ({ ...trip, stayingSpotId: spotId }))
+        : next;
+    }
+
+    case 'LEAVE_SPOT':
+      return mapTrip(state, action.tripId, (trip) => ({ ...trip, stayingSpotId: null }));
+
+    /** 도착을 취소한다. 사진과 메모는 남긴다. */
+    case 'CLEAR_ARRIVAL': {
+      const { tripId, dayId, spotId } = action;
+      return mapTrip(patchSpot(state, tripId, dayId, spotId, { arrivedAt: null }), tripId, (trip) =>
+        trip.stayingSpotId === spotId ? { ...trip, stayingSpotId: null } : trip,
+      );
+    }
+
     case 'RENAME_TRIP':
       return mapTrip(state, action.tripId, (trip) => ({ ...trip, name: action.name }));
 
@@ -243,10 +280,7 @@ export function tripReducer(state, action) {
       });
 
     case 'UPDATE_SPOT':
-      return mapDay(state, action.tripId, action.dayId, (day) => ({
-        ...day,
-        spots: day.spots.map((s) => (s.id === action.spotId ? { ...s, ...action.patch } : s)),
-      }));
+      return patchSpot(state, action.tripId, action.dayId, action.spotId, action.patch);
 
     case 'DELETE_SPOT':
       return mapDay(state, action.tripId, action.dayId, (day) => ({

@@ -20,9 +20,9 @@
 }
 
 .copied {
-  border-color: var(--color-success);
-  background: var(--color-success);
-  color: #fff;
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+  color: var(--color-accent-strong);
 }
 
 .failed {

@@ -3,10 +3,13 @@ import { collectPhotos, deletePhotos } from '../../data/photoStore.js';
 import { tripEndDate } from '../../data/models.js';
 import { countSpots } from '../../data/tripPlaces.js';
 import { formatShortDate } from '../../utils/date.js';
+import { encodeTrip } from '../../data/transfer.js';
 import Button from '../ui/Button.jsx';
+import CopyButton from '../ui/CopyButton.jsx';
 import styles from './TripHeader.module.css';
 
-export default function TripHeader({ onCreate, onBooking }) {
+/** 여행 고르기, 이름, 시작일. */
+export default function TripHeader({ onCreate, onBooking, onOffline, onPaste }) {
   const { trips, activeTrip, activeTripId, dispatch } = useTrips();
 
   const handleDelete = async () => {
@@ -39,11 +42,16 @@ export default function TripHeader({ onCreate, onBooking }) {
         <Button size="sm" onClick={onCreate}>
           + 새 여행
         </Button>
-        {activeTrip && (
-          <Button size="sm" onClick={onBooking}>
-            예약 사진
-          </Button>
-        )}
+        <Button size="sm" onClick={onBooking}>
+          예약 사진
+        </Button>
+        <Button size="sm" onClick={onOffline}>
+          오프라인에서 보기
+        </Button>
+        <Button size="sm" onClick={onPaste}>
+          일정 붙여넣기
+        </Button>
+        <CopyButton text={encodeTrip(activeTrip)} label="일정 복사" title="다른 기기로 옮길 일정 복사" />
       </div>
 
       {activeTrip && (

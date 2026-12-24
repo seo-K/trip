@@ -2,7 +2,7 @@
   position: absolute;
   right: var(--space-4);
   bottom: 28px;
-  left: var(--space-4);
+  left: calc(400px + var(--space-4)); /* 왼쪽 패널 옆, 지도 위 */
   z-index: var(--z-overlay);
   display: flex;
   justify-content: center;
@@ -32,6 +32,21 @@
   padding: var(--space-1) 0;
   border: none;
   background: none;
-  color: #9cc2ff;
+  color: var(--theme-second);
   font-weight: 700;
+}
+
+@media (max-width: 860px) {
+  .region {
+    position: fixed;
+    right: var(--space-3);
+    bottom: calc(var(--nav-height) + 12px + env(safe-area-inset-bottom));
+    left: var(--space-3);
+  }
+
+  /* 아래쪽 버튼을 이어서 눌러야 할 때는 위에 띄운다. */
+  .region[data-position='top'] {
+    top: 12px;
+    bottom: auto;
+  }
 }

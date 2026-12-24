@@ -32,8 +32,9 @@ export default defineConfig({
         ],
       },
       workbox: {
-        // 지도 데이터와 글꼴까지 첫 방문 때 모두 저장해야 현지에서 오프라인으로 열린다.
-        globPatterns: ['**/*.{html,js,css,svg,png,webp,json,pbf,pmtiles}'],
+        // 화면과 지도 글꼴은 첫 방문 때 저장한다.
+        // 도시 지도(pmtiles)는 "오프라인에서 보기"를 누르면 저장한다 (src/offline/mapFiles.js).
+        globPatterns: ['**/*.{html,js,css,svg,png,webp,json,pbf}'],
         // 이 빌드 다음에 만들어지는 개편 전 화면은 저장하지 않는다.
         // 글자 인식 파일은 커서, 예약 사진을 처음 읽을 때 받아 저장한다.
         globIgnores: ['basic/**', 'ocr/**'],

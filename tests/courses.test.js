@@ -5,8 +5,9 @@ import { migrateTrips } from '../src/data/migrate.js';
 import { COURSES, courseDays, getCourse } from '../src/data/courses.js';
 import { PLACES, placesInCity } from '../src/data/places.js';
 import { getCity } from '../src/data/cities.js';
+import { THEMES } from '../src/theme/themes.js';
 import { findTargetTrip, placeIdsIn, placesToMapSpots } from '../src/data/tripPlaces.js';
-import { hasOfflineMap } from '../src/offline/coverage.js';
+import { findOfflineMap } from '../src/offline/offlineMaps.js';
 import { buildRoutes } from '../src/amap/markerContent.js';
 
 const jinan = getCourse('jinan-3days');
@@ -35,8 +36,8 @@ describe('추천 데이터', () => {
 
   it('공항이 섞여 있어도 상하이 일정은 오프라인 지도로 본다', () => {
     const airport = getCity('shanghai').gateways[0];
-    expect(hasOfflineMap([airport, ...placesInCity('shanghai')])).toBe(true);
-    expect(hasOfflineMap(placesInCity('qingdao'))).toBe(false);
+    expect(findOfflineMap([airport, ...placesInCity('shanghai')])).toBe('shanghai');
+    expect(findOfflineMap(placesInCity('jinan'))).toBeNull();
   });
 });
 
@@ -105,12 +106,12 @@ describe('담을 여행 찾기', () => {
 describe('지도에 그릴 내용', () => {
   it('담은 장소만 채운 핀이 되고, 다 담은 날만 실선이 된다', () => {
     const spots = placesToMapSpots(courseDays(jinan), new Set(jinan.days[0]));
-    expect(spots.map((spot) => spot.seq)).toEqual(spots.map((_, i) => i + 1));
-    expect(buildRoutes(spots).map((route) => route.dashed)).toEqual([false, true, true]);
+    expect(spots.map((spot) => spot.seq)).toEqual(jinan.days.flatMap((ids) => ids.map((_, i) => i + 1)));
+    expect(buildRoutes(spots, THEMES[0]).map((route) => route.dashed)).toEqual([false, true, true]);
   });
 
   it('내 일정의 경로는 날마다 나뉜다', () => {
     const { trips } = addCourse(initialState, jinan);
-    expect(buildRoutes(flattenSpots(trips[0]))).toHaveLength(3);
+    expect(buildRoutes(flattenSpots(trips[0]), THEMES[0])).toHaveLength(3);
   });
 });

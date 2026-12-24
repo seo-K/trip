@@ -96,8 +96,17 @@
 }
 
 @media (max-width: 860px) {
+  .message {
+    justify-content: flex-end; /* 위쪽 여행 이름과 버튼을 피한다 */
+    gap: var(--space-2);
+    padding: var(--space-3) var(--space-4);
+  }
+
   .toolbar {
-    top: var(--space-3);
-    left: var(--space-3);
+    top: auto;
+    right: var(--space-3);
+    bottom: var(--space-3);
+    left: 160px; /* 지도 출처 자리 */
+    justify-content: flex-end;
   }
 }

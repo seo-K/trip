@@ -6,7 +6,7 @@ const VISIBLE_MS = 6000;
 
 /** 방금 바꾼 내용을 알리고 되돌릴 수 있게 한다. */
 export default function UndoToast() {
-  const { undoMessage, undo, dismissUndo } = useTrips();
+  const { undoMessage, undoPosition, undo, dismissUndo } = useTrips();
 
   useEffect(() => {
     if (!undoMessage) return undefined;
@@ -15,7 +15,7 @@ export default function UndoToast() {
   }, [undoMessage, dismissUndo]);
 
   return (
-    <div className={styles.region} role="status">
+    <div className={styles.region} data-position={undoPosition} role="status">
       {undoMessage && (
         <p className={styles.toast}>
           <span className={styles.message}>{undoMessage}</span>

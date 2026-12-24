@@ -1,0 +1,117 @@
+import { usePlanner } from '../../context/PlannerContext.jsx';
+import { useMapControl } from '../../context/MapContext.jsx';
+import { formatDistance } from '../../data/geo.js';
+import { hasCoords } from '../../data/models.js';
+import { arrivalTime, dayProgress, isRecorded, tripPhase } from '../../data/progress.js';
+import { dayFill, dayTone } from '../../theme/themes.js';
+import ActionButton from '../ui/ActionButton.jsx';
+import NextStop, { LodgingStop } from './NextStop.jsx';
+import PhotoRow from './PhotoRow.jsx';
+import styles from './DayTimeline.module.css';
+
+function Item({ number, filled, traveled, isLast, children }) {
+  const classes = [styles.item, filled && styles.filled, traveled && styles.traveled, isLast && styles.last];
+  return (
+    <li className={classes.filter(Boolean).join(' ')}>
+      <span className={styles.number}>{number}</span>
+      <div className={styles.body}>{children}</div>
+    </li>
+  );
+}
+
+function Row({ name, nameLocal, side, warn, onOpen }) {
+  return (
+    <button type="button" className={styles.row} onClick={onOpen}>
+      <span className={styles.names}>
+        <span className={styles.name}>{name || '이름 없는 장소'}</span>
+        {nameLocal && nameLocal !== name && (
+          <span className={styles.local} lang="zh-CN">
+            {nameLocal}
+          </span>
+        )}
+        {warn && <span className={styles.warn}>{warn}</span>}
+      </span>
+      {side && <span className={styles.side}>{side}</span>}
+    </button>
+  );
+}
+
+/** 하루 일정. 오늘이면 다음 장소를 크게 보여준다. */
+export default function DayTimeline({ trip, day, onShow }) {
+  const { today, setEditing } = usePlanner();
+  const { toggleSpot } = useMapControl();
+  const { next, staying, finished } = dayProgress(trip, day, today);
+  const { lodging } = trip;
+  const lodgingInPlan = day.spots.at(-1)?.name === lodging?.name;
+  const showLodging = Boolean(lodging?.name) && !lodgingInPlan && tripPhase(trip, today) === 'during';
+
+  if (day.spots.length === 0) {
+    return (
+      <div className={styles.empty}>
+        <p>아직 담은 장소가 없습니다.</p>
+        <ActionButton look="soft" onClick={() => setEditing(true)}>
+          장소 추가
+        </ActionButton>
+      </div>
+    );
+  }
+
+  const distance = (spot, before) =>
+    before && hasCoords(before) && hasCoords(spot) ? formatDistance(before, spot) : '';
+
+  return (
+    <ol
+      className={styles.list}
+      style={{ '--day-color': dayTone(day.dayIndex), '--day-fill': dayFill(day.dayIndex) }}
+    >
+      {day.spots.map((spot, i) => {
+        const before = day.spots[i - 1];
+        const isNext = spot.id === next?.id;
+        const recorded = isRecorded(spot);
+        const open = () => toggleSpot(spot.id);
+        return (
+          <Item
+            key={spot.id}
+            number={i + 1}
+            filled={isNext || recorded}
+            traveled={recorded && !isNext}
+            isLast={i === day.spots.length - 1 && !showLodging}
+          >
+            {isNext ? (
+              <NextStop
+                trip={trip}
+                day={day}
+                spot={spot}
+                from={before}
+                staying={staying}
+                onShow={() => onShow(spot)}
+              />
+            ) : (
+              <>
+                <Row
+                  name={spot.name}
+                  nameLocal={spot.nameLocal}
+                  side={recorded ? arrivalTime(spot) : distance(spot, before)}
+                  warn={!hasCoords(spot) && '편집에서 위치를 지정하면 지도에 나옵니다'}
+                  onOpen={open}
+                />
+                <PhotoRow spot={spot} onOpen={open} />
+                {spot.notes && <p className={styles.memo}>{spot.notes}</p>}
+              </>
+            )}
+          </Item>
+        );
+      })}
+
+      {showLodging && (
+        <Item number="宿" filled={finished} isLast>
+          {finished ? (
+            <LodgingStop lodging={{ id: 'lodging', ...lodging }} onShow={() => onShow(lodging)} />
+          ) : (
+            <Row name={lodging.name} nameLocal={lodging.nameLocal} onOpen={() => onShow(lodging)} />
+          )}
+        </Item>
+      )}
+    </ol>
+  );
+}

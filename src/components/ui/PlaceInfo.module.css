@@ -36,8 +36,8 @@
   height: 34px;
   padding: 0 var(--space-3);
   border-radius: var(--radius-sm);
-  background: var(--color-accent-strong);
-  color: #fff;
+  background: var(--color-second);
+  color: var(--color-text);
   font-size: var(--text-base);
   font-weight: 600;
   text-decoration: none;

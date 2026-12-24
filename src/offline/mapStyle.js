@@ -2,70 +2,94 @@ import { layers, namedFlavor } from '@protomaps/basemaps';
 import { addProtocol, setWorkerUrl } from 'maplibre-gl';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import { FileSource, PMTiles, Protocol } from 'pmtiles';
+import { readMapFile } from './mapFiles.js';
 
-const ARCHIVE = 'shanghai.pmtiles';
+const archiveName = (mapId) => `${mapId}.pmtiles`;
 const asset = (path) => new URL(`${import.meta.env.BASE_URL}map/${path}`, window.location.origin).href;
 
-/** 온라인에서 쓰는 고덕지도와 이어져 보이도록 색을 맞춘다. */
-const AMAP_COLORS = {
-  background: '#f2f3f5',
-  earth: '#f4f4f2',
-  water: '#a9c9fb',
-  park_a: '#c8ecbf',
-  park_b: '#b2e3a5',
-  wood_a: '#c8ecbf',
-  wood_b: '#b2e3a5',
-  scrub_a: '#c8ecbf',
-  scrub_b: '#b2e3a5',
-  hospital: '#f7e9e9',
-  school: '#f1efe6',
-  industrial: '#eceef1',
-  pedestrian: '#efeee8',
-  buildings: '#e6e6e6',
-  highway: '#f9a94a',
-  highway_casing_early: '#e58d2b',
-  highway_casing_late: '#e58d2b',
-  major: '#fde08c',
-  major_casing_early: '#ecc665',
-  major_casing_late: '#ecc665',
-  link: '#fbc877',
-  link_casing: '#e5a550',
-  bridges_highway: '#f9a94a',
-  bridges_highway_casing: '#e58d2b',
-  bridges_major: '#fde08c',
-  bridges_major_casing: '#ecc665',
-  bridges_link: '#fbc877',
-  bridges_link_casing: '#e5a550',
+/** 핀과 경로가 잘 보이도록 연한 초록과 크림색으로 맞춘다. */
+const PASTEL_COLORS = {
+  background: '#faf9f4',
+  earth: '#faf9f4',
+  water: '#cfe5dc',
+  park_a: '#dcebd3',
+  park_b: '#dcebd3',
+  wood_a: '#dcebd3',
+  wood_b: '#dcebd3',
+  scrub_a: '#dcebd3',
+  scrub_b: '#dcebd3',
+  zoo: '#dcebd3',
+  aerodrome: '#efede4',
+  runway: '#e6e3d6',
+  hospital: '#f3efe4',
+  school: '#f3efe4',
+  industrial: '#f3f2ec',
+  pedestrian: '#f3f1e8',
+  buildings: '#efede4',
+  highway: '#f3e2b0',
+  highway_casing_early: '#e8d59a',
+  highway_casing_late: '#e8d59a',
+  major: '#f7edcf',
+  major_casing_early: '#ebdfb8',
+  major_casing_late: '#ebdfb8',
+  link: '#f7edcf',
+  link_casing: '#ebdfb8',
+  bridges_highway: '#f3e2b0',
+  bridges_highway_casing: '#e8d59a',
+  bridges_major: '#f7edcf',
+  bridges_major_casing: '#ebdfb8',
+  bridges_link: '#f7edcf',
+  bridges_link_casing: '#ebdfb8',
   minor_a: '#ffffff',
   minor_b: '#ffffff',
-  minor_casing: '#dfe2e6',
-  subplace_label: '#5d6570',
-  city_label: '#2b3038',
+  minor_casing: '#e9e7dd',
+  subplace_label: '#6f7468',
+  city_label: '#39433a',
+  ocean_label: '#5f8576',
+  pois: Object.fromEntries(
+    ['blue', 'green', 'lapis', 'pink', 'red', 'slategray', 'tangerine', 'turquoise'].map((name) => [
+      name,
+      '#6f7468',
+    ]),
+  ),
 };
 
-let archive = null;
+/** 가게와 역의 아이콘은 빨강, 파랑이 섞인 그림이라 이름만 남긴다. */
+function withoutPoiIcons(layer) {
+  if (layer.id !== 'pois') return layer;
+  const { 'icon-image': _icon, ...layout } = layer.layout;
+  return { ...layer, layout };
+}
 
-async function registerArchive() {
+const archives = new Map();
+let protocol = null;
+
+function getProtocol() {
+  if (protocol) return protocol;
   setWorkerUrl(workerUrl);
-  const response = await fetch(asset(ARCHIVE));
-  if (!response.ok) throw new Error(`지도 파일 응답 오류: ${response.status}`);
-  // 파일을 통째로 읽습니다. 서비스 워커 캐시는 부분 요청(Range)을 처리하지 못하기 때문입니다.
-  const file = new File([await response.blob()], ARCHIVE);
-  const protocol = new Protocol();
-  protocol.add(new PMTiles(new FileSource(file)));
+  protocol = new Protocol();
   addProtocol('pmtiles', protocol.tile);
+  return protocol;
+}
+
+async function registerArchive(mapId) {
+  const file = new File([await readMapFile(mapId)], archiveName(mapId));
+  getProtocol().add(new PMTiles(new FileSource(file)));
 }
 
 /** 지도 파일을 한 번만 읽습니다. 실패하면 다음 호출에서 다시 시도합니다. */
-export function loadMapArchive() {
-  archive ??= registerArchive().catch((error) => {
-    archive = null;
-    throw error;
-  });
-  return archive;
+export function loadMapArchive(mapId) {
+  if (!archives.has(mapId)) {
+    const loading = registerArchive(mapId).catch((error) => {
+      archives.delete(mapId);
+      throw error;
+    });
+    archives.set(mapId, loading);
+  }
+  return archives.get(mapId);
 }
 
-export function createMapStyle() {
+export function createMapStyle(mapId) {
   return {
     version: 8,
     glyphs: decodeURI(asset('fonts/{fontstack}/{range}.pbf')),
@@ -73,10 +97,12 @@ export function createMapStyle() {
     sources: {
       basemap: {
         type: 'vector',
-        url: `pmtiles://${ARCHIVE}`,
+        url: `pmtiles://${archiveName(mapId)}`,
         attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
       },
     },
-    layers: layers('basemap', { ...namedFlavor('light'), ...AMAP_COLORS }, { lang: 'ko' }),
+    layers: layers('basemap', { ...namedFlavor('light'), ...PASTEL_COLORS }, { lang: 'ko' }).map(
+      withoutPoiIcons,
+    ),
   };
 }
