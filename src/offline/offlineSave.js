@@ -1,4 +1,5 @@
 import { hasMapFile } from './offlineMaps.js';
+import { savePhotos } from './photoFiles.js';
 import { isMapSaved, saveMapFile } from './mapFiles.js';
 
 const SAVED_KEY = 'trip-app:v1:offlineCities';
@@ -33,11 +34,13 @@ export async function isCitySaved(cityId) {
   return !hasMapFile(cityId) || isMapSaved(cityId);
 }
 
-/** 화면과 도시 지도를 저장한다. 일정과 사진은 이미 기기에 있다. */
+/** 화면과 도시 지도, 추천 장소 사진을 저장한다. 일정은 이미 기기에 있다. */
 export async function saveCity(cityId, options) {
   await waitForApp();
   options?.signal?.throwIfAborted();
   if (hasMapFile(cityId)) await saveMapFile(cityId, options);
+  await savePhotos(cityId, options);
+  options?.signal?.throwIfAborted();
   markSaved(cityId);
   // 저장 공간이 부족해도 브라우저가 지우지 않도록 부탁한다. 거절돼도 저장은 된 상태다.
   await navigator.storage?.persist?.().catch(() => false);

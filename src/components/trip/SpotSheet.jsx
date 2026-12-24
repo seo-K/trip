@@ -1,12 +1,14 @@
 import { useState } from 'react';
 import { usePlanner } from '../../context/PlannerContext.jsx';
 import { useTrips } from '../../context/TripContext.jsx';
+import { photosOf } from '../../data/placePhotos.js';
 import { placeInfoOf } from '../../data/tripPlaces.js';
 import SpotEditor from '../sidebar/SpotEditor.jsx';
 import ActionButton from '../ui/ActionButton.jsx';
 import Button from '../ui/Button.jsx';
 import Icon from '../ui/Icon.jsx';
 import NavigationLink from '../ui/NavigationLink.jsx';
+import PlacePhotos from '../ui/PlacePhotos.jsx';
 import Sheet from '../ui/Sheet.jsx';
 import styles from './SpotSheet.module.css';
 
@@ -40,6 +42,7 @@ export default function SpotSheet({ trip, day, spot, onShow, onClose }) {
           <Icon name="close" size={24} weight={2.2} />
         </button>
       </header>
+      {place && <PlacePhotos name={spot.name} photos={photosOf(place.id)} />}
       {spot.nameLocal && (
         <p className={styles.local} lang="zh-CN">
           {spot.nameLocal}

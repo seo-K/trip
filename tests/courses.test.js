@@ -1,9 +1,11 @@
+import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { tripReducer, initialState } from '../src/context/tripReducer.js';
 import { createDay, createSpot, createTrip, flattenSpots } from '../src/data/models.js';
 import { migrateTrips } from '../src/data/migrate.js';
 import { COURSES, courseDays, getCourse } from '../src/data/courses.js';
 import { PLACES, placesInCity } from '../src/data/places.js';
+import { PLACE_PHOTOS } from '../src/data/placePhotos.js';
 import { getCity } from '../src/data/cities.js';
 import { THEMES } from '../src/theme/themes.js';
 import { findTargetTrip, placeIdsIn, placesToMapSpots } from '../src/data/tripPlaces.js';
@@ -31,6 +33,19 @@ describe('추천 데이터', () => {
     for (const place of PLACES) {
       const city = getCity(place.cityId);
       expect(Math.hypot(place.lng - city.lng, place.lat - city.lat), place.name).toBeLessThan(0.8);
+    }
+  });
+
+  it('사진은 있는 장소에 붙고, 파일과 출처가 있다', () => {
+    const ids = new Set(PLACES.map((place) => place.id));
+    for (const [placeId, photos] of Object.entries(PLACE_PHOTOS)) {
+      expect(ids.has(placeId), placeId).toBe(true);
+      for (const photo of photos) {
+        expect(existsSync(`public/places/${photo.file}`), photo.file).toBe(true);
+        expect(photo.caption && photo.author, photo.file).toBeTruthy();
+        // 남이 찍은 사진은 이용 조건과 원본 주소를 함께 적는다.
+        if (photo.source) expect(photo.license && photo.licenseUrl, photo.file).toBeTruthy();
+      }
     }
   });
 

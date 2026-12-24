@@ -9,6 +9,8 @@ const PATHS = {
   minus: 'M6 12h12',
   handle: 'M4 7.5h16M4 12h16M4 16.5h16',
   share: 'M12 15V3.5M8 7l4-3.5L16 7M8 10.5H5.5V20.5h13V10.5H16',
+  back: 'M15 5l-7 7 7 7',
+  forward: 'M9 5l7 7-7 7',
   arrow: 'M12 21V5M5.5 11 12 4.5 18.5 11',
 };
 

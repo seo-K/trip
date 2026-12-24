@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { usePlanner } from '../../context/PlannerContext.jsx';
 import { useMapControl } from '../../context/MapContext.jsx';
+import { photosOf, photoUrl } from '../../data/placePhotos.js';
 import { placeToSpot } from '../../data/places.js';
 import { placeSpotId } from '../../data/tripPlaces.js';
 import Button from '../ui/Button.jsx';
@@ -18,6 +19,7 @@ export default function PlaceStop({ place, number, dayIndex = 0 }) {
   const [picking, setPicking] = useState(false);
 
   const saved = savedIds.has(place.id);
+  const [cover] = photosOf(place.id);
   const mapId = placeSpotId(place.id);
 
   const add = (day) => {
@@ -36,6 +38,7 @@ export default function PlaceStop({ place, number, dayIndex = 0 }) {
       number={number}
       name={place.name}
       nameLocal={place.nameLocal}
+      image={cover && photoUrl(cover)}
       dayIndex={dayIndex}
       filled={saved}
       active={activeSpotId === mapId}
@@ -68,7 +71,12 @@ export default function PlaceStop({ place, number, dayIndex = 0 }) {
         )
       }
     >
-      <PlaceInfo spot={placeToSpot(place)} description={place.description} metro={place.metro} />
+      <PlaceInfo
+        spot={placeToSpot(place)}
+        photos={photosOf(place.id)}
+        description={place.description}
+        metro={place.metro}
+      />
     </Stop>
   );
 }
