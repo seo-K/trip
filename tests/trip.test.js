@@ -5,6 +5,7 @@ import { createDay, createSpot, createTrip, flattenSpots } from '../src/data/mod
 import { arrivalTime, dayProgress, recordDays, tripPhase } from '../src/data/progress.js';
 import { decodeTrip, encodeTrip } from '../src/data/transfer.js';
 import { THEMES, getTheme } from '../src/theme/themes.js';
+import { buildNavigation } from '../src/utils/amapLinks.js';
 import { formatDateRange } from '../src/utils/date.js';
 
 // 지어낸 여행이다. 저장소가 공개이므로 실제 일정은 넣지 않는다.
@@ -132,4 +133,38 @@ describe('테마', () => {
 
 it('여행 기간을 짧게 적는다', () => {
   expect(formatDateRange('2030-05-01', '2030-05-03')).toBe('2030년 5월 1일 – 3일');
+});
+
+it('추천 장소를 빼면 담긴 모든 날에서 빠지고 번호가 다시 매겨진다', () => {
+  const add = (dayId) => ({ type: 'ADD_PLACE', tripId: 'trip', dayId, placeId: 'the-bund' });
+  const after = reduce(add('day1'), add('day2'), { type: 'REMOVE_PLACE', tripId: 'trip', placeId: 'the-bund' });
+  expect(after.days.map((day) => day.spots.map((s) => [s.id, s.order]))).toEqual([
+    [['a', 0], ['b', 1], ['c', 2]],
+    [['d', 0], ['e', 1]],
+  ]);
+});
+
+describe('길찾기 링크', () => {
+  const bund = { name: '와이탄', nameLocal: '外滩 观景台', lng: 121.49, lat: 31.24 };
+
+  it('폰에서는 고덕지도 앱을 바로 연다', () => {
+    const ios = new URL(buildNavigation(bund, 'ios').href);
+    expect(ios.protocol).toBe('iosamap:');
+    expect(Object.fromEntries(ios.searchParams)).toMatchObject({
+      dlat: '31.24',
+      dlon: '121.49',
+      dname: '外滩 观景台',
+      dev: '0',
+      t: '0',
+    });
+    const android = buildNavigation(bund, 'android');
+    expect(android.href).toMatch(/^intent:\/\/route\/plan\/\?.*#Intent;scheme=amapuri;package=com\.autonavi\.minimap;/);
+    expect(android.href).toContain(encodeURIComponent(android.webUrl));
+  });
+
+  it('컴퓨터에서는 웹 지도를 열고, 좌표가 없으면 링크가 없다', () => {
+    expect(buildNavigation(bund, null)).toMatchObject({ opensApp: false });
+    expect(buildNavigation(bund, null).href).toMatch(/^https:\/\/uri\.amap\.com/);
+    expect(buildNavigation({ name: '이름만' }, 'ios')).toBeNull();
+  });
 });

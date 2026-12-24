@@ -1,0 +1,26 @@
+.help {
+  position: fixed;
+  right: var(--space-3);
+  bottom: calc(var(--nav-height) + 12px + env(safe-area-inset-bottom));
+  left: var(--space-3);
+  z-index: var(--z-modal);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  width: fit-content;
+  margin: 0 auto;
+  padding: 0 var(--space-5);
+  border-radius: var(--radius-md);
+  background: var(--color-text);
+  color: #fff;
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+
+.help a {
+  padding: var(--space-3) 0;
+  color: var(--color-second);
+  font-weight: 700;
+  text-decoration: none;
+}

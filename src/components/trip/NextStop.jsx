@@ -5,10 +5,9 @@ import { hasCoords } from '../../data/models.js';
 import { bearing, formatDistance } from '../../data/geo.js';
 import { placeInfoOf } from '../../data/tripPlaces.js';
 import { dayFill } from '../../theme/themes.js';
-import { buildNavigationUrl } from '../../utils/amapLinks.js';
-import { useOnline } from '../../utils/useOnline.js';
 import ActionButton from '../ui/ActionButton.jsx';
 import Icon from '../ui/Icon.jsx';
+import NavigationLink from '../ui/NavigationLink.jsx';
 import RecordEditor from './RecordEditor.jsx';
 import styles from './NextStop.module.css';
 
@@ -26,10 +25,8 @@ function nameSize(name) {
  */
 function Plate({ spot, from, isLodging, onShow, children }) {
   const { dayIndex } = usePlanner();
-  const online = useOnline();
   const plateRef = useRef(null);
   const localName = spot.nameLocal || spot.name;
-  const navUrl = online ? buildNavigationUrl(spot) : null;
   const showWay = from && hasCoords(from) && hasCoords(spot);
 
   // 장소가 바뀌면 표지판이 화면 안에 들어오게 한다.
@@ -71,11 +68,7 @@ function Plate({ spot, from, isLodging, onShow, children }) {
       </button>
       {children ?? (
         <div className={styles.actions}>
-          {navUrl && (
-            <ActionButton look="second" href={navUrl}>
-              택시 · 길찾기
-            </ActionButton>
-          )}
+          <NavigationLink as={ActionButton} look="second" spot={spot} />
           <ActionButton onClick={onShow}>기사에게 보여주기</ActionButton>
         </div>
       )}

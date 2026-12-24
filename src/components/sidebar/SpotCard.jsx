@@ -5,14 +5,15 @@ import { useTrips } from '../../context/TripContext.jsx';
 import { useMapControl } from '../../context/MapContext.jsx';
 import { hasCoords } from '../../data/models.js';
 import { matchKnownPlace } from '../../data/placeSearch.js';
-import { deletePhotos } from '../../data/photoStore.js';
 import Button from '../ui/Button.jsx';
 import Icon from '../ui/Icon.jsx';
+import { useSpotRemoval } from './useSpotRemoval.js';
 import styles from './SpotCard.module.css';
 
 /** 편집할 때의 장소 한 줄. 왼쪽은 빼기, 이름은 수정, 오른쪽 손잡이는 순서 바꾸기. */
 export default function SpotCard({ trip, day, spot, index, onEdit }) {
-  const { dispatch, dispatchWithUndo } = useTrips();
+  const { dispatch } = useTrips();
+  const remove = useSpotRemoval();
   const { activeSpotId } = useMapControl();
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: spot.id,
@@ -38,17 +39,12 @@ export default function SpotCard({ trip, day, spot, index, onEdit }) {
       patch: { ...suggestion, name: spot.name },
     });
 
-  const handleDelete = async () => {
-    const action = { type: 'DELETE_SPOT', tripId: trip.id, dayId: day.id, spotId: spot.id };
-    // 사진은 지우면 되돌릴 수 없으므로 먼저 묻는다.
-    if (spot.photos.length > 0) {
-      if (!window.confirm(`"${name}"을(를) 삭제할까요?\n사진도 함께 삭제됩니다.`)) return;
-      await deletePhotos(spot.photos);
-      dispatch(action);
-      return;
-    }
-    dispatchWithUndo(action, `일정에서 ${name} 빼기 완료`);
-  };
+  const handleDelete = () =>
+    remove({
+      name,
+      spots: [spot],
+      action: { type: 'DELETE_SPOT', tripId: trip.id, dayId: day.id, spotId: spot.id },
+    });
 
   return (
     <li
@@ -66,11 +62,13 @@ export default function SpotCard({ trip, day, spot, index, onEdit }) {
           <Icon name="minus" size={16} weight={3} />
         </span>
       </button>
-      <span className={styles.number}>{index + 1}</span>
       <div className={styles.text}>
         <button type="button" className={styles.name} onClick={onEdit} title="장소 수정">
-          {name}
-          {!mapped && <span className={styles.warn}>위치를 지정하면 지도에 나옵니다</span>}
+          <span className={styles.number}>{index + 1}</span>
+          <span>
+            {name}
+            {!mapped && <span className={styles.warn}>위치를 지정하면 지도에 나옵니다</span>}
+          </span>
         </button>
         {suggestion && (
           <Button size="sm" onClick={applySuggestion}>

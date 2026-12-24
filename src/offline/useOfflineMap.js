@@ -83,9 +83,8 @@ export function useOfflineMap(containerRef, view, { mapId, center, activeSpotId,
     if (!map) return undefined;
     const markers = spots.map((spot) => {
       const active = spot.id === activeSpotId;
-      const element = buildMarkerElement(spot, { active });
+      const element = buildMarkerElement(spot, { active, onTap: () => onMarkerClick(spot.id) });
       element.style.zIndex = active ? 2 : 1;
-      element.addEventListener('click', () => onMarkerClick(spot.id));
       return new Marker({ element, anchor: 'center' }).setLngLat(toMapCoord(spot)).addTo(map);
     });
     return () => markers.forEach((marker) => marker.remove());

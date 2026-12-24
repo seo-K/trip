@@ -6,11 +6,35 @@ import { dayFill, dayTone } from '../theme/themes.js';
  * fight the SDK's lifecycle.
  */
 
+const TAP_PX = 10;
+
+/**
+ * 핀을 누르면 알린다. 지도 SDK가 터치를 가로채 click이 오지 않는 폰이 있어 touchend로 직접 받는다.
+ */
+function listenTap(el, onTap) {
+  let start = null;
+  el.addEventListener('click', onTap);
+  el.addEventListener(
+    'touchstart',
+    ({ touches }) => {
+      start = touches.length === 1 ? { x: touches[0].clientX, y: touches[0].clientY } : null;
+    },
+    { passive: true },
+  );
+  el.addEventListener('touchend', (event) => {
+    const { clientX, clientY } = event.changedTouches[0];
+    if (!start || Math.hypot(clientX - start.x, clientY - start.y) > TAP_PX) return;
+    // 이어서 오는 click이 방금 열린 창의 바깥을 눌러 창을 닫지 않게 한다.
+    event.preventDefault();
+    onTap();
+  });
+}
+
 /**
  * 번호가 적힌 동그란 핀. 가운데가 실제 좌표다. 번호는 그날의 순서이며 목록의 번호와 같다.
  * 아직 담지 않은 추천 장소는 속을 비우고, 사진을 남긴 장소는 사진을 보여준다.
  */
-export function buildMarkerElement(spot, { active = false } = {}) {
+export function buildMarkerElement(spot, { active = false, onTap } = {}) {
   const el = document.createElement('div');
   el.className = [
     'trip-marker',
@@ -35,6 +59,7 @@ export function buildMarkerElement(spot, { active = false } = {}) {
   label.textContent = spot.name || '이름 없음';
 
   el.append(pin, label);
+  if (onTap) listenTap(el, onTap);
   return el;
 }
 

@@ -38,7 +38,7 @@ export function useMapOverlays(map, AMap, view, { activeSpotId, onMarkerClick })
 
     spots.forEach((spot) => {
       const active = spot.id === activeSpotId;
-      const content = buildMarkerElement(spot, { active });
+      const content = buildMarkerElement(spot, { active, onTap: () => onMarkerClick(spot.id) });
       const position = [spot.lng, spot.lat];
       let marker = markers.get(spot.id);
       if (marker) {
@@ -46,7 +46,6 @@ export function useMapOverlays(map, AMap, view, { activeSpotId, onMarkerClick })
         marker.setContent(content);
       } else {
         marker = new AMap.Marker({ position, content, anchor: 'center' });
-        marker.on('click', () => onMarkerClick(spot.id));
         map.add(marker);
         markers.set(spot.id, marker);
       }

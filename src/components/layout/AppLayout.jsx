@@ -14,15 +14,24 @@ function viewName({ tab, editing }) {
 
 export default function AppLayout() {
   const view = viewName(usePlanner());
-  const { fitAll } = useMapControl();
+  const { fitAll, activeSpotId, setActiveSpotId } = useMapControl();
   const [mapOpen, setMapOpen] = useState(false);
   const sidebarRef = useRef(null);
 
   const canOpen = view === 'trip' || view === 'course';
   const open = canOpen && mapOpen;
-  const pulled = useMapPull(sidebarRef, { enabled: canOpen, open, onChange: setMapOpen });
+  const toggleMap = (next) => {
+    if (next) setActiveSpotId(null);
+    setMapOpen(next);
+  };
+  const pulled = useMapPull(sidebarRef, { enabled: canOpen, open, onChange: toggleMap });
 
   useEffect(() => setMapOpen(false), [view]);
+
+  // 추천 코스는 장소 설명이 목록 안에서 펼쳐지므로, 핀을 누르면 목록을 다시 보여준다.
+  useEffect(() => {
+    if (view === 'course' && activeSpotId) setMapOpen(false);
+  }, [view, activeSpotId]);
 
   /** 지도 크기가 다 바뀌면 경로가 모두 보이게 다시 맞춘다. */
   const handleResized = (event) => {
@@ -46,7 +55,7 @@ export default function AppLayout() {
             aria-label={open ? '목록 보기' : '지도 크게 보기'}
             onClick={() => {
               window.scrollTo(0, 0);
-              setMapOpen(!open);
+              toggleMap(!open);
             }}
           >
             <span className={styles.gripBar} />

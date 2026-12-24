@@ -9,11 +9,13 @@ import NextStop, { LodgingStop } from './NextStop.jsx';
 import PhotoRow from './PhotoRow.jsx';
 import styles from './DayTimeline.module.css';
 
-function Item({ number, filled, traveled, isLast, children }) {
+function Item({ number, name, filled, traveled, isLast, onOpen, children }) {
   const classes = [styles.item, filled && styles.filled, traveled && styles.traveled, isLast && styles.last];
   return (
     <li className={classes.filter(Boolean).join(' ')}>
-      <span className={styles.number}>{number}</span>
+      <button type="button" className={styles.number} onClick={onOpen} aria-label={`${name} 열기`}>
+        {number}
+      </button>
       <div className={styles.body}>{children}</div>
     </li>
   );
@@ -73,6 +75,8 @@ export default function DayTimeline({ trip, day, onShow }) {
           <Item
             key={spot.id}
             number={i + 1}
+            name={spot.name}
+            onOpen={open}
             filled={isNext || recorded}
             traveled={recorded && !isNext}
             isLast={i === day.spots.length - 1 && !showLodging}
@@ -104,7 +108,13 @@ export default function DayTimeline({ trip, day, onShow }) {
       })}
 
       {showLodging && (
-        <Item number="宿" filled={finished} isLast>
+        <Item
+          number="宿"
+          name={lodging.name}
+          filled={finished}
+          isLast
+          onOpen={() => onShow(lodging)}
+        >
           {finished ? (
             <LodgingStop lodging={{ id: 'lodging', ...lodging }} onShow={() => onShow(lodging)} />
           ) : (
