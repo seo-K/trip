@@ -1,7 +1,7 @@
-import { useRef, useState } from 'react';
-import { savePhoto, deletePhoto } from '../../data/photoStore.js';
+import { useState } from 'react';
+import { deletePhoto } from '../../data/photoStore.js';
 import { usePhotoUrls } from '../../data/usePhotoUrls.js';
-import { isImageFile } from '../../utils/image.js';
+import { usePhotoUpload } from '../../data/usePhotoUpload.js';
 import { genId } from '../../utils/id.js';
 import Button from '../ui/Button.jsx';
 import styles from './PhotoUploader.module.css';
@@ -13,34 +13,9 @@ import styles from './PhotoUploader.module.css';
  * @param {{photos: import('../../data/models.js').Photo[], onChange: (photos) => void}} props
  */
 export default function PhotoUploader({ photos, onChange }) {
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
   const [urlDraft, setUrlDraft] = useState('');
-  const fileInputRef = useRef(null);
   const photoUrls = usePhotoUrls(photos);
-
-  const handleFiles = async (e) => {
-    const files = [...e.target.files].filter(isImageFile);
-    // Let the same file be chosen again after removing it.
-    e.target.value = '';
-    if (files.length === 0) return;
-
-    setBusy(true);
-    setError('');
-    try {
-      const added = [];
-      for (const file of files) {
-        const storedId = await savePhoto(file);
-        added.push({ id: genId(), kind: 'blob', value: storedId });
-      }
-      onChange([...photos, ...added]);
-    } catch (err) {
-      console.error('[PhotoUploader] 사진 저장 실패', err);
-      setError('사진을 저장하지 못했습니다. 저장 공간이 부족할 수 있습니다.');
-    } finally {
-      setBusy(false);
-    }
-  };
+  const { busy, error, handleFiles } = usePhotoUpload((added) => onChange([...photos, ...added]));
 
   const addUrl = () => {
     const value = urlDraft.trim();
@@ -80,7 +55,6 @@ export default function PhotoUploader({ photos, onChange }) {
         <label className={styles.fileLabel}>
           {busy ? '저장 중…' : '＋ 사진 업로드'}
           <input
-            ref={fileInputRef}
             className={styles.fileInput}
             type="file"
             accept="image/*"

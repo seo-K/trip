@@ -5,7 +5,6 @@ import {
   useEffect,
   useMemo,
   useReducer,
-  useRef,
   useState,
 } from 'react';
 import { tripReducer, initialState } from './tripReducer.js';
@@ -15,22 +14,17 @@ import { migrateTrips } from '../data/migrate.js';
 
 const TripContext = createContext(null);
 
+/** 첫 화면부터 저장된 일정과 테마로 그린다. */
+function readSavedState() {
+  const { trips, activeTripId } = loadTrips();
+  // 저장된 데이터의 dayIndex/order가 어긋나 있을 수 있어 항상 정규화해서 넣는다.
+  return { ...initialState, trips: migrateTrips(trips), activeTripId };
+}
+
 export function TripProvider({ children }) {
-  const [state, dispatch] = useReducer(tripReducer, initialState);
-  const hydrated = useRef(false);
+  const [state, dispatch] = useReducer(tripReducer, null, readSavedState);
 
-  // Load once on mount.
   useEffect(() => {
-    const { trips, activeTripId } = loadTrips();
-    // 저장된 데이터의 dayIndex/order가 어긋나 있을 수 있어 항상 정규화해서 넣는다.
-    dispatch({ type: 'HYDRATE', trips: migrateTrips(trips), activeTripId });
-    hydrated.current = true;
-  }, []);
-
-  // Persist on every change — but not before hydration, or we'd overwrite
-  // saved trips with the empty initial state on first paint.
-  useEffect(() => {
-    if (!hydrated.current) return;
     saveTrips(state.trips, state.activeTripId);
   }, [state.trips, state.activeTripId]);
 
@@ -45,10 +39,13 @@ export function TripProvider({ children }) {
   // 되돌릴 수 있는 마지막 변경. 알림이 닫히면 함께 사라진다.
   const [undoable, setUndoable] = useState(null);
 
-  /** 변경하고 "실행 취소"가 있는 알림을 띄운다. */
+  /**
+   * 변경하고 "실행 취소"가 있는 알림을 띄운다.
+   * 폰에서 다음에 누를 버튼이 화면 아래에 있으면 position을 'top'으로 준다.
+   */
   const dispatchWithUndo = useCallback(
-    (action, message) => {
-      setUndoable({ message, before: state });
+    (action, message, position = 'bottom') => {
+      setUndoable({ message, position, before: state });
       dispatch(action);
     },
     [state],
@@ -72,6 +69,7 @@ export function TripProvider({ children }) {
       dispatch: dispatchChange,
       dispatchWithUndo,
       undoMessage: undoable?.message ?? null,
+      undoPosition: undoable?.position,
       undo,
       dismissUndo,
     }),

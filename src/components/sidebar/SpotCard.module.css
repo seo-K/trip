@@ -1,64 +1,89 @@
-/* 끌려나간 자리 — 원본은 흐리게 남겨 위치를 알 수 있게 한다. */
-.dragging {
-  opacity: 0.4;
+.row {
+  display: flex;
+  align-items: center;
+  min-height: 56px;
+  border-bottom: 1px solid var(--color-surface-alt);
+  background: var(--color-surface);
+  scroll-margin: 210px 0 90px; /* 폰에서 위에 고정된 지도를 피한다 */
 }
 
-/* 번호 배지를 감싸는 손잡이. 줄 간격을 바꾸지 않고 터치 영역만 넓힌다. */
-.dragHandle {
-  position: relative;
-  z-index: 2;
-  align-self: start;
+.active {
+  background: var(--color-accent-soft);
+}
+
+/* 끌려나간 자리는 흐리게 남겨 위치를 알 수 있게 한다. */
+.dragging {
+  opacity: 0.35;
+}
+
+.remove,
+.handle {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 48px;
   padding: 0;
   border: none;
   background: none;
+  color: var(--color-text-muted);
+}
+
+.remove {
+  margin-left: -8px;
+}
+
+.removeIcon {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--color-surface-alt);
+  color: var(--color-text);
+}
+
+.handle {
+  margin-right: -8px;
   cursor: grab;
   touch-action: none; /* @dnd-kit 터치 드래그에 필요 */
 }
 
-.dragHandle::after {
-  position: absolute;
-  inset: -9px -5px -9px -16px;
-  content: '';
-}
-
-.dragHandle:active {
+.handle:active {
   cursor: grabbing;
 }
 
-.notes {
+.number {
+  flex: none;
+  width: 24px;
+  font-size: 15px;
+  font-weight: 800;
+  text-align: center;
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 0 6px 8px;
+}
+
+.name {
   display: block;
-  overflow: hidden;
-  font-size: var(--text-base);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: none;
+  background: none;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  text-align: left;
 }
 
 .warn {
   display: block;
   color: var(--color-danger);
-  font-size: var(--text-sm);
-}
-
-.thumbs {
-  display: flex;
-  gap: var(--space-2);
-  overflow-x: auto;
-}
-
-.thumb,
-.more {
-  flex-shrink: 0;
-  width: 56px;
-  height: 56px;
-  border-radius: var(--radius-sm);
-  background: var(--color-surface-alt);
-  object-fit: cover;
-}
-
-.more {
-  display: grid;
-  place-items: center;
-  color: var(--color-text-muted);
-  font-size: var(--text-sm);
-  font-weight: 700;
+  font-size: 13px;
+  font-weight: 400;
 }

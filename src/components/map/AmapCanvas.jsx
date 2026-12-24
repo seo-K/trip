@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { useMapInstance } from '../../amap/useMapInstance.js';
 import { useMapOverlays } from '../../amap/useMapOverlays.js';
 import { reverseGeocode } from '../../amap/geocode.js';
+import { safely } from '../../amap/safely.js';
 import { useMapControl } from '../../context/MapContext.jsx';
 import styles from './MapView.module.css';
 
@@ -36,7 +37,7 @@ export default function AmapCanvas({ AMap, view, center, onMarkerClick, onFail }
     };
 
     map.on('click', handleClick);
-    return () => map.off('click', handleClick);
+    return () => safely(() => map.off('click', handleClick));
   }, [map, AMap, pickMode, resolvePick]);
 
   return <div ref={containerRef} className={styles.canvas} />;

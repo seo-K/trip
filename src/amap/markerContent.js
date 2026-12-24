@@ -1,19 +1,14 @@
+import { dayFill, dayTone } from '../theme/themes.js';
+
 /**
  * Marker DOM built by hand rather than by React: the map SDK owns these nodes
  * (it moves and destroys them itself), so mounting React roots into them would
  * fight the SDK's lifecycle.
  */
 
-/** Palette cycled by day index so each day's pins share a colour. */
-const DAY_COLORS = ['#3b82f6', '#f97316', '#10b981', '#a855f7', '#ec4899', '#eab308'];
-
-export function dayColor(dayIndex = 0) {
-  return DAY_COLORS[dayIndex % DAY_COLORS.length];
-}
-
 /**
- * Numbered teardrop pin. `seq` is the spot's position across the whole trip, so
- * the numbers read as the travel order. 아직 담지 않은 추천 장소는 속을 비운다.
+ * 번호가 적힌 동그란 핀. 가운데가 실제 좌표다. 번호는 그날의 순서이며 목록의 번호와 같다.
+ * 아직 담지 않은 추천 장소는 속을 비우고, 사진을 남긴 장소는 사진을 보여준다.
  */
 export function buildMarkerElement(spot, { active = false } = {}) {
   const el = document.createElement('div');
@@ -21,18 +16,19 @@ export function buildMarkerElement(spot, { active = false } = {}) {
     'trip-marker',
     spot.preview && 'trip-marker--preview',
     spot.compact && 'trip-marker--compact',
+    spot.photoUrl && 'trip-marker--photo',
+    spot.isNext && 'trip-marker--next',
     active && 'trip-marker--active',
   ]
     .filter(Boolean)
     .join(' ');
-  el.style.setProperty('--day-color', dayColor(spot.dayIndex));
+  el.style.setProperty('--day-color', dayTone(spot.dayIndex));
+  el.style.setProperty('--day-fill', dayFill(spot.dayIndex));
 
   const pin = document.createElement('div');
   pin.className = 'trip-marker__pin';
-  const seq = document.createElement('span');
-  seq.className = 'trip-marker__seq';
-  seq.textContent = spot.seq;
-  pin.append(seq);
+  if (spot.photoUrl) pin.style.backgroundImage = `url(${JSON.stringify(spot.photoUrl)})`;
+  else pin.textContent = spot.seq;
 
   const label = document.createElement('div');
   label.className = 'trip-marker__label';
@@ -42,24 +38,40 @@ export function buildMarkerElement(spot, { active = false } = {}) {
   return el;
 }
 
+/** 이어지는 구간을 실선과 점선으로 나눈다. */
+function splitLegs(spots) {
+  const runs = [];
+  for (let i = 1; i < spots.length; i += 1) {
+    const dashed = Boolean(spots[i].pending);
+    const last = runs.at(-1);
+    if (last && last.dashed === dashed) last.spots.push(spots[i]);
+    else runs.push({ dashed, spots: [spots[i - 1], spots[i]] });
+  }
+  return runs;
+}
+
 /**
  * 지도에 그릴 경로선. 날마다 색이 다르고, 전날 마지막 장소에서 다음 날 첫 장소로는 잇지 않는다.
- * 담지 않은 장소가 섞인 날은 점선으로 그린다.
+ * 담지 않은 장소가 섞인 날과, 여행 중 아직 가지 않은 구간은 점선으로 그린다.
+ * 지도 SDK는 CSS 변수를 읽지 못해 색을 테마에서 직접 가져온다.
  *
  * @returns {Array<{id: string, color: string, dashed: boolean, spots: Array}>}
  */
-export function buildRoutes(spots) {
+export function buildRoutes(spots, theme) {
   const days = new Map();
   for (const spot of spots) {
     if (!days.has(spot.dayIndex)) days.set(spot.dayIndex, []);
     days.get(spot.dayIndex).push(spot);
   }
-  return [...days]
-    .filter(([, daySpots]) => daySpots.length > 1)
-    .map(([dayIndex, daySpots]) => ({
-      id: `day-${dayIndex}`,
-      color: dayColor(dayIndex),
-      dashed: daySpots.some((spot) => spot.preview),
-      spots: daySpots,
-    }));
+  return [...days].flatMap(([dayIndex, daySpots]) => {
+    const preview = daySpots.some((spot) => spot.preview);
+    const runs = preview ? [{ dashed: true, spots: daySpots }] : splitLegs(daySpots);
+    return runs
+      .filter((run) => run.spots.length > 1)
+      .map((run, i) => ({
+        id: `day-${dayIndex}-${i}`,
+        color: theme.tones[dayIndex % theme.tones.length],
+        ...run,
+      }));
+  });
 }

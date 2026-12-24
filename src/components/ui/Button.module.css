@@ -21,11 +21,11 @@
 /* variants */
 
 .primary {
-  background: var(--color-accent-strong);
-  color: #fff;
+  background: var(--color-fill);
+  color: var(--color-text);
 }
 .primary:hover:not(:disabled) {
-  background: var(--color-accent-stronger);
+  filter: brightness(0.96);
 }
 
 .secondary {
@@ -51,7 +51,7 @@
   color: var(--color-danger);
 }
 .danger:hover:not(:disabled) {
-  background: var(--color-danger-soft);
+  background: var(--color-surface-alt);
 }
 
 /* sizes */

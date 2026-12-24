@@ -37,6 +37,7 @@ export function migrateTrip(trip) {
           address: spot.address ?? '',
           notes: spot.notes ?? '',
           photos: spot.photos ?? [],
+          arrivedAt: spot.arrivedAt ?? null,
         })),
     }));
 
@@ -47,6 +48,8 @@ export function migrateTrip(trip) {
     cityId: null,
     gatewayId: null,
     lodging: null,
+    themeId: null,
+    stayingSpotId: null,
     ...trip,
     startDate,
     days,

@@ -13,7 +13,7 @@ import styles from './SpotForm.module.css';
  * Photos are written through immediately (they live in IndexedDB), while the
  * text fields are committed on save.
  */
-export default function SpotForm({ trip, day, spot, onDone, onCancel }) {
+export default function SpotForm({ trip, day, spot, onDone, onCancel, canPickOnMap = true }) {
   const { dispatch } = useTrips();
   const { cancelPick } = useMapControl();
   const isEdit = Boolean(spot);
@@ -82,6 +82,7 @@ export default function SpotForm({ trip, day, spot, onDone, onCancel }) {
           value={draft}
           cityId={trip.cityId}
           suggestion={suggestion}
+          canPickOnMap={canPickOnMap}
           onPick={(loc) =>
             update({
               // 표시용 이름은 사용자가 이미 입력했으면 건드리지 않는다.

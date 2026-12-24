@@ -37,3 +37,44 @@ export function addDays(iso, days) {
   date.setDate(date.getDate() + days);
   return toISODate(date);
 }
+
+const WEEKDAYS = '일월화수목금토';
+
+function toDate(iso) {
+  const [y, m, d] = iso.split('-').map(Number);
+  return new Date(y, m - 1, d);
+}
+
+/** `14 목`. 날짜 버튼처럼 좁은 곳에 쓴다. */
+export function formatDayTab(iso) {
+  if (!iso) return '';
+  const date = toDate(iso);
+  return `${date.getDate()} ${WEEKDAYS[date.getDay()]}`;
+}
+
+/** `14일 목요일` */
+export function formatDayTitle(iso) {
+  if (!iso) return '';
+  const date = toDate(iso);
+  return `${date.getDate()}일 ${WEEKDAYS[date.getDay()]}요일`;
+}
+
+/** `2027년 1월 14일 – 15일`. 달이나 해가 바뀌면 끝 날짜에도 적는다. */
+export function formatDateRange(startIso, endIso) {
+  if (!startIso) return '';
+  const [start, end] = [toDate(startIso), toDate(endIso ?? startIso)];
+  const year = (date) => `${date.getFullYear()}년`;
+  const month = (date) => `${date.getMonth() + 1}월`;
+  const day = (date) => `${date.getDate()}일`;
+  const first = `${year(start)} ${month(start)} ${day(start)}`;
+  if (startIso === endIso || !endIso) return first;
+  const sameYear = start.getFullYear() === end.getFullYear();
+  const sameMonth = sameYear && start.getMonth() === end.getMonth();
+  const last = [!sameYear && year(end), !sameMonth && month(end), day(end)].filter(Boolean).join(' ');
+  return `${first} – ${last}`;
+}
+
+/** 두 날짜 사이의 날 수. */
+export function daysBetween(fromIso, toIso) {
+  return Math.round((toDate(toIso) - toDate(fromIso)) / 86_400_000);
+}

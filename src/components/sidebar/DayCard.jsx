@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTrips } from '../../context/TripContext.jsx';
-import { dayColor } from '../../amap/markerContent.js';
+import { dayFill } from '../../theme/themes.js';
 import { formatShortDate } from '../../utils/date.js';
 import { collectPhotos, deletePhotos } from '../../data/photoStore.js';
 import SpotList from './SpotList.jsx';
@@ -9,7 +9,7 @@ import Button from '../ui/Button.jsx';
 import DayBadge from '../ui/DayBadge.jsx';
 import styles from './DayCard.module.css';
 
-export default function DayCard({ trip, day, isFirst, isLast, startSeq }) {
+export default function DayCard({ trip, day, isFirst, isLast }) {
   const { dispatch } = useTrips();
   const [collapsed, setCollapsed] = useState(false);
   const [adding, setAdding] = useState(false);
@@ -39,7 +39,7 @@ export default function DayCard({ trip, day, isFirst, isLast, startSeq }) {
           aria-expanded={!collapsed}
           title={collapsed ? '펼치기' : '접기'}
         >
-          <DayBadge color={dayColor(day.dayIndex)}>{title}</DayBadge>
+          <DayBadge color={dayFill(day.dayIndex)}>{title}</DayBadge>
           {/* 날짜는 여행 시작일에서 파생된다 — 여기서 개별 수정하지 않는다. */}
           <span className={styles.date}>{formatShortDate(day.date)}</span>
           {collapsed && <span className={styles.date}>{day.spots.length}곳</span>}
@@ -75,7 +75,7 @@ export default function DayCard({ trip, day, isFirst, isLast, startSeq }) {
             aria-label={`${title} 제목`}
           />
 
-          <SpotList trip={trip} day={day} startSeq={startSeq} isFirstDay={isFirst} isLastDay={isLast} />
+          <SpotList trip={trip} day={day} />
 
           {adding ? (
             <SpotForm

@@ -1,6 +1,6 @@
 import { usePlanner } from '../../context/PlannerContext.jsx';
 import { courseDays } from '../../data/courses.js';
-import { dayColor } from '../../amap/markerContent.js';
+import { dayFill } from '../../theme/themes.js';
 import Panel from '../layout/Panel.jsx';
 import Button from '../ui/Button.jsx';
 import DayBadge from '../ui/DayBadge.jsx';
@@ -15,7 +15,6 @@ export default function CourseDetail({ course }) {
   const days = courseDays(course);
   const places = days.flat();
   const left = places.filter((place) => !savedIds.has(place.id)).length;
-  const firstNumber = (dayIndex) => days.slice(0, dayIndex).flat().length + 1;
 
   const footer =
     left > 0 ? (
@@ -24,7 +23,7 @@ export default function CourseDetail({ course }) {
       </Button>
     ) : (
       <Button size="lg" block onClick={openTrip}>
-        모두 담았습니다. 내 일정 보기
+        모두 담았습니다. 일정 보기
       </Button>
     );
 
@@ -41,7 +40,7 @@ export default function CourseDetail({ course }) {
           <section key={dayPlaces[0].id} className={styles.day}>
             {days.length > 1 && (
               <h3>
-                <DayBadge color={dayColor(dayIndex)}>Day {dayIndex + 1}</DayBadge>
+                <DayBadge color={dayFill(dayIndex)}>Day {dayIndex + 1}</DayBadge>
               </h3>
             )}
             <ol>
@@ -50,7 +49,7 @@ export default function CourseDetail({ course }) {
                   key={place.id}
                   place={place}
                   dayIndex={dayIndex}
-                  number={firstNumber(dayIndex) + i}
+                  number={i + 1}
                 />
               ))}
             </ol>

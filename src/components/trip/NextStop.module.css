@@ -1,0 +1,78 @@
+.next {
+  margin: 2px 0 var(--space-2);
+  scroll-margin: 72px 0 150px;
+}
+
+.plate {
+  display: block;
+  width: 100%;
+  padding: 5px;
+  border: none;
+  border-radius: 12px;
+  text-align: left;
+}
+
+.frame {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  min-height: 104px;
+  padding: 12px 14px;
+  border: 2px solid #fff;
+  border-radius: 8px;
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: normal; /* 띄어쓰기 없는 중국어 주소도 줄을 바꾼다 */
+}
+
+.name {
+  display: block;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.local {
+  display: block;
+  font-family: 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.sub {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+}
+
+.way {
+  display: grid;
+  flex: none;
+  justify-items: center;
+  gap: 4px;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.actions {
+  display: flex;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.main {
+  margin-top: var(--space-2);
+}
+
+.arrive {
+  margin-bottom: 14px;
+}
+
+@media (min-width: 861px) {
+  .next {
+    scroll-margin-bottom: 70px;
+  }
+}

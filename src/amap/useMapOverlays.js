@@ -1,8 +1,9 @@
 import { useEffect, useRef } from 'react';
 import { buildMarkerElement, buildRoutes } from './markerContent.js';
+import { safely } from './safely.js';
 
-/** setFitView 여백: 위, 아래, 왼쪽, 오른쪽. 핀 머리가 위로 솟아 위쪽을 더 비운다. */
-const FIT_PADDING = [90, 50, 60, 60];
+/** setFitView 여백: 위, 아래, 왼쪽, 오른쪽. 위쪽은 버튼 자리를 더 비운다. */
+const FIT_PADDING = [80, 40, 50, 50];
 const FIT_MAX_ZOOM = 15;
 
 /**
@@ -14,11 +15,11 @@ const FIT_MAX_ZOOM = 15;
  *
  * @param {object|null} map
  * @param {object|null} AMap
- * @param {{key: string, spots: Array, showRoute: boolean}} view
+ * @param {{key: string, spots: Array, showRoute: boolean, theme: object}} view
  * @param {{activeSpotId: string|null, onMarkerClick: (spotId: string) => void}} options
  */
 export function useMapOverlays(map, AMap, view, { activeSpotId, onMarkerClick }) {
-  const { key, spots, showRoute } = view;
+  const { key, spots, showRoute, theme } = view;
   const markersRef = useRef(new Map()); // spotId -> AMap.Marker
   const linesRef = useRef([]);
   const fittedKeyRef = useRef(null);
@@ -44,7 +45,7 @@ export function useMapOverlays(map, AMap, view, { activeSpotId, onMarkerClick })
         marker.setPosition(position);
         marker.setContent(content);
       } else {
-        marker = new AMap.Marker({ position, content, anchor: 'bottom-center' });
+        marker = new AMap.Marker({ position, content, anchor: 'center' });
         marker.on('click', () => onMarkerClick(spot.id));
         map.add(marker);
         markers.set(spot.id, marker);
@@ -56,7 +57,7 @@ export function useMapOverlays(map, AMap, view, { activeSpotId, onMarkerClick })
   useEffect(() => {
     if (!map || !AMap || !showRoute) return undefined;
 
-    linesRef.current = buildRoutes(spots).map(
+    linesRef.current = buildRoutes(spots, theme).map(
       ({ color, dashed, spots: daySpots }) =>
         new AMap.Polyline({
           path: daySpots.map((spot) => [spot.lng, spot.lat]),
@@ -76,10 +77,11 @@ export function useMapOverlays(map, AMap, view, { activeSpotId, onMarkerClick })
     );
     map.add(linesRef.current);
     return () => {
-      map.remove(linesRef.current);
+      // 화면을 떠날 때는 지도가 먼저 없어져 있을 수 있다.
+      safely(() => map.remove(linesRef.current));
       linesRef.current = [];
     };
-  }, [map, AMap, spots, showRoute]);
+  }, [map, AMap, spots, showRoute, theme]);
 
   const handlesRef = useRef({});
   handlesRef.current = {

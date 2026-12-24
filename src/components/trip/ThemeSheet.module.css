@@ -1,0 +1,63 @@
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-left: 4px;
+}
+
+.header h2 {
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.done {
+  height: 44px;
+  padding: 0 10px;
+  border: none;
+  background: none;
+  color: var(--color-accent-strong);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  padding: 6px 0;
+  border: none;
+  background: none;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.option[aria-pressed='true'] {
+  font-weight: 800;
+}
+
+.ring {
+  padding: 3px;
+  border: 2px solid transparent;
+  border-radius: 50%;
+}
+
+.option[aria-pressed='true'] .ring {
+  border-color: var(--color-accent-hover);
+}
+
+.swatch {
+  display: block;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--first) 50%, var(--second) 50%);
+}

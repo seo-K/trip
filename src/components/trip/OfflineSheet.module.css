@@ -1,0 +1,138 @@
+.title {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.items,
+.steps {
+  margin-top: 14px;
+}
+
+.items li,
+.steps li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 60px;
+  border-bottom: 1px solid var(--color-surface-alt);
+  font-size: 15px;
+}
+
+.items li {
+  min-height: 69px;
+}
+
+.items strong,
+.steps strong {
+  flex: 1;
+  min-width: 0;
+}
+
+.tile {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--color-accent-soft);
+  color: var(--color-accent-strong);
+}
+
+.off {
+  background: var(--color-surface-alt);
+  color: var(--color-text-muted);
+}
+
+.status {
+  color: var(--color-text-muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.steps {
+  counter-reset: step;
+}
+
+.steps li::before {
+  width: 20px;
+  color: var(--color-accent-hover);
+  counter-increment: step;
+  content: counter(step);
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.center {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding-top: 4px;
+}
+
+.ring,
+.saved {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+}
+
+.ring svg {
+  position: absolute;
+  inset: 0;
+  fill: none;
+  stroke-width: 6;
+  transform: rotate(-90deg);
+}
+
+.ring strong {
+  position: relative;
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+}
+
+.track {
+  stroke: var(--color-surface-alt);
+}
+
+.bar {
+  stroke: var(--color-accent);
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.12s linear;
+}
+
+.saved {
+  border-radius: 50%;
+  background: var(--color-fill);
+  animation: pop 0.4s ease-out;
+}
+
+.last {
+  margin-top: 16px;
+}
+
+.error {
+  margin-top: 12px;
+  color: var(--color-danger);
+  font-size: 14px;
+}
+
+@keyframes pop {
+  0% {
+    transform: scale(0.86);
+  }
+  60% {
+    transform: scale(1.06);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar {
+    transition: none;
+  }
+  .saved {
+    animation: none;
+  }
+}

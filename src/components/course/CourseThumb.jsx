@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { dayColor } from '../../amap/markerContent.js';
+import { dayTone } from '../../theme/themes.js';
 import { getCityMap, projectOnCityMap } from '../../data/cityMaps.js';
 import styles from './Course.module.css';
 
@@ -61,8 +61,8 @@ export default function CourseThumb({ cityId, days }) {
           />
         )}
         {lines.map((line, i) => (
-          <g key={i} fill="none" strokeLinejoin="round" stroke={dayColor(i)} strokeWidth="3">
-            <polyline points={line.join(' ')} stroke="#fff" strokeWidth="6" />
+          <g key={i} fill="none" strokeLinejoin="round" style={{ stroke: dayTone(i) }} strokeWidth="3">
+            <polyline points={line.join(' ')} style={{ stroke: '#fff' }} strokeWidth="6" />
             <polyline points={line.join(' ')} />
             {line.map(([x, y]) => (
               <circle key={`${x},${y}`} cx={x} cy={y} r="5.5" fill="#fff" />

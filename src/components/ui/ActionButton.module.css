@@ -1,0 +1,40 @@
+/* 여행 중 한 손으로 누르는 큰 버튼. 링크와 버튼이 같이 쓴다. */
+.action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 52px;
+  padding: 0 var(--space-2);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  font-size: 16px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.fill {
+  background: var(--color-fill);
+}
+
+.second {
+  background: var(--color-second);
+}
+
+.soft {
+  background: var(--color-accent-soft);
+  color: var(--color-accent-strong);
+}
+
+.outline {
+  border-color: var(--color-border);
+  background: var(--color-surface);
+}
+
+.plain {
+  min-height: 48px;
+  background: none;
+  color: var(--color-text-muted);
+  font-size: 15px;
+}

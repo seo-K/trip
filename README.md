@@ -1,7 +1,8 @@
 # 쩌리바
 
-중국 여행 일정 웹앱입니다. **추천 코스**를 골라 담거나 **내 일정**을 날짜별로 직접 짜면, 지도에 번호가
-매겨진 핀과 경로가 그려집니다. 한 번 열어 두면 인터넷이 끊겨도 일정과 상하이 지도를 볼 수 있습니다.
+중국 여행 일정 웹앱입니다. **추천 코스**를 골라 담거나 **일정**을 날짜별로 직접 짜면, 지도에 번호가
+매겨진 핀과 경로가 그려집니다. 여행 중에는 다음 장소를 크게 보여주고, 도착해서 남긴 사진과 메모는
+**기록**에 날짜별로 모입니다.
 
 | 주소 | 내용 | 코드 |
 | --- | --- | --- |
@@ -44,7 +45,7 @@ npm run dev      # http://localhost:5173
 | 3 | `/basic/`의 설정 화면에서 저장한 키 | 저장한 브라우저만 |
 
 - Netlify에 넣은 보안 키는 `netlify/functions/amap-service.mjs`가 서버에서 붙이므로 브라우저에 내려가지 않습니다.
-- 키가 없거나 고덕에 연결되지 않으면 저장된 오프라인 지도(상하이)로 바뀝니다.
+- 키가 없거나 고덕에 연결되지 않으면 저장된 오프라인 지도(상하이, 칭다오)로 바뀝니다.
 
 ## 추천 장소와 코스 추가
 
@@ -53,7 +54,7 @@ npm run dev      # http://localhost:5173
 - 코스: `src/data/courses.js`. `note`에 추천하는 이유를 적으면 코스 화면에 나옵니다.
 - 도시와 공항, 기차역: `src/data/cities.js`
 
-오프라인 지도 `public/map/`은 [Protomaps](https://protomaps.com)에서 상하이만 잘라 낸 파일입니다
+오프라인 지도 `public/map/`은 [Protomaps](https://protomaps.com)에서 상하이와 칭다오만 잘라 낸 파일입니다
 (지도 데이터 © OpenStreetMap contributors, ODbL. 글꼴 Noto Sans, SIL OFL).
 
 ## 사용법
@@ -65,10 +66,19 @@ npm run dev      # http://localhost:5173
 - **+ 장소 추가** → 장소를 검색하거나 **지도에서 선택** 을 눌러 지도를 클릭하면 좌표와 주소가
   자동으로 채워집니다 (역지오코딩).
 - 사진은 업로드하거나 이미지 URL을 붙여넣을 수 있습니다.
-- **↑ ↓** 로 순서를 바꿉니다. 날의 처음/끝에서 누르면 **앞뒤 Day로 이동**합니다.
-- 사이드바의 장소 이름을 클릭하면 지도가 해당 마커로 이동하고 주소, 중국어 복사, 택시 버튼이 펼쳐집니다.
+- **편집** 을 누르면 오른쪽 손잡이를 끌어 순서를 바꾸거나 다른 Day로 옮깁니다. 번호는 Day마다 1부터입니다.
+- 여행 날짜가 되면 다음 장소가 크게 나옵니다. **도착** 을 누르면 사진과 메모를 남기고, **다음 장소로** 를
+  누르면 넘어갑니다.
+- **숙소** 와 **기사에게 보여주기** 는 중국어 이름과 주소를 화면 가득 보여줍니다.
+- 이름 옆 색 동그라미로 여행마다 테마 색을 고릅니다.
 - 장소는 한국어 이름으로도 찾습니다. 준비된 장소는 인터넷 없이도 검색되고, 이름만 적어도 위치가 들어갑니다.
 - 좌표가 없는 장소도 저장되지만 지도에는 표시되지 않습니다.
+
+## 오프라인에서 보기
+
+- 화면은 서비스 워커가 저장하고, 지도 파일은 **저장** 을 눌렀을 때 Cache Storage에 받습니다.
+- 지도 파일이 있는 도시는 `src/offline/offlineMaps.js`에 적습니다. 지금은 상하이와 칭다오가 있습니다.
+- 아이폰은 사파리와 홈 화면 앱의 저장 공간이 달라, 일정을 복사해 홈 화면 앱에 붙여넣도록 안내합니다.
 
 ## 예약 사진 읽기
 
@@ -99,10 +109,11 @@ npm run dev      # http://localhost:5173
 src/
 ├── booking/       예약 사진 읽기 (글자 인식, 항공편·숙소 찾기, 일정에 넣기)
 ├── amap/          Amap SDK 연동 (로더, 지도 인스턴스, 마커/경로 동기화, 지오코딩)
-├── components/    layout · map · course · sidebar · trip · ui
+├── components/    layout · map · course · sidebar(편집) · trip(일정) · record(기록) · ui
 ├── context/       TripContext(useReducer) · SettingsContext · MapContext · PlannerContext
 ├── data/          모델, 추천 장소와 코스, localStorage, IndexedDB 사진 저장소
-├── offline/       오프라인 지도 (MapLibre, 저장된 상하이 지도 파일)
+├── offline/       오프라인 지도 (MapLibre, 도시별 지도 파일)
+├── theme/         테마 색
 ├── styles/        tokens.css · reset.css · map-overlays.css (전역)
 └── utils/         id · date · debounce · image
 ```

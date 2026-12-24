@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { safely } from './safely.js';
 
 /**
  * Creates the AMap.Map once the SDK is ready and the container node exists,
@@ -20,6 +21,8 @@ export function useMapInstance(containerRef, AMap, center) {
       zoom: 11,
       center: initialCenter,
       viewMode: '2D',
+      // 고덕의 연한 초록 지도. 파란 물과 주황 도로가 핀보다 튀지 않게 한다.
+      mapStyle: 'amap://styles/fresh',
       resizeEnable: true,
     });
 
@@ -30,7 +33,7 @@ export function useMapInstance(containerRef, AMap, center) {
     setMap(instance);
 
     return () => {
-      instance.destroy();
+      safely(() => instance.destroy());
       setMap(null);
     };
   }, [AMap, containerRef, initialCenter]);
