@@ -5,7 +5,7 @@ import { applyBooking } from '../src/booking/applyBooking.js';
 import { createDay, createTrip } from '../src/data/models.js';
 
 // 모두 지어낸 내용이다. 저장소가 공개이므로 실제 여권이나 예약 내용은 넣지 않는다.
-const profile = { ...EMPTY_PROFILE, surname: 'HONG', givenName: 'GILDONG', sex: '여', passportNo: 'M000A0000' };
+const profile = { ...EMPTY_PROFILE, surname: 'HONG', givenName: 'GILDONG', sex: '여성', passportNo: 'M000A0000' };
 const lodging = {
   name: '시험 호텔',
   nameLocal: '测试酒店',
@@ -44,6 +44,7 @@ describe('입국신고서', () => {
       entryPort: 'Qingdao Airport',
       entryDate: '2030-05-01',
       address: '青岛市测试路1号 测试酒店',
+      leaving: '예',
       leaveDate: '2030-05-03',
       leaveFlightNo: '7C5678',
       leaveCity: 'Shanghai',
@@ -58,12 +59,13 @@ describe('입국신고서', () => {
     expect(valuesOf(trip)).toMatchObject({ flightNo: '', entryPort: 'Qingdao Airport', address: '' });
   });
 
-  it('예약이 없으면 날짜만 채운다', () => {
+  it('예약이 없으면 입국 날짜만 채운다', () => {
     expect(valuesOf(emptyTrip())).toMatchObject({
       flightNo: '',
       entryCity: '',
       entryDate: '2030-05-01',
-      leaveDate: '2030-05-01',
+      leaving: '아니오',
+      leaveDate: '',
       leaveCity: '',
     });
   });

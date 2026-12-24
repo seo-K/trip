@@ -12,9 +12,8 @@ export const EMPTY_PROFILE = {
   passportNo: '',
   phone: '',
   email: '',
-  birthCountry: '대한민국',
+  birthCountry: 'Korea',
   birthCity: '',
-  recentCountries: '',
 };
 
 export function loadProfile() {

@@ -7,14 +7,13 @@ const upper = (value) => value.toUpperCase();
 const FIELDS = [
   { id: 'surname', label: '성 (여권 영문)', placeholder: 'HONG', format: upper, autoCapitalize: 'characters' },
   { id: 'givenName', label: '이름 (여권 영문)', placeholder: 'GILDONG', format: upper, autoCapitalize: 'characters' },
-  { id: 'sex', label: '성별', options: ['남', '여'] },
+  { id: 'sex', label: '성별', options: ['남성', '여성'] },
   { id: 'birthDate', label: '생년월일', type: 'date' },
   { id: 'passportNo', label: '여권 번호', placeholder: 'M000A0000', format: upper, autoCapitalize: 'characters' },
   { id: 'phone', label: '전화번호', type: 'tel', placeholder: '01000000000' },
   { id: 'email', label: '이메일', type: 'email', placeholder: 'name@example.com' },
-  { id: 'birthCountry', label: '출생 국가' },
+  { id: 'birthCountry', label: '출생 국가 (영어)' },
   { id: 'birthCity', label: '출생 도시', placeholder: 'SEOUL' },
-  { id: 'recentCountries', label: '최근 2년 방문 국가', placeholder: '일본, 베트남' },
 ];
 
 function ProfileField({ field, value, onChange, inputRef }) {

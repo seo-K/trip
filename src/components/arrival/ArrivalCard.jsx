@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { ARRIVAL_CARD_URL, buildArrivalCard } from '../../arrival/arrivalCard.js';
+import { arrivalCardUrl, buildArrivalCard } from '../../arrival/arrivalCard.js';
+import { phoneSystem } from '../../utils/device.js';
 import { useCopy } from '../../utils/useCopy.js';
 import ActionButton from '../ui/ActionButton.jsx';
 import Icon from '../ui/Icon.jsx';
@@ -8,11 +9,7 @@ import styles from './ArrivalCard.module.css';
 const HINTS = { idle: '', copied: '복사됨', failed: '복사 실패' };
 
 function Label({ field }) {
-  return (
-    <span className={styles.label}>
-      {field.label} <span lang="en">{field.labelEn}</span>
-    </span>
-  );
+  return <span className={styles.label}>{field.label}</span>;
 }
 
 /** 누르면 복사되는 칸. 한 번 복사한 칸에는 표시가 남는다. */
@@ -80,7 +77,7 @@ export default function ArrivalCard({ trip, profile, onEdit, onBooking }) {
 
   return (
     <>
-      <p className={styles.guide}>칸을 누르면 복사됩니다.</p>
+      <p className={styles.guide}>칸을 누르면 복사됩니다. 국가, 도시, 통상구는 사이트에서 검색할 때 붙여넣으세요.</p>
       <article className={styles.paper} aria-label="입국신고서 작성 예시">
         <header className={styles.paperTitle}>
           <strong lang="zh-CN">外国人入境卡</strong>
@@ -111,7 +108,7 @@ export default function ArrivalCard({ trip, profile, onEdit, onBooking }) {
         <ActionButton look="soft" onClick={() => onEdit('')}>
           내 정보 고치기
         </ActionButton>
-        <ActionButton look="fill" href={ARRIVAL_CARD_URL}>
+        <ActionButton look="fill" href={arrivalCardUrl(phoneSystem() !== null)}>
           신고서 쓰러 가기
         </ActionButton>
       </div>

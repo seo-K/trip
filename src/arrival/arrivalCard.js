@@ -1,14 +1,17 @@
 import { flightNoteOf } from '../booking/flightNote.js';
 import { CITIES } from '../data/cities.js';
-import { tripEndDate } from '../data/models.js';
 
-export const ARRIVAL_CARD_URL = 'https://s.nia.gov.cn/ArrivalCardFillingPC/entry-registation-home';
+/** 공식 온라인 신고서. 폰과 PC의 주소가 다르고 칸은 같다. */
+export function arrivalCardUrl(isPhone) {
+  return isPhone
+    ? 'https://s.nia.gov.cn/ArrivalCardFillingPhone/'
+    : 'https://s.nia.gov.cn/ArrivalCardFillingPC/entry-registation-home';
+}
 
 /**
  * @typedef {Object} CardField
  * @property {string} id
- * @property {string} label
- * @property {string} labelEn
+ * @property {string} label  공식 신고서의 한국어 이름
  * @property {string} value
  * @property {string[]} [options]  고르는 칸의 보기. value가 고른 값이다.
  * @property {'profile'|'trip'} [from]  비어 있을 때 채우러 갈 곳
@@ -57,15 +60,20 @@ function readTrip(trip) {
     entryDate: arrival?.date ?? trip.startDate ?? '',
     visitCity: visited?.nameEn ?? '',
     address: lodgingAddress(trip.lodging),
-    leaveDate: departure?.date ?? tripEndDate(trip) ?? '',
+    leaving: Boolean(departure),
+    leaveDate: departure?.date ?? '',
     leaveCity: departure?.city?.nameEn ?? '',
     leavePort: departure?.gateway?.nameEn ?? '',
     leaveFlightNo: departure?.flightNo ?? '',
   };
 }
 
+const YES_NO = ['예', '아니오'];
+const FLIGHT = '항공기';
+
 /**
  * 온라인 입국신고서의 순서대로 채운 내용. 관광 목적의 무비자 입국을 기준으로 한다.
+ * 국가, 도시, 통상구는 사이트의 영어 목록에서 검색해 고르므로 영어로 적는다.
  *
  * @param {import('../data/models.js').Trip} trip
  * @param {typeof import('./arrivalProfile.js').EMPTY_PROFILE} profile
@@ -73,53 +81,50 @@ function readTrip(trip) {
  */
 export function buildArrivalCard(trip, profile) {
   const plan = readTrip(trip);
-  const mine = (id, label, labelEn, more) => ({ id, label, labelEn, value: profile[id], from: 'profile', ...more });
-  const planned = (id, label, labelEn, more) => ({ id, label, labelEn, value: plan[id], from: 'trip', ...more });
-  const chosen = (id, label, labelEn, options, value) => ({ id, label, labelEn, options, value, wide: true });
+  const mine = (id, label, more) => ({ id, label, value: profile[id], from: 'profile', ...more });
+  const planned = (id, label, more) => ({ id, label, value: plan[id], from: 'trip', ...more });
+  const chosen = (id, label, value, options = [value]) => ({ id, label, value, options });
 
   return [
     {
-      title: '기본 정보',
+      title: '기본 정보 입력',
       fields: [
-        mine('surname', '성', 'Surname'),
-        mine('givenName', '이름', 'Given names'),
-        mine('birthDate', '생년월일', 'Date of birth'),
-        mine('passportNo', '여권 번호', 'Passport No.'),
-        { ...mine('sex', '성별', 'Sex'), options: ['남', '여'] },
-        { id: 'nationality', label: '국적', labelEn: 'Nationality', value: '대한민국' },
+        mine('surname', '영어 성'),
+        mine('givenName', '영어 이름'),
+        mine('sex', '성별', { options: ['남성', '여성'] }),
+        mine('birthDate', '생년월일'),
+        { id: 'nation', label: '국가/지역', value: 'Korea' },
+        mine('passportNo', '여권 번호'),
+        chosen('passportType', '여권 유형', '일반 여권'),
+        chosen('entryTransport', '입국 교통편', FLIGHT),
+        planned('flightNo', '입국 항공편'),
+        planned('entryCity', '입국 도시'),
+        planned('entryPort', '입국 통상구', { wide: true }),
       ],
     },
     {
-      title: '입국 정보',
+      title: '개인정보 작성',
       fields: [
-        planned('flightNo', '입국 항공편', 'Flight No.'),
-        planned('entryCity', '입국 도시', 'City of entry'),
-        planned('entryPort', '입국 통상구', 'Port of entry', { wide: true }),
-        mine('phone', '전화번호', 'Phone'),
-        mine('email', '이메일', 'Email'),
-        chosen('visa', '유효한 비자 등 입국 허가 소지', 'Valid visa or permit', ['예', '아니오'], '아니오'),
-        chosen('policy', '입국 정책', 'Entry policy', ['무비자 입국'], '무비자 입국'),
+        mine('birthCountry', '출생국/지역'),
+        mine('birthCity', '출생 도시'),
+        mine('phone', '전화번호', { wide: true }),
+        mine('email', '이메일', { wide: true }),
+        { ...chosen('visa', '유효한 비자 등 입국 허가 소지 여부', '아니오', YES_NO), wide: true },
+        { ...chosen('policy', '입국 정책 선택', '무비자 입국'), wide: true },
       ],
     },
     {
-      title: '개인 정보',
+      title: '여행 정보 신고',
       fields: [
-        mine('birthCountry', '출생 국가', 'Country of birth'),
-        mine('birthCity', '출생 도시', 'City of birth'),
-      ],
-    },
-    {
-      title: '여행 정보',
-      fields: [
-        chosen('purpose', '입국 사유', 'Purpose of visit', ['관광/휴양'], '관광/휴양'),
-        planned('entryDate', '입국 날짜', 'Date of entry'),
-        planned('visitCity', '방문 도시', 'City to visit'),
-        mine('recentCountries', '최근 2년 방문 국가', 'Countries visited', { wide: true }),
-        planned('address', '중국 내 주소', 'Address in China', { wide: true }),
-        planned('leaveDate', '출국 날짜', 'Date of departure'),
-        planned('leaveFlightNo', '출국 항공편', 'Flight No.'),
-        planned('leaveCity', '출국 도시', 'City of departure'),
-        planned('leavePort', '출국 통상구', 'Port of departure'),
+        chosen('purpose', '입국 사유', '관광/휴양'),
+        planned('entryDate', '입국 일자'),
+        planned('visitCity', '체류 목적지 도시', { wide: true }),
+        planned('address', '중국 내 주소', { wide: true }),
+        { ...chosen('leaving', '출국 일정 확정 여부', plan.leaving ? '예' : '아니오', YES_NO), wide: true },
+        planned('leaveDate', '출국 일자'),
+        planned('leaveFlightNo', '출국 항공편'),
+        planned('leaveCity', '출국 도시'),
+        planned('leavePort', '출국 통상구'),
       ],
     },
   ];
