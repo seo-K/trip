@@ -4,8 +4,8 @@ import styles from './Panel.module.css';
 export default function Panel({ children, footer }) {
   return (
     <>
-      <div className={styles.scroll}>{children}</div>
-      {footer && <footer className={styles.footer}>{footer}</footer>}
+      <div className={styles.scroll} data-list>{children}</div>
+      {footer && <footer className={styles.footer} data-list>{footer}</footer>}
     </>
   );
 }

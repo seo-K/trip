@@ -24,7 +24,7 @@ const BookingModal = lazy(() => import('../booking/BookingModal.jsx'));
 function StartGuide({ hasTrip, onAdd, onBooking, onPaste }) {
   const { openCourseList } = usePlanner();
   return (
-    <section className={styles.start}>
+    <section className={styles.start} data-list>
       <h2>일정을 어떻게 시작할까요?</h2>
       <div className={styles.startActions}>
         <Button variant="primary" onClick={openCourseList}>
@@ -89,15 +89,17 @@ export default function TripPage({ onShow }) {
         {activeTrip && !editing && !isEmpty && (
           <>
             <DayTabs days={activeTrip.days} />
-            {tripPhase(activeTrip, today) === 'before' && (
-              <PrepTiles
-                offlineSaved={offline.status === 'saved'}
-                onOffline={open('offline')}
-                booked={booked}
-                onBooking={openLodging}
-              />
-            )}
-            {day && <DayTimeline key={day.id} trip={activeTrip} day={day} onShow={onShow} />}
+            <div data-list>
+              {tripPhase(activeTrip, today) === 'before' && (
+                <PrepTiles
+                  offlineSaved={offline.status === 'saved'}
+                  onOffline={open('offline')}
+                  booked={booked}
+                  onBooking={openLodging}
+                />
+              )}
+              {day && <DayTimeline key={day.id} trip={activeTrip} day={day} onShow={onShow} />}
+            </div>
           </>
         )}
       </div>
