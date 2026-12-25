@@ -41,6 +41,11 @@
   background: #fff;
 }
 
+/* 건너뛴 장소와, 편집할 때 고치지 않는 날 */
+.trip-marker--dim:not(.trip-marker--active) .trip-marker__pin {
+  opacity: 0.4;
+}
+
 .trip-marker--next .trip-marker__pin,
 .trip-marker--active .trip-marker__pin {
   box-shadow:

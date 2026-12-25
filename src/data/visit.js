@@ -1,6 +1,7 @@
 import { isAirport, isDeparture } from '../booking/flightNote.js';
 import { formatWeekday, weekdayOf } from '../utils/date.js';
-import { isLodgingSpot } from './lodging.js';
+import { isLodgingSpot, lodgingOn } from './lodging.js';
+import { hasCoords } from './models.js';
 import { VISIT_RULES } from './visitRules.js';
 
 /** 그날 문을 닫으면 이유를, 열거나 모르면 null을 돌려준다. */
@@ -25,9 +26,9 @@ export function visitNeeds(spot) {
   ].filter(Boolean);
 }
 
-/** 앞으로 갈 장소에 붙일 안내. 다녀왔거나 지난 날이면 비어 있다. */
+/** 앞으로 갈 장소에 붙일 안내. 다녀왔거나 건너뛰었거나 지난 날이면 비어 있다. */
 export function visitInfo(spot, date, today) {
-  if (spot.arrivedAt || !date || date < today) return { closure: null, needs: [] };
+  if (spot.arrivedAt || spot.skipped || !date || date < today) return { closure: null, needs: [] };
   return { closure: closureOn(spot, date), needs: visitNeeds(spot) };
 }
 
@@ -51,4 +52,12 @@ export function lastVisitIndex({ spots }) {
   if (lastVisit >= 0) return lastVisit + 1;
   const departure = spots.findIndex(isDeparture);
   return departure >= 0 ? departure : spots.length;
+}
+
+/** 이날 새로 담을 장소의 바로 앞 장소. 거리를 잴 때 쓴다. 빈 날이면 묵는 숙소이고, 위치를 모르면 null이다. */
+export function newSpotOrigin(trip, day) {
+  const before = day.spots.slice(0, lastVisitIndex(day)).findLast((spot) => hasCoords(spot) && !spot.skipped);
+  if (before) return before;
+  const lodging = lodgingOn(trip, day);
+  return lodging && hasCoords(lodging) ? lodging : null;
 }

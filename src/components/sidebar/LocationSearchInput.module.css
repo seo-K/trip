@@ -85,3 +85,14 @@
   color: var(--color-text-faint);
   font-size: var(--text-sm);
 }
+
+@media (max-width: 860px) {
+  .input {
+    height: 48px;
+    font-size: 16px; /* iOS가 입력할 때 화면을 확대하지 않게 */
+  }
+
+  .result {
+    min-height: 48px;
+  }
+}

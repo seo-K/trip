@@ -84,7 +84,7 @@ export function useOfflineMap(containerRef, view, { mapId, center, activeSpotId,
     const markers = spots.map((spot) => {
       const active = spot.id === activeSpotId;
       const element = buildMarkerElement(spot, { active, onTap: () => onMarkerClick(spot.id) });
-      element.style.zIndex = active ? 2 : 1;
+      element.style.zIndex = active ? 2 : Number(!spot.dimmed);
       return new Marker({ element, anchor: 'center' }).setLngLat(toMapCoord(spot)).addTo(map);
     });
     return () => markers.forEach((marker) => marker.remove());
@@ -93,7 +93,7 @@ export function useOfflineMap(containerRef, view, { mapId, center, activeSpotId,
   useEffect(() => {
     if (!map || !showRoute) return undefined;
     const routes = buildRoutes(spots, theme);
-    routes.forEach(({ id, color, dashed, spots: daySpots }) => {
+    routes.forEach(({ id, color, opacity, dashed, spots: daySpots }) => {
       map.addSource(id, {
         type: 'geojson',
         data: {
@@ -108,7 +108,7 @@ export function useOfflineMap(containerRef, view, { mapId, center, activeSpotId,
         type: 'line',
         source: id,
         layout,
-        paint: { 'line-color': '#ffffff', 'line-width': 9 },
+        paint: { 'line-color': '#ffffff', 'line-width': 9, 'line-opacity': opacity },
       });
       map.addLayer({
         id,
@@ -118,6 +118,7 @@ export function useOfflineMap(containerRef, view, { mapId, center, activeSpotId,
         paint: {
           'line-color': color,
           'line-width': 5,
+          'line-opacity': opacity,
           ...(dashed && { 'line-dasharray': [0.2, 2] }),
         },
       });

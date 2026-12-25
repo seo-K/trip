@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   DndContext,
   DragOverlay,
@@ -10,6 +10,7 @@ import {
   useSensors,
 } from '@dnd-kit/core';
 import { sortableKeyboardCoordinates } from '@dnd-kit/sortable';
+import { usePlanner } from '../../context/PlannerContext.jsx';
 import { useTrips } from '../../context/TripContext.jsx';
 import DayCard from './DayCard.jsx';
 import Button from '../ui/Button.jsx';
@@ -18,6 +19,14 @@ import styles from './DayList.module.css';
 export default function DayList({ trip }) {
   const { dispatch } = useTrips();
   const [activeSpot, setActiveSpot] = useState(null);
+  const { dayIndex } = usePlanner();
+  const [firstDay] = useState(dayIndex);
+  const listRef = useRef(null);
+
+  // 보고 있던 날부터 고칠 수 있게 그날로 내린다.
+  useEffect(() => {
+    if (firstDay > 0) listRef.current?.querySelector(`[data-day="${firstDay}"]`)?.scrollIntoView();
+  }, [firstDay]);
 
   const days = useMemo(
     () => [...trip.days].sort((a, b) => a.dayIndex - b.dayIndex),
@@ -79,15 +88,11 @@ export default function DayList({ trip }) {
       onDragEnd={handleDragEnd}
       onDragCancel={() => setActiveSpot(null)}
     >
-      {days.map((day, i) => (
-        <DayCard
-          key={day.id}
-          trip={trip}
-          day={day}
-          isFirst={i === 0}
-          isLast={i === days.length - 1}
-        />
-      ))}
+      <div ref={listRef}>
+        {days.map((day) => (
+          <DayCard key={day.id} trip={trip} day={day} />
+        ))}
+      </div>
 
       <Button
         variant="secondary"

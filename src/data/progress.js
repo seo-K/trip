@@ -21,7 +21,7 @@ export function initialDayIndex(trip, today) {
 }
 
 /**
- * 오늘 일정에서 다음에 갈 장소. 마지막으로 다녀온 장소의 다음이며, 건너뛴 장소로는 되돌아가지 않는다.
+ * 오늘 일정에서 다음에 갈 장소. 마지막으로 다녀온 장소의 다음이며, 건너뛴 장소는 지나친다.
  *
  * @returns {{next: object|null, finished: boolean}}
  */
@@ -30,8 +30,14 @@ export function dayProgress(day, today) {
   if (!day || day.date !== today || day.spots.length === 0) return idle;
 
   const lastArrived = day.spots.findLastIndex((spot) => spot.arrivedAt);
-  const next = day.spots[lastArrived + 1] ?? null;
+  const next = day.spots.slice(lastArrived + 1).find((spot) => !spot.skipped) ?? null;
   return { next, finished: !next };
+}
+
+/** 바로 앞에 들르는 장소. 건너뛴 곳은 지나친다. 없으면 null. */
+export function spotBefore(day, spotId) {
+  const index = day.spots.findIndex(({ id }) => id === spotId);
+  return day.spots.slice(0, Math.max(0, index)).findLast(({ skipped }) => !skipped) ?? null;
 }
 
 /** 장소 id로 장소와 그날을 찾는다. */

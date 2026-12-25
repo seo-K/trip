@@ -50,6 +50,17 @@
   background: var(--day-fill);
 }
 
+/* 건너뛴 곳 */
+.skipped .number {
+  border-color: var(--color-border);
+  color: var(--color-text-muted);
+}
+
+.skipped .name {
+  color: var(--color-text-muted);
+  text-decoration: line-through;
+}
+
 .body {
   flex: 1;
   min-width: 0;

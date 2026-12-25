@@ -3,6 +3,8 @@ import { useMapControl } from '../../context/MapContext.jsx';
 import { useTrips } from '../../context/TripContext.jsx';
 import { hasCoords } from '../../data/models.js';
 import { matchKnownPlace } from '../../data/placeSearch.js';
+import { spotBefore } from '../../data/progress.js';
+import { newSpotOrigin } from '../../data/visit.js';
 import ActionButton from '../ui/ActionButton.jsx';
 import Icon from '../ui/Icon.jsx';
 import Sheet from '../ui/Sheet.jsx';
@@ -127,6 +129,8 @@ export default function SpotEditor({ trip, day, spot, onClose }) {
   // 지도를 누르는 동안에는 창을 치운다.
   if (pickMode) return null;
 
+  const before = spot && spotBefore(day, spot.id);
+  const from = spot ? before && hasCoords(before) && before : newSpotOrigin(trip, day);
   const title = spot ? '장소 수정' : `Day ${day.dayIndex + 1}에 장소 추가`;
   const back = finding && draft ? () => setFinding(false) : onClose;
 
@@ -141,6 +145,7 @@ export default function SpotEditor({ trip, day, spot, onClose }) {
       {finding ? (
         <PlaceSearch
           trip={trip}
+          from={from}
           onPick={draft ? changeLocation : add}
           onPickOnMap={pickOnMap}
           onUseName={

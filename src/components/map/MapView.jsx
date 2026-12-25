@@ -30,14 +30,13 @@ const OfflineCanvas = lazy(() => import('./OfflineCanvas.jsx'));
 export default function MapView() {
   const { credentials } = useSettings();
   const { activeTrip } = useTrips();
-  const { tab, cityId, mapView } = usePlanner();
-  const { setActiveSpotId, fitAll, pickMode, cancelPick } = useMapControl();
+  const { tab, cityId, mapView, pickPin } = usePlanner();
+  const { fitAll, pickMode, cancelPick } = useMapControl();
   const online = useOnline();
   const { AMap, status, retrying, retry } = useAmapLoader(credentials);
   const [drawFailed, setDrawFailed] = useState(false);
   const [preferOffline, setPreferOffline] = useState(false);
 
-  const onMarkerClick = useCallback((spotId) => setActiveSpotId(spotId), [setActiveSpotId]);
   const onFail = useCallback(() => setDrawFailed(true), []);
   const reconnect = useCallback(() => {
     setDrawFailed(false);
@@ -61,7 +60,7 @@ export default function MapView() {
   const offlineMapId = findOfflineMap(mapView.spots.length > 0 ? mapView.spots : [city]);
   const covered = offlineMapId !== null;
 
-  const canvas = { view: mapView, center, onMarkerClick };
+  const canvas = { view: mapView, center, onMarkerClick: pickPin };
 
   return (
     <div className={`${styles.wrapper} ${pickMode ? styles.picking : ''}`}>

@@ -4,7 +4,7 @@ import { useMapControl } from '../../context/MapContext.jsx';
 import { formatDistance } from '../../data/geo.js';
 import { lodgingOn } from '../../data/lodging.js';
 import { hasCoords } from '../../data/models.js';
-import { dayProgress, tripPhase } from '../../data/progress.js';
+import { dayProgress, spotBefore, tripPhase } from '../../data/progress.js';
 import { visitInfo } from '../../data/visit.js';
 import { dayFill, dayTone } from '../../theme/themes.js';
 import ActionButton from '../ui/ActionButton.jsx';
@@ -12,8 +12,8 @@ import VisitTags from '../ui/VisitTags.jsx';
 import NextStop, { LodgingStop } from './NextStop.jsx';
 import styles from './DayTimeline.module.css';
 
-function Item({ number, name, filled, traveled, isLast, onOpen, children }) {
-  const classes = [styles.item, filled && styles.filled, traveled && styles.traveled, isLast && styles.last];
+function Item({ number, name, filled, traveled, skipped, isLast, onOpen, children }) {
+  const classes = [styles.item, filled && styles.filled, traveled && styles.traveled, skipped && styles.skipped, isLast && styles.last];
   return (
     <li className={classes.filter(Boolean).join(' ')}>
       <button type="button" className={styles.number} onClick={onOpen} aria-label={`${name} 열기`}>
@@ -62,8 +62,11 @@ export default function DayTimeline({ trip, day, onShow }) {
     );
   }
 
-  const distance = (spot, before) =>
-    before && hasCoords(before) && hasCoords(spot) ? formatDistance(before, spot) : '';
+  const sideText = (spot, before) => {
+    if (spot.arrivedAt) return '다녀옴';
+    if (spot.skipped) return '건너뜀';
+    return before && hasCoords(before) && hasCoords(spot) ? formatDistance(before, spot) : '';
+  };
 
   return (
     <ol
@@ -71,7 +74,7 @@ export default function DayTimeline({ trip, day, onShow }) {
       style={{ '--day-color': dayTone(day.dayIndex), '--day-fill': dayFill(day.dayIndex) }}
     >
       {day.spots.map((spot, i) => {
-        const before = day.spots[i - 1];
+        const before = spotBefore(day, spot.id);
         const flight = flightNoteOf(spot);
         const isNext = spot.id === next?.id;
         const visit = visitInfo(spot, day.date, today);
@@ -84,7 +87,8 @@ export default function DayTimeline({ trip, day, onShow }) {
             name={spot.name}
             onOpen={open}
             filled={isNext || visited}
-            traveled={visited && !isNext}
+            traveled={(visited || spot.skipped) && !isNext}
+            skipped={spot.skipped}
             isLast={i === day.spots.length - 1 && !showLodging}
           >
             {isNext ? (
@@ -104,7 +108,7 @@ export default function DayTimeline({ trip, day, onShow }) {
                 <Row
                   name={spot.name}
                   nameLocal={spot.nameLocal}
-                  side={visited ? '다녀옴' : distance(spot, before)}
+                  side={sideText(spot, before)}
                   warn={!hasCoords(spot) && '편집에서 위치를 지정하면 지도에 나옵니다'}
                   visit={visit}
                   onOpen={open}
@@ -125,7 +129,11 @@ export default function DayTimeline({ trip, day, onShow }) {
           onOpen={() => onShow(lodging, true)}
         >
           {finished ? (
-            <LodgingStop lodging={{ id: 'lodging', ...lodging }} onShow={() => onShow(lodging, true)} />
+            <LodgingStop
+              lodging={{ id: 'lodging', ...lodging }}
+              from={day.spots.findLast(({ skipped }) => !skipped)}
+              onShow={() => onShow(lodging, true)}
+            />
           ) : (
             <Row name={lodging.name} nameLocal={lodging.nameLocal} onOpen={() => onShow(lodging, true)} />
           )}

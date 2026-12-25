@@ -7,6 +7,7 @@ import { dayFill, dayTone } from '../theme/themes.js';
  */
 
 const TAP_PX = 10;
+const DIMMED_OPACITY = 0.35;
 
 /**
  * 핀을 누르면 알린다. 지도 SDK가 터치를 가로채 click이 오지 않는 폰이 있어 touchend로 직접 받는다.
@@ -41,6 +42,7 @@ export function buildMarkerElement(spot, { active = false, onTap } = {}) {
     spot.preview && 'trip-marker--preview',
     spot.compact && 'trip-marker--compact',
     spot.isNext && 'trip-marker--next',
+    (spot.dimmed || spot.skipped) && 'trip-marker--dim',
     active && 'trip-marker--active',
   ]
     .filter(Boolean)
@@ -76,17 +78,21 @@ function splitLegs(spots) {
 /**
  * 지도에 그릴 경로선. 날마다 색이 다르고, 전날 마지막 장소에서 다음 날 첫 장소로는 잇지 않는다.
  * 담지 않은 장소가 섞인 날과, 여행 중 아직 가지 않은 구간은 점선으로 그린다.
+ * 건너뛴 장소는 지나쳐 잇고, 고치지 않는 날(dimmed)은 흐리게 먼저 그린다.
  * 지도 SDK는 CSS 변수를 읽지 못해 색을 테마에서 직접 가져온다.
  *
- * @returns {Array<{id: string, color: string, dashed: boolean, spots: Array}>}
+ * @returns {Array<{id: string, color: string, opacity: number, dashed: boolean, spots: Array}>}
  */
 export function buildRoutes(spots, theme) {
   const days = new Map();
   for (const spot of spots) {
+    if (spot.skipped) continue;
     if (!days.has(spot.dayIndex)) days.set(spot.dayIndex, []);
     days.get(spot.dayIndex).push(spot);
   }
-  return [...days].flatMap(([dayIndex, daySpots]) => {
+  const isDimmed = ([, daySpots]) => Boolean(daySpots[0].dimmed);
+  const ordered = [...days].sort((a, b) => isDimmed(b) - isDimmed(a));
+  return ordered.flatMap(([dayIndex, daySpots]) => {
     const preview = daySpots.some((spot) => spot.preview);
     const runs = preview ? [{ dashed: true, spots: daySpots }] : splitLegs(daySpots);
     return runs
@@ -94,6 +100,7 @@ export function buildRoutes(spots, theme) {
       .map((run, i) => ({
         id: `day-${dayIndex}-${i}`,
         color: theme.tones[dayIndex % theme.tones.length],
+        opacity: daySpots[0].dimmed ? DIMMED_OPACITY : 1,
         ...run,
       }));
   });

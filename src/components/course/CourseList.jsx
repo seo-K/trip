@@ -1,6 +1,6 @@
 import { usePlanner } from '../../context/PlannerContext.jsx';
 import { COURSES, courseDays } from '../../data/courses.js';
-import { PLACE_CITY_IDS, placesInCity } from '../../data/places.js';
+import { PLACE_CITY_IDS, PLACE_KINDS, placesInCity } from '../../data/places.js';
 import { getCity } from '../../data/cities.js';
 import Panel from '../layout/Panel.jsx';
 import CourseThumb from './CourseThumb.jsx';
@@ -8,11 +8,6 @@ import PlaceStop from './PlaceStop.jsx';
 import styles from './Course.module.css';
 
 const MAX_NAMES = 4;
-const KINDS = [
-  ['sight', '가볼 곳'],
-  ['food', '먹을 곳'],
-  ['shop', '쇼핑'],
-];
 
 function summarize(places) {
   const names = places.slice(0, MAX_NAMES).map((place) => place.name).join(', ');
@@ -61,7 +56,7 @@ export default function CourseList() {
 
       <section className={styles.next}>
         <h2 className={styles.subtitle}>장소만 골라 담기</h2>
-        {KINDS.map(([kind, label]) => {
+        {PLACE_KINDS.map(({ id: kind, label }) => {
           const group = places.filter((place) => place.kind === kind);
           if (group.length === 0) return null;
           return (

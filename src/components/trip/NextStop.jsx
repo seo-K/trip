@@ -67,7 +67,7 @@ function Plate({ spot, from, flight, isLodging, onShow }) {
         </span>
       </button>
       <div className={styles.actions}>
-        <NavigationLink as={ActionButton} look="second" spot={spot} />
+        <NavigationLink as={ActionButton} look="second" spot={spot} from={from} />
         <ActionButton onClick={onShow}>기사에게 보여주기</ActionButton>
       </div>
     </div>
@@ -75,34 +75,36 @@ function Plate({ spot, from, flight, isLodging, onShow }) {
 }
 
 /** 하루를 마친 뒤 돌아갈 숙소. */
-export function LodgingStop({ lodging, onShow }) {
-  return <Plate spot={lodging} isLodging onShow={onShow} />;
+export function LodgingStop({ lodging, from, onShow }) {
+  return <Plate spot={lodging} from={from} isLodging onShow={onShow} />;
 }
 
-/** 다음 장소. 다녀온 뒤 버튼을 누르면 그다음 장소로 넘어간다. */
+/** 다음 장소. 다녀오거나 건너뛰면 그다음 장소로 넘어간다. */
 export default function NextStop({ trip, day, spot, from, flight, onShow }) {
   const { dispatchWithUndo } = useTrips();
-  const isLast = day.spots.at(-1).id === spot.id;
+  const target = { tripId: trip.id, dayId: day.id, spotId: spot.id };
+  const rest = day.spots.slice(day.spots.findIndex(({ id }) => id === spot.id) + 1);
+  const isLast = rest.every(({ skipped }) => skipped);
 
   const goNext = () =>
     dispatchWithUndo(
-      {
-        type: 'ARRIVE_SPOT',
-        tripId: trip.id,
-        dayId: day.id,
-        spotId: spot.id,
-        at: new Date().toISOString(),
-      },
+      { type: 'ARRIVE_SPOT', ...target, at: new Date().toISOString() },
       `${spot.name} 다녀옴`,
       'top',
     );
+  const skip = () => dispatchWithUndo({ type: 'SKIP_SPOT', ...target }, `${spot.name} 건너뜀`, 'top');
 
   return (
     <>
       <Plate spot={spot} from={from} flight={flight} onShow={onShow} />
-      <ActionButton look="soft" className={styles.done} onClick={goNext}>
-        {isLast ? '오늘 일정 끝' : '다음 장소로'}
-      </ActionButton>
+      <div className={styles.move}>
+        <ActionButton className={styles.skip} onClick={skip}>
+          건너뛰기
+        </ActionButton>
+        <ActionButton look="soft" onClick={goNext}>
+          {isLast ? '오늘 일정 끝' : '다음 장소로'}
+        </ActionButton>
+      </div>
     </>
   );
 }

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { usePlanner } from '../../context/PlannerContext.jsx';
 import { useTrips } from '../../context/TripContext.jsx';
 import { photosOf } from '../../data/placePhotos.js';
+import { spotBefore } from '../../data/progress.js';
 import { placeInfoOf } from '../../data/tripPlaces.js';
 import { visitInfo } from '../../data/visit.js';
 import SpotEditor from '../sidebar/SpotEditor.jsx';
@@ -62,20 +63,20 @@ export default function SpotSheet({ trip, day, spot, onShow, onClose }) {
       {place?.metro && <p className={styles.text}>{place.metro}</p>}
 
       <div className={styles.actions}>
-        <NavigationLink as={ActionButton} spot={spot} />
+        <NavigationLink as={ActionButton} spot={spot} from={spotBefore(day, spot.id)} />
         <ActionButton onClick={onShow}>기사에게 보여주기</ActionButton>
       </div>
 
       <footer className={styles.footer}>
-        {spot.arrivedAt && (
+        {(spot.arrivedAt || spot.skipped) && (
           <>
-            <span>다녀온 곳</span>
+            <span>{spot.skipped ? '건너뛴 곳' : '다녀온 곳'}</span>
             <Button variant="ghost" onClick={() => dispatch({ type: 'CLEAR_ARRIVAL', ...target })}>
               표시 취소
             </Button>
           </>
         )}
-        {!spot.arrivedAt && day.date <= today && (
+        {!spot.arrivedAt && !spot.skipped && day.date <= today && (
           <Button variant="ghost" onClick={markVisited}>
             다녀온 곳으로 표시
           </Button>

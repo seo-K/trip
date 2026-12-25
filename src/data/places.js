@@ -34,9 +34,16 @@ export const PLACES = [
 /** 추천 장소가 준비된 도시. */
 export const PLACE_CITY_IDS = [...new Set(PLACES.map((place) => place.cityId))];
 
+/** 장소 종류. 화면에도 이 순서로 나온다. */
+export const PLACE_KINDS = [
+  { id: 'sight', label: '가볼 곳' },
+  { id: 'food', label: '먹을 곳' },
+  { id: 'shop', label: '쇼핑' },
+];
+
 /** 도시의 추천 장소. 가볼 곳, 먹을 곳, 쇼핑 순서로 묶는다. */
 export function placesInCity(cityId) {
-  const order = ['sight', 'food', 'shop'];
+  const order = PLACE_KINDS.map(({ id }) => id);
   return PLACES.filter((place) => place.cityId === cityId).sort(
     (a, b) => order.indexOf(a.kind) - order.indexOf(b.kind),
   );

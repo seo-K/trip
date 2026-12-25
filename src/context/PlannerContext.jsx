@@ -1,9 +1,10 @@
-import { createContext, useContext, useMemo, useState } from 'react';
+import { createContext, useCallback, useContext, useMemo, useState } from 'react';
 import { useTrips } from './TripContext.jsx';
 import { useMapControl } from './MapContext.jsx';
+import { isAirport } from '../booking/flightNote.js';
 import { courseDays, getCourse } from '../data/courses.js';
 import { PLACE_CITY_IDS, placesInCity } from '../data/places.js';
-import { dayProgress, initialDayIndex, tripPhase } from '../data/progress.js';
+import { dayProgress, findSpot, initialDayIndex, tripPhase } from '../data/progress.js';
 import { findTargetTrip, placeIdsIn, placesToMapSpots } from '../data/tripPlaces.js';
 import { getTheme } from '../theme/themes.js';
 import { useThemeVars } from '../theme/useThemeVars.js';
@@ -29,15 +30,29 @@ function courseMapView({ course, cityId, savedIds }) {
   };
 }
 
-/** 일정 화면의 지도. 편집할 때는 모든 날을, 볼 때는 고른 날만 보여준다. */
+/** 편집할 때의 지도. 고치는 날에 맞추고 나머지 날은 흐리게 둔다. 고치는 날이 비어 있으면 모두 보여준다. */
+function editMapView({ trip, day, spots }) {
+  const own = spots.filter((spot) => spot.dayId === day?.id);
+  const count = own.length;
+  // 공항은 시내에서 멀어, 함께 맞추면 나머지 핀이 한곳에 뭉친다.
+  const hasVisit = own.some((spot) => !isAirport(spot));
+  const dim = (spot) => {
+    if (count === 0) return spot;
+    if (spot.dayId === day.id) return { ...spot, skipFit: hasVisit && isAirport(spot) };
+    return { ...spot, dimmed: true, compact: true, skipFit: true };
+  };
+  // 장소를 담거나 빼면 그날에 맞춰 다시 보여준다.
+  return { key: `trip:${trip?.id}:edit:${day?.id}:${count}`, spots: spots.map(dim), showRoute: true };
+}
+
+/** 일정 화면의 지도. 볼 때는 고른 날만 보여준다. */
 function tripMapView({ trip, day, editing, spots, today }) {
-  const key = `trip:${trip?.id}`;
-  if (editing) return { key: `${key}:edit`, spots, showRoute: true };
+  if (editing) return editMapView({ trip, day, spots });
 
   const during = Boolean(trip) && tripPhase(trip, today) === 'during';
   const { next } = trip ? dayProgress(day, today) : {};
   return {
-    key: `${key}:${day?.id}`,
+    key: `trip:${trip?.id}:${day?.id}`,
     spots: spots
       .filter((spot) => spot.dayId === day?.id)
       .map((spot) => ({
@@ -70,6 +85,16 @@ export function PlannerProvider({ children }) {
 
   const theme = getTheme(activeTrip?.themeId, activeTrip ? activeTrip.cityId : cityId);
   useThemeVars(theme);
+
+  /** 지도에서 핀을 고른다. 편집할 때 다른 날의 핀을 누르면 그날을 고친다. */
+  const pickPin = useCallback(
+    (spotId) => {
+      const picked = editing && findSpot(activeTrip, spotId);
+      if (picked) setPickedDays((days) => ({ ...days, [activeTripId]: picked.day.dayIndex }));
+      setActiveSpotId(spotId);
+    },
+    [editing, activeTrip, activeTripId, setActiveSpotId],
+  );
 
   const value = useMemo(() => {
     const course = getCourse(courseId);
@@ -113,6 +138,7 @@ export function PlannerProvider({ children }) {
       dayIndex,
       editing,
       mapView: { ...mapView, theme },
+      pickPin,
       openTrip: () => show('trip'),
       openTalk: () => show('talk'),
       openCourseList: () => show('course'),
@@ -142,6 +168,7 @@ export function PlannerProvider({ children }) {
     orderedSpots,
     today,
     theme,
+    pickPin,
     setActiveSpotId,
   ]);
 
