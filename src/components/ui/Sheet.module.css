@@ -20,9 +20,12 @@
 }
 
 .panel {
+  /* 아래에 붙는 버튼이 창의 아래 여백까지 덮을 때 쓴다. */
+  --sheet-bottom: max(24px, env(safe-area-inset-bottom));
+
   position: relative;
   max-height: 88%;
-  padding: 22px 20px max(24px, env(safe-area-inset-bottom));
+  padding: 22px 20px var(--sheet-bottom);
   overflow-y: auto;
   border-radius: 18px 18px 0 0;
   background: var(--color-surface);

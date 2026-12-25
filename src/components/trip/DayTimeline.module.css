@@ -80,6 +80,10 @@
   line-height: 1.3;
 }
 
+.closed {
+  color: var(--color-text-muted);
+}
+
 .local,
 .side,
 .warn {

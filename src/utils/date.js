@@ -78,3 +78,20 @@ export function formatDateRange(startIso, endIso) {
 export function daysBetween(fromIso, toIso) {
   return Math.round((toDate(toIso) - toDate(fromIso)) / 86_400_000);
 }
+
+/** 요일 번호. 0이 일요일이다. */
+export function weekdayOf(iso) {
+  return toDate(iso).getDay();
+}
+
+/** `목` */
+export function formatWeekday(iso) {
+  return WEEKDAYS[weekdayOf(iso)];
+}
+
+/** `1.15 금 – 1.17 일`. 하루면 첫날만 적는다. */
+export function formatTripDates(startIso, endIso) {
+  const format = (iso) => `${toDate(iso).getMonth() + 1}.${formatDayTab(iso)}`;
+  if (!startIso) return '';
+  return !endIso || startIso === endIso ? format(startIso) : `${format(startIso)} – ${format(endIso)}`;
+}

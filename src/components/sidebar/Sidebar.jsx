@@ -6,6 +6,7 @@ import { findSpot } from '../../data/progress.js';
 import { dayFill } from '../../theme/themes.js';
 import CourseDetail from '../course/CourseDetail.jsx';
 import CourseList from '../course/CourseList.jsx';
+import TalkPage from '../talk/TalkPage.jsx';
 import DriverCard from '../trip/DriverCard.jsx';
 import SpotSheet from '../trip/SpotSheet.jsx';
 import TripPage from '../trip/TripPage.jsx';
@@ -14,7 +15,7 @@ import styles from './Sidebar.module.css';
 
 export default function Sidebar() {
   const { activeTrip } = useTrips();
-  const { tab, course, editing, openTrip, openCourseList } = usePlanner();
+  const { tab, course, editing, openTrip, openTalk, openCourseList } = usePlanner();
   const { activeSpotId, setActiveSpotId } = useMapControl();
   const [shown, setShown] = useState(null);
 
@@ -25,11 +26,12 @@ export default function Sidebar() {
 
   const tabs = [
     { id: 'trip', label: '일정', open: openTrip },
+    { id: 'talk', label: '중국어', open: openTalk },
     { id: 'course', label: '추천 코스', open: openCourseList },
   ];
 
   // 목록이나 지도에서 고른 장소는 창으로 연다. 편집 중에는 목록에서 바로 고친다.
-  const picked = tab !== 'course' && !editing ? findSpot(activeTrip, activeSpotId) : null;
+  const picked = tab === 'trip' && !editing ? findSpot(activeTrip, activeSpotId) : null;
 
   const show = (spot, isLodging = spot === activeTrip.lodging) => {
     const dayIndex = findSpot(activeTrip, spot.id)?.day.dayIndex;
@@ -57,6 +59,7 @@ export default function Sidebar() {
       </header>
 
       {tab === 'trip' && <TripPage onShow={show} />}
+      {tab === 'talk' && <TalkPage />}
       {tab === 'course' && (course ? <CourseDetail course={course} /> : <CourseList />)}
 
       {picked && (

@@ -11,6 +11,17 @@ const PATHS = {
   share: 'M12 15V3.5M8 7l4-3.5L16 7M8 10.5H5.5V20.5h13V10.5H16',
   back: 'M15 5l-7 7 7 7',
   forward: 'M9 5l7 7-7 7',
+  down: 'M5 9l7 7 7-7',
+  plus: 'M12 5v14M5 12h14',
+  edit: 'M4 20l1-4.5L16 4.5l3.5 3.5L8.5 19z',
+  swap: 'M4 6h16M4 12h16M4 18h16',
+  turn: 'M5 9a7.5 7.5 0 1 1-.5 5M5 4v5h5',
+  talk: 'M4 5h16v11.5h-8.5L7 20.5v-4H4zM8 9h8M8 12.5h5',
+  sim: 'M7 3h7l4 4v14H7zM10 12h5v5h-5z',
+  card: 'M3 6h18v12H3zM3 10h18M6.5 14.5h4',
+  form: 'M5 3.5h14v17H5zM8.5 8h7M8.5 12h7M8.5 16h4',
+  save: 'M12 4v11M7.5 11l4.5 4.5 4.5-4.5M5 20h14',
+  ticket: 'M3.5 7h17v3.5a1.8 1.8 0 0 0 0 3.5v3h-17v-3a1.8 1.8 0 0 0 0-3.5zM14 7v10',
   arrow: 'M12 21V5M5.5 11 12 4.5 18.5 11',
 };
 

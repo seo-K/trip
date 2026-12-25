@@ -13,9 +13,12 @@ export default function TripBar({ onSettings, onTheme, onLodging }) {
   return (
     <header className={styles.bar}>
       <h2 className={styles.title}>
-        <button type="button" className={styles.name} onClick={onSettings} title="여행 설정">
-          <span className={styles.nameText}>{activeTrip.name || '이름 없는 여행'}</span>
-          {daysLeft && <span className={styles.daysLeft}>D-{daysLeft}</span>}
+        <button type="button" className={styles.name} onClick={onSettings} title="여행 정보와 출발 준비">
+          <span className={styles.nameBox}>
+            <span className={styles.nameText}>{activeTrip.name || '이름 없는 여행'}</span>
+            {daysLeft && <span className={styles.daysLeft}>D-{daysLeft}</span>}
+          </span>
+          <Icon name="down" size={16} weight={2.6} />
         </button>
       </h2>
       {!editing && (

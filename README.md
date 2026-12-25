@@ -71,9 +71,30 @@ npm run dev      # http://localhost:5173
 - 여행 날짜가 되면 다음 장소가 크게 나옵니다. 다녀온 뒤 **다음 장소로** 를 누르면 넘어갑니다.
 - 폰에서는 목록을 아래로 끌거나 손잡이를 누르면 지도만 크게 볼 수 있습니다.
 - **숙소** 와 **기사에게 보여주기** 는 중국어 이름과 주소를 화면 가득 보여줍니다.
+- 여행 이름을 누르면 날짜, **출발 준비**, 일정 관리가 나옵니다. **일정 공유** 에서 일정을 글자로 복사해 다른 사람이나
+  다른 기기에 붙여넣습니다.
+- **중국어** 탭의 문장을 누르면 화면 가득 커집니다. 마주 앉은 사람에게는 거꾸로 돌려 보여줍니다.
 - 이름 옆 색 동그라미로 여행마다 테마 색을 고릅니다.
 - 장소는 한국어 이름으로도 찾습니다. 준비된 장소는 인터넷 없이도 검색되고, 이름만 적어도 위치가 들어갑니다.
 - 좌표가 없는 장소도 저장되지만 지도에는 표시되지 않습니다.
+
+## 출발 준비
+
+- 항목은 `src/prep/prepItems.js`에 있습니다. 항공권과 숙소, 오프라인 저장은 앱이 알아서 판단하고 나머지는 직접 표시합니다.
+- 알리페이와 고덕지도는 기기에 한 번, eSIM과 입국신고서는 여행마다 표시합니다(`localStorage`의 `trip-app:v1:prep`).
+
+## 휴관, 예약, 여권 표시와 중국어 문장
+
+- 장소별 규칙은 `src/data/visitRules.js`에 추천 장소 id로 적습니다. **확인한 장소만** 확인한 날과 출처를 함께 적습니다.
+  표시가 없는 장소가 늘 열려 있다는 뜻은 아닙니다. 공휴일 임시 개관은 다루지 않습니다.
+- 중국어 문장은 `src/data/phrases.js`에 상황별로 적습니다.
+
+## 입국신고서
+
+- 중국 온라인 입국신고서에 적을 내용을 신고서 모양으로 보여줍니다. 칸을 누르면 복사됩니다. 인터넷 없이도 열립니다.
+- 편명, 날짜, 공항, 숙소 주소는 일정에서 가져옵니다. 여권 정보와 연락처는 한 번 적으면 다음 여행에도 씁니다.
+- 여권 정보는 **이 브라우저의 localStorage에만** 저장합니다. 서버로 보내지 않고 **일정 복사** 에도 들어가지 않습니다.
+- 칸과 순서는 `src/arrival/arrivalCard.js`에서 고칩니다. 관광 목적의 무비자 입국을 기준으로 합니다.
 
 ## 오프라인에서 보기
 
@@ -111,10 +132,12 @@ npm run dev      # http://localhost:5173
 src/
 ├── booking/       예약 사진 읽기 (글자 인식, 항공편·숙소 찾기, 일정에 넣기)
 ├── amap/          Amap SDK 연동 (로더, 지도 인스턴스, 마커/경로 동기화, 지오코딩)
-├── components/    layout · map · course · sidebar(편집) · trip(일정) · ui
+├── components/    layout · map · course · sidebar(편집) · trip(일정) · talk(중국어) · arrival · ui
 ├── context/       TripContext(useReducer) · SettingsContext · MapContext · PlannerContext
 ├── data/          모델, 추천 장소와 코스, localStorage, IndexedDB 사진 저장소
 ├── offline/       오프라인 지도 (MapLibre, 도시별 지도 파일)
+├── arrival/      입국신고서 내용과 개인 정보 저장
+├── prep/          출발 준비 항목과 상태
 ├── theme/         테마 색
 ├── styles/        tokens.css · reset.css · map-overlays.css (전역)
 └── utils/         id · date · debounce · image

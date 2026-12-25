@@ -50,7 +50,7 @@ function tripMapView({ trip, day, editing, spots, today }) {
 }
 
 /**
- * 어떤 화면(일정, 추천 코스)을 보고 있는지와, 그 화면이 지도에 그릴 내용을 정한다.
+ * 어떤 화면(일정, 중국어, 추천 코스)을 보고 있는지와, 그 화면이 지도에 그릴 내용을 정한다.
  */
 export function PlannerProvider({ children }) {
   const { trips, activeTrip, activeTripId, orderedSpots } = useTrips();
@@ -114,6 +114,7 @@ export function PlannerProvider({ children }) {
       editing,
       mapView: { ...mapView, theme },
       openTrip: () => show('trip'),
+      openTalk: () => show('talk'),
       openCourseList: () => show('course'),
       selectCity: (id) => {
         setCityId(id);

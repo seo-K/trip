@@ -1,0 +1,20 @@
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 6px 0 8px;
+}
+
+.tag {
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: var(--color-fill);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.closed {
+  background: var(--color-text);
+  color: #fff;
+}
