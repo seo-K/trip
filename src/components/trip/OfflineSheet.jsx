@@ -40,7 +40,7 @@ function ProgressRing({ percent }) {
 
 function ItemList({ cityId, failed }) {
   const covered = hasMapFile(cityId);
-  const size = covered ? `${Math.round(mapFileBytes(cityId) / 1_000_000)}MB` : '준비 중';
+  const size = covered ? `${Math.round(mapFileBytes(cityId) / 1_000_000)}MB` : '없음';
   const items = [
     { icon: 'list', name: '일정', status: '1MB 미만' },
     { icon: 'map', name: `${getCity(cityId)?.name ?? '도시'} 지도`, status: size, off: !covered },
@@ -59,6 +59,9 @@ function ItemList({ cityId, failed }) {
           </li>
         ))}
       </ul>
+      {!covered && (
+        <p className={styles.note}>이 도시는 아직 오프라인 지도가 없어 일정만 저장됩니다. 인터넷이 없으면 지도는 나오지 않습니다.</p>
+      )}
       {failed && (
         <p className={styles.error} role="alert">
           저장하지 못했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.
@@ -94,6 +97,7 @@ function HomeScreenGuide({ trip }) {
 export default function OfflineSheet({ trip, offline, onClose }) {
   const { status, percent, save, cancel } = offline;
   const [guide, setGuide] = useState(false);
+  const covered = hasMapFile(trip.cityId);
   const needsGuide = isAppleMobile() && !isInstalledApp();
 
   if (guide) {
@@ -125,14 +129,15 @@ export default function OfflineSheet({ trip, offline, onClose }) {
           <span className={styles.saved}>
             <Icon name="check" size={38} weight={2.6} />
           </span>
-          <h2 className={styles.title}>저장 완료</h2>
+          <h2 className={styles.title}>{covered ? '저장 완료' : '일정만 저장됨'}</h2>
+          {!covered && <p className={styles.note}>인터넷이 없으면 지도는 나오지 않습니다.</p>}
         </div>
       )}
       {(status === 'idle' || status === 'failed') && (
         <>
           <ItemList cityId={trip.cityId} failed={status === 'failed'} />
           <ActionButton look="fill" className={styles.last} onClick={save}>
-            저장
+            {covered ? '저장' : '일정만 저장'}
           </ActionButton>
         </>
       )}

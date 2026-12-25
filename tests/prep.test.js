@@ -15,6 +15,11 @@ describe('출발 준비', () => {
     expect(ids(todos)).toEqual(['amap', 'arrival', 'offline']);
   });
 
+  it('앱이 글자를 주면 끝낸 것이고 그 글자로 보여준다', () => {
+    const { dones } = splitPrep({ prep: {}, tripId: 'a', auto: { offline: '일정만 저장됨' } });
+    expect(dones).toMatchObject([{ id: 'offline', finished: '일정만 저장됨' }]);
+  });
+
   it('표시를 다시 누르면 취소되고 다른 여행은 그대로다', () => {
     const once = togglePrep({ b: ['sim'] }, 'a', 'sim');
     expect(once).toEqual({ a: ['sim'], b: ['sim'] });

@@ -20,9 +20,9 @@ function nameSize(name) {
 /**
  * 지금 갈 곳을 도로 표지판처럼 크게 보여준다. 누르면 기사에게 보여줄 화면이 열린다.
  *
- * @param {{spot: object, from?: object, isLodging?: boolean, onShow: () => void}} props
+ * @param {{spot: object, from?: object, flight?: string, isLodging?: boolean, onShow: () => void}} props
  */
-function Plate({ spot, from, isLodging, onShow }) {
+function Plate({ spot, from, flight, isLodging, onShow }) {
   const { dayIndex } = usePlanner();
   const plateRef = useRef(null);
   const localName = spot.nameLocal || spot.name;
@@ -40,7 +40,7 @@ function Plate({ spot, from, isLodging, onShow }) {
         className={styles.plate}
         style={{ background: isLodging ? 'var(--color-second)' : dayFill(dayIndex) }}
         onClick={onShow}
-        aria-label={`${spot.name}, 기사에게 크게 보여주기`}
+        aria-label={[spot.name, flight, '기사에게 크게 보여주기'].filter(Boolean).join(', ')}
       >
         <span className={styles.frame}>
           <span className={styles.text}>
@@ -48,6 +48,7 @@ function Plate({ spot, from, isLodging, onShow }) {
             <span className={styles.local} lang="zh-CN" style={{ fontSize: nameSize(localName) }}>
               {localName}
             </span>
+            {flight && <span className={styles.flight}>{flight}</span>}
             <span className={styles.sub}>
               {placeInfoOf(spot)?.metro || spot.addressLocal || spot.address}
             </span>
@@ -79,7 +80,7 @@ export function LodgingStop({ lodging, onShow }) {
 }
 
 /** 다음 장소. 다녀온 뒤 버튼을 누르면 그다음 장소로 넘어간다. */
-export default function NextStop({ trip, day, spot, from, onShow }) {
+export default function NextStop({ trip, day, spot, from, flight, onShow }) {
   const { dispatchWithUndo } = useTrips();
   const isLast = day.spots.at(-1).id === spot.id;
 
@@ -98,7 +99,7 @@ export default function NextStop({ trip, day, spot, from, onShow }) {
 
   return (
     <>
-      <Plate spot={spot} from={from} onShow={onShow} />
+      <Plate spot={spot} from={from} flight={flight} onShow={onShow} />
       <ActionButton look="soft" className={styles.done} onClick={goNext}>
         {isLast ? '오늘 일정 끝' : '다음 장소로'}
       </ActionButton>

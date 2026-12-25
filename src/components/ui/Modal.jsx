@@ -1,16 +1,8 @@
-import { useEffect } from 'react';
+import { useDialog } from '../../utils/useDialog.js';
 import styles from './Modal.module.css';
 
 export default function Modal({ title, subtitle, onClose, children }) {
-  // Esc closes — but only when the modal is dismissible.
-  useEffect(() => {
-    if (!onClose) return undefined;
-    const onKeyDown = (e) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [onClose]);
+  const dialogRef = useDialog(onClose);
 
   return (
     <div
@@ -19,7 +11,14 @@ export default function Modal({ title, subtitle, onClose, children }) {
         if (onClose && e.target === e.currentTarget) onClose();
       }}
     >
-      <div className={styles.dialog} role="dialog" aria-modal="true" aria-label={title}>
+      <div
+        ref={dialogRef}
+        className={styles.dialog}
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
+        tabIndex={-1}
+      >
         <header className={styles.header}>
           <div>
             <h2 className={styles.title}>{title}</h2>

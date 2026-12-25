@@ -1,14 +1,15 @@
 import { tripEndDate } from './models.js';
 import { daysBetween } from '../utils/date.js';
 
-/** 여행이 오늘 기준으로 언제인지. @returns {'before'|'during'|'after'} */
+/** 여행이 오늘 기준으로 언제인지. 출발일이 미정이면 출발 전이다. @returns {'before'|'during'|'after'} */
 export function tripPhase(trip, today) {
-  if (today < trip.startDate) return 'before';
+  if (!trip.startDate || today < trip.startDate) return 'before';
   return today > tripEndDate(trip) ? 'after' : 'during';
 }
 
-/** 출발까지 남은 날. 출발했으면 null. */
+/** 출발까지 남은 날. 출발했거나 출발일이 미정이면 null. */
 export function daysUntilTrip(trip, today) {
+  if (!trip.startDate) return null;
   const days = daysBetween(today, trip.startDate);
   return days > 0 ? days : null;
 }

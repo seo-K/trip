@@ -2,6 +2,7 @@ import { flightNoteOf } from '../../booking/flightNote.js';
 import { usePlanner } from '../../context/PlannerContext.jsx';
 import { useMapControl } from '../../context/MapContext.jsx';
 import { formatDistance } from '../../data/geo.js';
+import { lodgingOn } from '../../data/lodging.js';
 import { hasCoords } from '../../data/models.js';
 import { dayProgress, tripPhase } from '../../data/progress.js';
 import { visitInfo } from '../../data/visit.js';
@@ -46,9 +47,9 @@ export default function DayTimeline({ trip, day, onShow }) {
   const { today, setEditing } = usePlanner();
   const { toggleSpot } = useMapControl();
   const { next, finished } = dayProgress(day, today);
-  const { lodging } = trip;
+  const lodging = lodgingOn(trip, day);
   const lodgingInPlan = day.spots.at(-1)?.name === lodging?.name;
-  const showLodging = Boolean(lodging?.name) && !lodgingInPlan && tripPhase(trip, today) === 'during';
+  const showLodging = Boolean(lodging) && !lodgingInPlan && tripPhase(trip, today) === 'during';
 
   if (day.spots.length === 0) {
     return (
@@ -94,6 +95,7 @@ export default function DayTimeline({ trip, day, onShow }) {
                   day={day}
                   spot={spot}
                   from={before}
+                  flight={flight}
                   onShow={() => onShow(spot)}
                 />
               </>
@@ -120,12 +122,12 @@ export default function DayTimeline({ trip, day, onShow }) {
           name={lodging.name}
           filled={finished}
           isLast
-          onOpen={() => onShow(lodging)}
+          onOpen={() => onShow(lodging, true)}
         >
           {finished ? (
-            <LodgingStop lodging={{ id: 'lodging', ...lodging }} onShow={() => onShow(lodging)} />
+            <LodgingStop lodging={{ id: 'lodging', ...lodging }} onShow={() => onShow(lodging, true)} />
           ) : (
-            <Row name={lodging.name} nameLocal={lodging.nameLocal} onOpen={() => onShow(lodging)} />
+            <Row name={lodging.name} nameLocal={lodging.nameLocal} onOpen={() => onShow(lodging, true)} />
           )}
         </Item>
       )}

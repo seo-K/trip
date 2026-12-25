@@ -6,7 +6,7 @@ import { DEVICE, loadPrep, savePrep, togglePrep } from './prepStore.js';
  * 출발 준비 상태.
  *
  * @param {string} tripId
- * @param {{booking: boolean, offline: boolean}} auto 앱이 아는 상태
+ * @param {Record<string, boolean|string>} auto 앱이 아는 상태
  */
 export function usePrep(tripId, auto) {
   const [prep, setPrep] = useState(loadPrep);

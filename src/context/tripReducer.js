@@ -2,6 +2,9 @@ import { createTrip, createDay, createSpot, applyTripDates } from '../data/model
 import { getCity, defaultGateway, getGateway, gatewayToSpot } from '../data/cities.js';
 import { getPlace, placeToSpot } from '../data/places.js';
 import { placeIdsIn } from '../data/tripPlaces.js';
+import { suggestDays } from '../data/coursePlan.js';
+import { LODGING_NOTE, lodgingOn } from '../data/lodging.js';
+import { lastVisitIndex } from '../data/visit.js';
 import { applyBooking } from '../booking/applyBooking.js';
 
 /** Reassigns contiguous 0-based `order` values after any insert/remove/move. */
@@ -45,16 +48,18 @@ function createPlaceSpots(placeIds, savedIds) {
     .map((id) => createSpot(placeToSpot(getPlace(id))));
 }
 
-/** 코스의 하루치를 빈 날부터 차례로 채우고, 빈 날이 없으면 새 날을 붙인다. */
-function fillDays(tripDays, courseDays) {
-  const days = [...tripDays];
-  for (const spots of courseDays) {
-    if (spots.length === 0) continue;
-    const empty = days.findIndex((day) => day.spots.length === 0);
-    if (empty >= 0) days[empty] = { ...days[empty], spots };
-    else days.push(createDay({ spots }));
-  }
-  return days;
+/** 숙소와 돌아가는 공항 앞에 장소를 넣는다. */
+function insertVisits(day, spots) {
+  const at = lastVisitIndex(day);
+  return { ...day, spots: [...day.spots.slice(0, at), ...spots, ...day.spots.slice(at)] };
+}
+
+/** 코스의 하루하루를 고른 날에 넣는다. 날 id가 null이면 새 날을 붙인다. */
+function fillDays(tripDays, courseDays, dayIds) {
+  return courseDays.reduce((days, spots, i) => {
+    if (dayIds[i] === null) return [...days, createDay({ spots })];
+    return days.map((day) => (day.id === dayIds[i] ? insertVisits(day, spots) : day));
+  }, tripDays);
 }
 
 export const initialState = { trips: [], activeTripId: null };
@@ -90,27 +95,12 @@ export function tripReducer(state, action) {
         createDay({ dayIndex: i }),
       );
 
-      const lodgingSpot = () =>
-        lodging?.name
-          ? createSpot({
-              ...lodging,
-              name: lodging.name,
-              notes: '숙소',
-            })
-          : null;
+      const airport = (notes) => (gateway ? [createSpot({ ...gatewayToSpot(gateway), notes })] : []);
+      const hotel = () => (lodging?.name ? [createSpot({ ...lodging, notes: LODGING_NOTE })] : []);
 
-      if (gateway) {
-        // 첫날: 공항 도착 → 숙소 체크인
-        days[0].spots.push(createSpot({ ...gatewayToSpot(gateway), notes: '도착' }));
-        const checkIn = lodgingSpot();
-        if (checkIn) days[0].spots.push(checkIn);
-
-        // 마지막날: 숙소 체크아웃 → 공항 출발
-        const last = days[days.length - 1];
-        const checkOut = lodgingSpot();
-        if (checkOut && days.length > 1) last.spots.push(checkOut);
-        last.spots.push(createSpot({ ...gatewayToSpot(gateway), notes: '출발' }));
-      }
+      // 첫날: 공항 도착 → 숙소 체크인. 마지막날: 숙소 체크아웃 → 공항 출발
+      days[0].spots.push(...airport('도착'), ...hotel());
+      days.at(-1).spots.push(...(days.length > 1 ? hotel() : []), ...airport('출발'));
 
       const trip = applyTripDates(
         createTrip({
@@ -128,19 +118,29 @@ export function tripReducer(state, action) {
 
     /**
      * 추천 코스를 통째로 담는다. tripId가 없으면 그 도시의 새 여행을 만든다.
+     * dayIds는 코스의 하루하루를 담을 날, startDate는 새 여행의 출발일(미정이면 null)이다.
      */
     case 'ADD_COURSE': {
-      const { tripId, cityId, days } = action;
+      const { tripId, cityId, days, dayIds, startDate = null } = action;
       const saved = placeIdsIn(state.trips.find((t) => t.id === tripId));
-      const courseDays = days.map((ids) => createPlaceSpots(ids, saved));
+      const courseDays = days.map((ids) => createPlaceSpots(ids, saved)).filter((spots) => spots.length > 0);
       if (tripId) {
         const next = mapTrip(state, tripId, (trip) =>
-          applyTripDates({ ...trip, cityId, days: fillDays(trip.days, courseDays) }),
+          applyTripDates({
+            ...trip,
+            cityId,
+            days: fillDays(trip.days, courseDays, dayIds ?? suggestDays(trip, courseDays.length)),
+          }),
         );
         return { ...next, activeTripId: tripId };
       }
       const trip = applyTripDates(
-        createTrip({ name: `${getCity(cityId).name} 여행`, cityId, days: fillDays([], courseDays) }),
+        createTrip({
+          name: `${getCity(cityId).name} 여행`,
+          cityId,
+          startDate,
+          days: courseDays.map((spots) => createDay({ spots })),
+        }),
       );
       return { trips: [...state.trips, trip], activeTripId: trip.id };
     }
@@ -151,9 +151,7 @@ export function tripReducer(state, action) {
       return mapTrip(state, tripId, (trip) => {
         const spots = createPlaceSpots([placeId], placeIdsIn(trip));
         const days = dayId
-          ? trip.days.map((day) =>
-              day.id === dayId ? { ...day, spots: [...day.spots, ...spots] } : day,
-            )
+          ? trip.days.map((day) => (day.id === dayId ? insertVisits(day, spots) : day))
           : [...trip.days, createDay({ spots })];
         return applyTripDates({ ...trip, days });
       });
@@ -175,14 +173,15 @@ export function tripReducer(state, action) {
     case 'SET_LODGING':
       return mapTrip(state, action.tripId, (trip) => ({ ...trip, lodging: action.lodging }));
 
-    /** 등록해 둔 숙소를 특정 날의 끝에 넣는다. */
+    /** 그날 묵는 숙소를 하루의 끝에 넣는다. */
     case 'ADD_LODGING_TO_DAY':
       return mapDay(state, action.tripId, action.dayId, (day) => {
         const trip = state.trips.find((t) => t.id === action.tripId);
-        if (!trip?.lodging?.name) return day;
+        const lodging = lodgingOn(trip, day);
+        if (!lodging) return day;
         const spot = createSpot({
-          ...trip.lodging,
-          notes: '숙소',
+          ...lodging,
+          notes: LODGING_NOTE,
           order: day.spots.length,
           visitedDate: day.date ?? null,
         });

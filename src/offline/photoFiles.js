@@ -13,7 +13,8 @@ export async function savePhotos(cityId, { signal } = {}) {
     urls.map(async (url) => {
       if (await cache.match(url)) return;
       const response = await fetch(url, { signal });
-      if (response.ok) await cache.put(url, response);
+      const isImage = response.headers.get('content-type')?.startsWith('image/');
+      if (response.ok && isImage) await cache.put(url, response);
     }),
   );
 }

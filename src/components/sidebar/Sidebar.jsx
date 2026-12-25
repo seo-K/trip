@@ -33,7 +33,7 @@ export default function Sidebar() {
   // 목록이나 지도에서 고른 장소는 창으로 연다. 편집 중에는 목록에서 바로 고친다.
   const picked = tab === 'trip' && !editing ? findSpot(activeTrip, activeSpotId) : null;
 
-  const show = (spot, isLodging = spot === activeTrip.lodging) => {
+  const show = (spot, isLodging = false) => {
     const dayIndex = findSpot(activeTrip, spot.id)?.day.dayIndex;
     setShown({ spot, color: isLodging ? 'var(--color-second)' : dayFill(dayIndex) });
   };

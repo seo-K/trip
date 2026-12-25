@@ -1,5 +1,6 @@
-import { isAirport } from '../booking/flightNote.js';
+import { isAirport, isDeparture } from '../booking/flightNote.js';
 import { formatWeekday, weekdayOf } from '../utils/date.js';
+import { isLodgingSpot } from './lodging.js';
 import { VISIT_RULES } from './visitRules.js';
 
 /** 그날 문을 닫으면 이유를, 열거나 모르면 null을 돌려준다. */
@@ -39,10 +40,15 @@ export function nearestOpenDay(trip, day, spot, today) {
   return open.sort((a, b) => distance(a) - distance(b))[0] ?? null;
 }
 
-const isDayEnd = ({ nameLocal, notes = '' }) =>
-  notes === '숙소' || (isAirport({ nameLocal }) && notes.startsWith('출발'));
+const isVisit = (spot) => !isAirport(spot) && !isLodgingSpot(spot);
 
-/** 하루의 마지막 구경 뒤, 숙소나 출발 공항 앞의 자리. */
-export function lastVisitIndex(day) {
-  return day.spots.findLastIndex((spot) => !isDayEnd(spot)) + 1;
+/** 공항과 숙소를 뺀 장소 수. */
+export const countVisits = (day) => day.spots.filter(isVisit).length;
+
+/** 장소를 새로 넣을 자리. 마지막 구경 뒤이고, 구경이 없으면 돌아가는 공항 앞이나 맨 뒤다. */
+export function lastVisitIndex({ spots }) {
+  const lastVisit = spots.findLastIndex(isVisit);
+  if (lastVisit >= 0) return lastVisit + 1;
+  const departure = spots.findIndex(isDeparture);
+  return departure >= 0 ? departure : spots.length;
 }

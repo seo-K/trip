@@ -3,6 +3,7 @@ import { useMapControl } from '../../context/MapContext.jsx';
 import { usePlanner } from '../../context/PlannerContext.jsx';
 import Sidebar from '../sidebar/Sidebar.jsx';
 import MapView from '../map/MapView.jsx';
+import SaveNotice from '../ui/SaveNotice.jsx';
 import UndoToast from '../ui/UndoToast.jsx';
 import { useMapPull } from './useMapPull.js';
 import styles from './AppLayout.module.css';
@@ -47,7 +48,7 @@ export default function AppLayout() {
       data-pulling={pulled !== null || undefined}
       style={{ '--map-pull': `${pulled ?? 0}px` }}
     >
-      <aside ref={sidebarRef} className={styles.sidebar} aria-label="여행 계획">
+      <main ref={sidebarRef} className={styles.sidebar}>
         {canOpen && (
           <button
             type="button"
@@ -63,11 +64,12 @@ export default function AppLayout() {
           </button>
         )}
         <Sidebar />
-      </aside>
-      <main className={styles.mapPane} onTransitionEnd={handleResized}>
-        <MapView />
       </main>
+      <section className={styles.mapPane} aria-label="지도" onTransitionEnd={handleResized}>
+        <MapView />
+      </section>
       <UndoToast />
+      <SaveNotice />
     </div>
   );
 }

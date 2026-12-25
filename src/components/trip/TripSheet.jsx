@@ -17,7 +17,7 @@ function TripForm({ trip, onDone }) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     const name = form.get('name').trim();
-    const startDate = form.get('startDate');
+    const startDate = form.get('startDate') || null;
     if (name !== trip.name) dispatch({ type: 'RENAME_TRIP', tripId: trip.id, name });
     if (startDate !== trip.startDate) {
       dispatch({ type: 'SET_TRIP_START_DATE', tripId: trip.id, startDate });
@@ -33,7 +33,7 @@ function TripForm({ trip, onDone }) {
       </label>
       <label>
         시작일
-        <input name="startDate" type="date" defaultValue={trip.startDate} required />
+        <input name="startDate" type="date" defaultValue={trip.startDate ?? ''} />
       </label>
       <ActionButton look="fill" type="submit">
         완료
