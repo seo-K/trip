@@ -1,0 +1,45 @@
+.closure {
+  margin: 10px 0 14px;
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--color-text);
+  color: #fff;
+}
+
+.closure h3 {
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.4;
+}
+
+.closure p {
+  margin-top: 2px;
+  font-size: 15px;
+}
+
+.actions {
+  display: flex;
+  gap: var(--space-2);
+  margin-top: 14px;
+}
+
+.needs {
+  margin-top: 10px;
+}
+
+.needs li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+  font-size: 15px;
+}
+
+.needs strong {
+  flex: none;
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: var(--color-fill);
+  font-size: 13px;
+  line-height: 1.4;
+}

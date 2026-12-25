@@ -4,8 +4,10 @@ import { useMapControl } from '../../context/MapContext.jsx';
 import { formatDistance } from '../../data/geo.js';
 import { hasCoords } from '../../data/models.js';
 import { dayProgress, tripPhase } from '../../data/progress.js';
+import { visitInfo } from '../../data/visit.js';
 import { dayFill, dayTone } from '../../theme/themes.js';
 import ActionButton from '../ui/ActionButton.jsx';
+import VisitTags from '../ui/VisitTags.jsx';
 import NextStop, { LodgingStop } from './NextStop.jsx';
 import styles from './DayTimeline.module.css';
 
@@ -21,17 +23,18 @@ function Item({ number, name, filled, traveled, isLast, onOpen, children }) {
   );
 }
 
-function Row({ name, nameLocal, side, warn, onOpen }) {
+function Row({ name, nameLocal, side, warn, visit, onOpen }) {
   return (
     <button type="button" className={styles.row} onClick={onOpen}>
       <span className={styles.names}>
-        <span className={styles.name}>{name || '이름 없는 장소'}</span>
+        <span className={`${styles.name} ${visit?.closure ? styles.closed : ''}`}>{name || '이름 없는 장소'}</span>
         {nameLocal && nameLocal !== name && (
           <span className={styles.local} lang="zh-CN">
             {nameLocal}
           </span>
         )}
         {warn && <span className={styles.warn}>{warn}</span>}
+        {visit && <VisitTags {...visit} />}
       </span>
       {side && <span className={styles.side}>{side}</span>}
     </button>
@@ -70,6 +73,7 @@ export default function DayTimeline({ trip, day, onShow }) {
         const before = day.spots[i - 1];
         const flight = flightNoteOf(spot);
         const isNext = spot.id === next?.id;
+        const visit = visitInfo(spot, day.date, today);
         const visited = Boolean(spot.arrivedAt);
         const open = () => toggleSpot(spot.id);
         return (
@@ -83,13 +87,16 @@ export default function DayTimeline({ trip, day, onShow }) {
             isLast={i === day.spots.length - 1 && !showLodging}
           >
             {isNext ? (
-              <NextStop
-                trip={trip}
-                day={day}
-                spot={spot}
-                from={before}
-                onShow={() => onShow(spot)}
-              />
+              <>
+                <VisitTags {...visit} />
+                <NextStop
+                  trip={trip}
+                  day={day}
+                  spot={spot}
+                  from={before}
+                  onShow={() => onShow(spot)}
+                />
+              </>
             ) : (
               <>
                 <Row
@@ -97,6 +104,7 @@ export default function DayTimeline({ trip, day, onShow }) {
                   nameLocal={spot.nameLocal}
                   side={visited ? '다녀옴' : distance(spot, before)}
                   warn={!hasCoords(spot) && '편집에서 위치를 지정하면 지도에 나옵니다'}
+                  visit={visit}
                   onOpen={open}
                 />
                 {flight && <p className={styles.memo}>{flight}</p>}

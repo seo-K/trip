@@ -24,11 +24,21 @@
 
 .name {
   display: inline-flex;
-  flex-direction: column;
-  justify-content: center;
+  align-items: center;
+  gap: 6px;
   max-width: 100%;
-  padding: 0 12px;
+  padding: 0 10px 0 12px;
   text-align: left;
+}
+
+.name svg {
+  flex: none;
+}
+
+.nameBox {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
 }
 
 .nameText {

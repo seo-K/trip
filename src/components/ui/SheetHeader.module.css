@@ -1,22 +1,32 @@
 .header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  min-height: 44px;
 }
 
-.header h2 {
+.title {
+  flex: 1;
+  min-width: 0;
   font-size: 21px;
   font-weight: 800;
   letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
 }
 
-.close {
+.button {
   display: grid;
   flex: none;
   place-items: center;
   width: 44px;
   height: 44px;
-  margin-right: -10px;
   border: none;
   background: none;
+}
+
+.back {
+  margin-left: -12px;
+}
+
+.close {
+  margin-right: -10px;
 }
