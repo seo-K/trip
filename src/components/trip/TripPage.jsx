@@ -1,9 +1,11 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { useArrivalProfile } from '../../arrival/useArrivalProfile.js';
 import { usePlanner } from '../../context/PlannerContext.jsx';
 import { useTrips } from '../../context/TripContext.jsx';
 import { tripPhase } from '../../data/progress.js';
 import { countSpots } from '../../data/tripPlaces.js';
 import { useOfflineSave } from '../../offline/useOfflineSave.js';
+import ArrivalSheet from '../arrival/ArrivalSheet.jsx';
 import DayList from '../sidebar/DayList.jsx';
 import TripHeader from '../sidebar/TripHeader.jsx';
 import Button from '../ui/Button.jsx';
@@ -47,6 +49,7 @@ export default function TripPage({ onShow }) {
   const { activeTrip, dismissUndo } = useTrips();
   const { today, day, editing, setEditing } = usePlanner();
   const offline = useOfflineSave(activeTrip?.cityId);
+  const arrival = useArrivalProfile();
   const [opened, setOpened] = useState(null);
   const pageRef = useRef(null);
 
@@ -96,6 +99,8 @@ export default function TripPage({ onShow }) {
                   onOffline={open('offline')}
                   booked={booked}
                   onBooking={openLodging}
+                  arrivalFilled={arrival.filled}
+                  onArrival={open('arrival')}
                 />
               )}
               {day && <DayTimeline key={day.id} trip={activeTrip} day={day} onShow={onShow} />}
@@ -106,11 +111,15 @@ export default function TripPage({ onShow }) {
 
       {opened === 'theme' && <ThemeSheet tripId={activeTrip.id} onClose={close} />}
       {opened === 'offline' && <OfflineSheet trip={activeTrip} offline={offline} onClose={close} />}
+      {opened === 'arrival' && (
+        <ArrivalSheet trip={activeTrip} arrival={arrival} onBooking={open('booking')} onClose={close} />
+      )}
       {opened === 'settings' && (
         <Modal title="여행" onClose={close}>
           <TripHeader
             onCreate={open('create')}
             onBooking={open('booking')}
+            onArrival={open('arrival')}
             onOffline={open('offline')}
             onPaste={open('paste')}
           />
