@@ -50,13 +50,16 @@ export const PREP_ITEMS = [
 /**
  * 남은 것과 끝낸 것으로 나눈다.
  *
- * @param {{prep: Record<string, string[]>, tripId: string, auto: Record<string, boolean>}} state
+ * @param {{prep: Record<string, string[]>, tripId: string, auto: Record<string, boolean|string>}} state
+ *   auto: 앱이 아는 상태. 글자를 주면 끝낸 것이고, 그 글자로 표시한다.
  */
 export function splitPrep({ prep, tripId, auto }) {
   const marked = { device: prep[DEVICE] ?? [], trip: prep[tripId] ?? [] };
   const isDone = ({ id, scope }) => (scope === 'auto' ? Boolean(auto[id]) : marked[scope].includes(id));
   return {
     todos: PREP_ITEMS.filter((item) => !isDone(item)),
-    dones: PREP_ITEMS.filter(isDone),
+    dones: PREP_ITEMS.filter(isDone).map((item) =>
+      typeof auto[item.id] === 'string' ? { ...item, finished: auto[item.id] } : item,
+    ),
   };
 }

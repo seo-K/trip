@@ -48,10 +48,10 @@ import { todayISO, addDays } from '../utils/date.js';
  * @typedef {Object} Trip
  * @property {string} id
  * @property {string} name
- * @property {string} startDate    ISO `YYYY-MM-DD` — 1일차 날짜. 모든 Day 날짜의 기준.
+ * @property {string|null} startDate  ISO `YYYY-MM-DD` — 1일차 날짜. 모든 Day 날짜의 기준. 미정이면 null
  * @property {string|null} cityId      cities.js의 도시 id
  * @property {string|null} gatewayId   입출국 공항 id
- * @property {Lodging|null} lodging    숙소 (여행당 1곳)
+ * @property {Lodging|null} lodging    대표 숙소. 날짜별 숙소는 lodging.js의 lodgingOn으로 찾는다
  * @property {string|null} themeId     고른 색 테마. 없으면 도시의 기본 색
  * @property {string} createdAt    ISO datetime
  * @property {string} updatedAt    ISO datetime

@@ -1,5 +1,6 @@
 import { flightNoteOf } from '../booking/flightNote.js';
 import { CITIES } from '../data/cities.js';
+import { lodgingOn } from '../data/lodging.js';
 
 /** 공식 온라인 신고서. 폰과 PC의 주소가 다르고 칸은 같다. */
 export function arrivalCardUrl(isPhone) {
@@ -34,7 +35,7 @@ function findFlight(trip, label) {
       if (!note.startsWith(label)) continue;
       const flightNo = note.match(/\b(?:[A-Z]{2}|[A-Z]\d|\d[A-Z])\s?\d{2,4}\b/i)?.[0] ?? '';
       const place = findGateway(({ nameLocal }) => nameLocal === spot.nameLocal);
-      return { flightNo: flightNo.replace(/\s/g, '').toUpperCase(), date: day.date, ...place };
+      return { flightNo: flightNo.replace(/\s/g, '').toUpperCase(), date: day.date, day, ...place };
     }
   }
   return null;
@@ -59,7 +60,7 @@ function readTrip(trip) {
     entryPort: entry?.gateway.nameEn ?? '',
     entryDate: arrival?.date ?? trip.startDate ?? '',
     visitCity: visited?.nameEn ?? '',
-    address: lodgingAddress(trip.lodging),
+    address: lodgingAddress(lodgingOn(trip, arrival?.day)),
     leaving: Boolean(departure),
     leaveDate: departure?.date ?? '',
     leaveCity: departure?.city?.nameEn ?? '',

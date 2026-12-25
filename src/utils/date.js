@@ -89,9 +89,9 @@ export function formatWeekday(iso) {
   return WEEKDAYS[weekdayOf(iso)];
 }
 
-/** `1.15 금 – 1.17 일`. 하루면 첫날만 적는다. */
+/** `1.15 금 – 1.17 일`. 하루면 첫날만 적고, 날짜가 없으면 `날짜 미정`이다. */
 export function formatTripDates(startIso, endIso) {
   const format = (iso) => `${toDate(iso).getMonth() + 1}.${formatDayTab(iso)}`;
-  if (!startIso) return '';
+  if (!startIso) return '날짜 미정';
   return !endIso || startIso === endIso ? format(startIso) : `${format(startIso)} – ${format(endIso)}`;
 }

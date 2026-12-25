@@ -18,6 +18,11 @@ export async function isMapSaved(cityId) {
   return Boolean(await findSaved(cityId));
 }
 
+/** 파일이 없으면 안내 화면(HTML)이 대신 올 수 있어, 지도 파일이 맞는지 첫 글자로 확인한다. */
+async function isMapFile(blob) {
+  return (await blob.slice(0, 7).text()) === 'PMTiles';
+}
+
 async function fetchMap(cityId, signal) {
   const response = await fetch(mapUrl(cityId), { signal });
   if (!response.ok) throw new Error(`지도 파일 응답 오류: ${response.status}`);
@@ -26,8 +31,11 @@ async function fetchMap(cityId, signal) {
 
 /** 저장한 지도를 먼저 읽고, 없으면 인터넷에서 받는다. */
 export async function readMapFile(cityId) {
-  const response = (await findSaved(cityId)) ?? (await fetchMap(cityId));
-  return response.blob();
+  const saved = await (await findSaved(cityId))?.blob();
+  if (saved && (await isMapFile(saved))) return saved;
+  const blob = await (await fetchMap(cityId)).blob();
+  if (!(await isMapFile(blob))) throw new Error('지도 파일이 아닙니다');
+  return blob;
 }
 
 /**
@@ -51,5 +59,7 @@ export async function saveMapFile(cityId, { signal, onProgress } = {}) {
     received += value.length;
     onProgress?.(Math.min(1, received / total));
   }
-  await cache.put(mapUrl(cityId), new Response(new Blob(chunks)));
+  const blob = new Blob(chunks);
+  if (!(await isMapFile(blob))) throw new Error('지도 파일이 아닙니다');
+  await cache.put(mapUrl(cityId), new Response(blob));
 }

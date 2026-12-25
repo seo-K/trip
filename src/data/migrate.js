@@ -5,7 +5,8 @@ import { todayISO } from '../utils/date.js';
  * 저장된 여행을 현재 스키마로 올린다. 순수 함수라 그대로 테스트할 수 있다.
  *
  * 하는 일:
- * 1. `startDate`가 없으면 첫 Day의 날짜에서, 그것도 없으면 오늘로 채운다.
+ * 1. `startDate` 항목이 없는 예전 여행은 첫 Day의 날짜에서, 그것도 없으면 오늘로 채운다.
+ *    null은 출발일을 아직 정하지 않은 것이라 그대로 둔다.
  * 2. `dayIndex` / `order`를 배열 순서대로 다시 매긴다. 값이 어긋난 데이터가
  *    실제로 존재했고(첫 카드가 "Day 2"였다), 그 탓에 경계 판정이 깨져
  *    2일차→3일차 이동이 막혔다. 여기서 자가 치유한다.
@@ -41,7 +42,8 @@ export function migrateTrip(trip) {
         })),
     }));
 
-  const startDate = trip.startDate ?? days[0]?.date ?? todayISO();
+  const startDate =
+    trip.startDate === undefined ? (days[0]?.date ?? todayISO()) : trip.startDate || null;
 
   return applyTripDates({
     // 나중에 추가된 여행 단위 필드도 기본값을 채운다.
@@ -53,10 +55,4 @@ export function migrateTrip(trip) {
     startDate,
     days,
   });
-}
-
-/** 저장된 여행 목록 전체를 마이그레이션한다. */
-export function migrateTrips(trips) {
-  if (!Array.isArray(trips)) return [];
-  return trips.map(migrateTrip).filter(Boolean);
 }

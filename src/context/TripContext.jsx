@@ -5,28 +5,45 @@ import {
   useEffect,
   useMemo,
   useReducer,
+  useRef,
   useState,
 } from 'react';
 import { tripReducer, initialState } from './tripReducer.js';
-import { loadTrips, saveTrips } from '../data/storage.js';
+import { loadTrips, saveTrips, watchTrips } from '../data/storage.js';
 import { flattenSpots } from '../data/models.js';
-import { migrateTrips } from '../data/migrate.js';
 
 const TripContext = createContext(null);
 
 /** 첫 화면부터 저장된 일정과 테마로 그린다. */
 function readSavedState() {
-  const { trips, activeTripId } = loadTrips();
-  // 저장된 데이터의 dayIndex/order가 어긋나 있을 수 있어 항상 정규화해서 넣는다.
-  return { ...initialState, trips: migrateTrips(trips), activeTripId };
+  const { trips, activeTripId, damaged } = loadTrips();
+  return { state: { ...initialState, trips, activeTripId }, damaged };
 }
 
 export function TripProvider({ children }) {
-  const [state, dispatch] = useReducer(tripReducer, null, readSavedState);
+  const [saved] = useState(readSavedState);
+  const [state, dispatch] = useReducer(tripReducer, saved.state);
+  const [damagedOriginal, setDamagedOriginal] = useState(saved.damaged);
+  const [saveFailed, setSaveFailed] = useState(false);
+
+  // 저장소에 있는 것과 같은 상태. 읽기만 한 내용을 다시 쓰면 다른 탭의 변경을 덮을 수 있다.
+  const storedRef = useRef(saved.state);
+
+  const stateRef = useRef(state);
+  useEffect(() => {
+    stateRef.current = state;
+  });
+
+  const save = useCallback(() => {
+    const ok = saveTrips(state.trips, state.activeTripId);
+    if (ok) storedRef.current = state;
+    setSaveFailed(!ok);
+  }, [state]);
 
   useEffect(() => {
-    saveTrips(state.trips, state.activeTripId);
-  }, [state.trips, state.activeTripId]);
+    const { trips, activeTripId } = storedRef.current;
+    if (trips !== state.trips || activeTripId !== state.activeTripId) save();
+  }, [state, save]);
 
   const activeTrip = useMemo(
     () => state.trips.find((t) => t.id === state.activeTripId) ?? null,
@@ -55,6 +72,20 @@ export function TripProvider({ children }) {
     setUndoable(null);
     dispatch(action);
   }, []);
+  // 다른 탭에서 고친 일정을 받아온다. 보고 있던 여행은 그대로 둔다.
+  useEffect(
+    () =>
+      watchTrips((trips) => {
+        const { activeTripId } = stateRef.current;
+        const isKept = trips.some(({ id }) => id === activeTripId);
+        const next = { trips, activeTripId: isKept ? activeTripId : (trips[0]?.id ?? null) };
+        storedRef.current = next;
+        setSaveFailed(false);
+        dispatchChange({ type: 'HYDRATE', ...next });
+      }),
+    [dispatchChange],
+  );
+
   const dismissUndo = useCallback(() => setUndoable(null), []);
   const undo = useCallback(() => {
     if (undoable) dispatch({ type: 'HYDRATE', ...undoable.before });
@@ -72,8 +103,24 @@ export function TripProvider({ children }) {
       undoPosition: undoable?.position,
       undo,
       dismissUndo,
+      saveFailed,
+      retrySave: save,
+      damagedOriginal,
+      dismissDamaged: () => setDamagedOriginal(null),
     }),
-    [state, activeTrip, orderedSpots, dispatchChange, dispatchWithUndo, undoable, undo, dismissUndo],
+    [
+      state,
+      activeTrip,
+      orderedSpots,
+      dispatchChange,
+      dispatchWithUndo,
+      undoable,
+      undo,
+      dismissUndo,
+      saveFailed,
+      save,
+      damagedOriginal,
+    ],
   );
 
   return <TripContext.Provider value={value}>{children}</TripContext.Provider>;

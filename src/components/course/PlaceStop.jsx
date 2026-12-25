@@ -4,10 +4,12 @@ import { useMapControl } from '../../context/MapContext.jsx';
 import { photosOf, photoUrl } from '../../data/placePhotos.js';
 import { placeToSpot } from '../../data/places.js';
 import { placeSpotId } from '../../data/tripPlaces.js';
+import { hasFixedEnd } from '../../data/coursePlan.js';
 import Button from '../ui/Button.jsx';
 import Icon from '../ui/Icon.jsx';
 import PlaceInfo from '../ui/PlaceInfo.jsx';
 import Stop from '../ui/Stop.jsx';
+import StartDateForm from './StartDateForm.jsx';
 import { usePlaceActions } from './usePlaceActions.js';
 import styles from './Course.module.css';
 
@@ -22,15 +24,14 @@ export default function PlaceStop({ place, number, dayIndex = 0 }) {
   const [cover] = photosOf(place.id);
   const mapId = placeSpotId(place.id);
 
-  const add = (day) => {
-    addPlace(place, day);
+  const add = (options) => {
+    addPlace(place, options);
     setPicking(false);
   };
 
   const handleClick = () => {
     if (saved) removePlace(place);
-    else if (targetTrip) setPicking((open) => !open);
-    else add();
+    else setPicking((open) => !open);
   };
 
   return (
@@ -48,7 +49,7 @@ export default function PlaceStop({ place, number, dayIndex = 0 }) {
           className={saved ? styles.saved : ''}
           aria-label={`${place.name} ${saved ? '빼기' : '담기'}`}
           title={saved ? '누르면 일정에서 뺍니다' : undefined}
-          aria-expanded={targetTrip && !saved ? picking : undefined}
+          aria-expanded={saved ? undefined : picking}
           onClick={handleClick}
         >
           {saved && <Icon name="check" size={16} weight={3} />}
@@ -58,17 +59,19 @@ export default function PlaceStop({ place, number, dayIndex = 0 }) {
       extra={
         picking &&
         !saved &&
-        targetTrip && (
+        (targetTrip ? (
           <div className={styles.dayPicker}>
             <p>어느 날에 담을까요?</p>
             {targetTrip.days.map((day) => (
-              <Button key={day.id} onClick={() => add(day)}>
+              <Button key={day.id} onClick={() => add({ day })}>
                 Day {day.dayIndex + 1}
               </Button>
             ))}
-            <Button onClick={() => add()}>새 날</Button>
+            {!hasFixedEnd(targetTrip) && <Button onClick={() => add()}>새 날</Button>}
           </div>
-        )
+        ) : (
+          <StartDateForm onPick={(startDate) => add({ startDate })} />
+        ))
       }
     >
       <PlaceInfo

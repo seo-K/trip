@@ -3,12 +3,17 @@ import { useArrivalProfile } from '../../arrival/useArrivalProfile.js';
 import { usePlanner } from '../../context/PlannerContext.jsx';
 import { useTrips } from '../../context/TripContext.jsx';
 import { usePrep } from '../../prep/usePrep.js';
+import { lodgingOn } from '../../data/lodging.js';
 import { tripPhase } from '../../data/progress.js';
 import { countSpots } from '../../data/tripPlaces.js';
+import { hasMapFile } from '../../offline/offlineMaps.js';
 import { useOfflineSave } from '../../offline/useOfflineSave.js';
 import ArrivalSheet from '../arrival/ArrivalSheet.jsx';
 import DayList from '../sidebar/DayList.jsx';
+import ActionButton from '../ui/ActionButton.jsx';
 import Button from '../ui/Button.jsx';
+import ErrorBoundary from '../ui/ErrorBoundary.jsx';
+import Modal from '../ui/Modal.jsx';
 import DayTabs from './DayTabs.jsx';
 import DayTimeline from './DayTimeline.jsx';
 import DeleteTripSheet from './DeleteTripSheet.jsx';
@@ -24,6 +29,24 @@ import TripSheet from './TripSheet.jsx';
 import styles from './TripPage.module.css';
 
 const BookingModal = lazy(() => import('../booking/BookingModal.jsx'));
+
+/** 여행이 없어도 열 수 있는 창. */
+const NO_TRIP_SHEETS = ['create', 'booking', 'share'];
+
+/** 예약 화면 파일을 받지 못했을 때. */
+function BookingUnavailable({ onClose }) {
+  return (
+    <Modal
+      title="예약 화면을 불러오지 못했습니다"
+      subtitle="인터넷 연결을 확인하고 다시 시도해 주세요. 일정은 그대로 있습니다."
+      onClose={onClose}
+    >
+      <ActionButton look="fill" onClick={() => window.location.reload()}>
+        다시 시도
+      </ActionButton>
+    </Modal>
+  );
+}
 
 /** 아직 담은 장소가 없을 때 시작하는 방법. */
 function StartGuide({ hasTrip, onAdd, onBooking, onPaste }) {
@@ -53,9 +76,15 @@ export default function TripPage({ onShow }) {
   const { today, day, editing, setEditing } = usePlanner();
   const offline = useOfflineSave(activeTrip?.cityId);
   const arrival = useArrivalProfile();
-  const booked = Boolean(activeTrip?.lodging?.name);
-  const prep = usePrep(activeTrip?.id, { booking: booked, offline: offline.status === 'saved' });
-  const [opened, setOpened] = useState(null);
+  const lodging = lodgingOn(activeTrip, day);
+  const isSaved = offline.status === 'saved';
+  const prep = usePrep(activeTrip?.id, {
+    booking: Boolean(lodging),
+    offline: isSaved && !hasMapFile(activeTrip?.cityId) ? '일정만 저장됨' : isSaved,
+  });
+  const [openedName, setOpened] = useState(null);
+  // 다른 탭에서 여행을 지우면 여행이 있어야 하는 창은 닫는다.
+  const opened = activeTrip || NO_TRIP_SHEETS.includes(openedName) ? openedName : null;
   const pageRef = useRef(null);
 
   const close = () => setOpened(null);
@@ -72,7 +101,7 @@ export default function TripPage({ onShow }) {
   }, [opened]);
 
   const isEmpty = countSpots(activeTrip) === 0;
-  const openLodging = booked ? () => onShow(activeTrip.lodging, true) : open('booking');
+  const openLodging = lodging ? () => onShow(lodging, true) : open('booking');
 
   // 앱이 끝냈는지 아는 준비는 바로 그 창을 열고, 나머지는 방법을 먼저 보여준다.
   const openPrep = ({ id, scope }) => setOpened(scope === 'auto' ? id : `prep:${id}`);
@@ -159,9 +188,11 @@ export default function TripPage({ onShow }) {
       )}
       {opened === 'create' && <NewTripModal onClose={close} onBooking={open('booking')} />}
       {opened === 'booking' && (
-        <Suspense fallback={null}>
-          <BookingModal onClose={close} />
-        </Suspense>
+        <ErrorBoundary fallback={<BookingUnavailable onClose={close} />}>
+          <Suspense fallback={null}>
+            <BookingModal onClose={close} />
+          </Suspense>
+        </ErrorBoundary>
       )}
     </>
   );

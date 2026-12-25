@@ -2,7 +2,7 @@ import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { tripReducer, initialState } from '../src/context/tripReducer.js';
 import { createDay, createSpot, createTrip, flattenSpots } from '../src/data/models.js';
-import { migrateTrips } from '../src/data/migrate.js';
+import { migrateTrip } from '../src/data/migrate.js';
 import { COURSES, courseDays, getCourse } from '../src/data/courses.js';
 import { PLACES, placesInCity } from '../src/data/places.js';
 import { PLACE_PHOTOS } from '../src/data/placePhotos.js';
@@ -99,7 +99,7 @@ describe('코스 담기', () => {
 
   it('저장했다 다시 읽어도 추천 장소 표시가 남는다', () => {
     const { trips } = addCourse(initialState, jinan);
-    const [restored] = migrateTrips(JSON.parse(JSON.stringify(trips)));
+    const restored = migrateTrip(JSON.parse(JSON.stringify(trips[0])));
     expect(placeIdsIn(restored).size).toBe(14);
   });
 });

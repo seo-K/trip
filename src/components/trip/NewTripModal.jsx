@@ -194,7 +194,7 @@ export default function NewTripModal({ onClose, onBooking }) {
             <br />
             {dayCount > 2 && (
               <>
-                Day 2 ~ Day {dayCount - 1} — 비어 있음
+                {dayCount > 3 ? `Day 2 ~ Day ${dayCount - 1}` : 'Day 2'} — 비어 있음
                 <br />
               </>
             )}

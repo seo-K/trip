@@ -1,4 +1,5 @@
 import { CITIES, gatewayToSpot } from '../data/cities.js';
+import { LODGING_NOTE, isLodgingSpot, toLodging } from '../data/lodging.js';
 import { applyTripDates, createDay, createSpot } from '../data/models.js';
 import { isAirport } from './flightNote.js';
 import { addDays } from '../utils/date.js';
@@ -98,19 +99,9 @@ function putLodging(spots, lodging, isCheckIn) {
     (spot) => isAirport(spot) && (spot.notes ?? '').startsWith(KIND_LABEL.arrival),
   );
   let at = arrival + 1;
-  while (isCheckIn && spots[at]?.notes === '숙소') at += 1;
-  return [...spots.slice(0, at), createSpot({ ...lodging, notes: '숙소' }), ...spots.slice(at)];
+  while (isCheckIn && spots[at] && isLodgingSpot(spots[at])) at += 1;
+  return [...spots.slice(0, at), createSpot({ ...lodging, notes: LODGING_NOTE }), ...spots.slice(at)];
 }
-
-/** 여행에 저장하는 숙소 정보만 남긴다. */
-const toLodging = ({ name, nameLocal, address, addressLocal, lng, lat }) => ({
-  name,
-  nameLocal,
-  address,
-  addressLocal,
-  lng,
-  lat,
-});
 
 /**
  * 예약한 항공편과 숙소를 여행에 넣는다.
@@ -119,7 +110,7 @@ const toLodging = ({ name, nameLocal, address, addressLocal, lng, lat }) => ({
  */
 export function applyBooking(trip, booking) {
   const { flights, lodgings } = booking;
-  // 여행에 등록하는 숙소는 한 곳이라 처음 묵는 곳을 쓴다. 나머지는 날짜에만 들어간다.
+  // 대표 숙소는 처음 묵는 곳이다. 날짜별 숙소는 아래에서 일정에 넣은 숙소로 찾는다.
   const stays = [...lodgings].sort((a, b) => a.checkIn.localeCompare(b.checkIn));
   const [main] = stays;
   const tripLodging = main ? toLodging(main) : trip.lodging;

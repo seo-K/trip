@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useTrips } from '../../context/TripContext.jsx';
+import { lodgingOn } from '../../data/lodging.js';
 import { dayFill } from '../../theme/themes.js';
 import { formatShortDate } from '../../utils/date.js';
 import { collectPhotos, deletePhotos } from '../../data/photoStore.js';
@@ -15,6 +16,7 @@ export default function DayCard({ trip, day, isFirst, isLast }) {
   const [collapsed, setCollapsed] = useState(false);
   const [adding, setAdding] = useState(false);
 
+  const lodging = lodgingOn(trip, day);
   const title = `Day ${day.dayIndex + 1}`;
   const move = (direction) =>
     dispatch({ type: 'MOVE_DAY', tripId: trip.id, dayId: day.id, direction });
@@ -83,13 +85,13 @@ export default function DayCard({ trip, day, isFirst, isLast }) {
               + 장소 추가
             </ActionButton>
             {/* 숙소를 등록해 둔 여행에서만 — 매일 숙소를 다시 입력하지 않게. */}
-            {trip.lodging?.name && (
+            {lodging && (
               <ActionButton
                 className={styles.addLodging}
                 onClick={() =>
                   dispatch({ type: 'ADD_LODGING_TO_DAY', tripId: trip.id, dayId: day.id })
                 }
-                title={`${trip.lodging.name}을(를) 이 날에 추가`}
+                title={`${lodging.name}을(를) 이 날에 추가`}
               >
                 + 숙소
               </ActionButton>
