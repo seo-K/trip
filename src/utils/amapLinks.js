@@ -11,6 +11,9 @@ const NAV_ENDPOINT = 'https://uri.amap.com/navigation';
 const MARKER_ENDPOINT = 'https://uri.amap.com/marker';
 const SRC = 'trip-app';
 
+/** 이동 방법. web은 웹 주소의 mode, app은 앱 주소의 t 값이다. */
+const MODES = { car: { web: 'car', app: 0 }, walk: { web: 'walk', app: 2 } };
+
 /** 좌표가 있어 외부 지도로 넘길 수 있는 장소인지. */
 export function canNavigate(spot) {
   return typeof spot?.lng === 'number' && typeof spot?.lat === 'number';
@@ -31,12 +34,12 @@ function destinationLabel(spot) {
  * - `callnative=1`은 모바일에서만 앱 실행을 시도하고, 데스크톱에서는 무시되어
  *   웹 지도가 열린다 (깨지지 않음).
  */
-export function buildNavigationUrl(spot) {
+export function buildNavigationUrl(spot, mode = 'car') {
   if (!canNavigate(spot)) return null;
   const to = `${spot.lng},${spot.lat},${destinationLabel(spot)}`;
   const params = new URLSearchParams({
     to,
-    mode: 'car',
+    mode: MODES[mode].web,
     policy: '1',
     src: SRC,
     callnative: '1',
@@ -45,7 +48,7 @@ export function buildNavigationUrl(spot) {
 }
 
 /** 고덕 앱의 길찾기 주소에 붙는 값. dev=0은 이미 GCJ-02라 변환하지 말라는 뜻이다. */
-function appParams(spot) {
+function appParams(spot, mode) {
   // 앱은 +를 빈칸으로 읽지 않으므로 URLSearchParams 대신 직접 만든다.
   return Object.entries({
     sourceApplication: SRC,
@@ -53,7 +56,7 @@ function appParams(spot) {
     dlon: spot.lng,
     dname: destinationLabel(spot),
     dev: 0,
-    t: 0, // 자동차
+    t: MODES[mode].app,
     m: 0,
   })
     .map(([key, value]) => `${key}=${encodeURIComponent(value)}`)
@@ -65,13 +68,14 @@ function appParams(spot) {
  * 형식: https://lbs.amap.com/api/amap-mobile/guide/ios/route , .../android/route
  *
  * @param {'ios'|'android'|null} system
+ * @param {'car'|'walk'} [mode]
  * @returns {{href: string, webUrl: string, opensApp: boolean}|null}
  */
-export function buildNavigation(spot, system) {
-  const webUrl = buildNavigationUrl(spot);
+export function buildNavigation(spot, system, mode = 'car') {
+  const webUrl = buildNavigationUrl(spot, mode);
   if (!webUrl) return null;
   if (system === 'ios') {
-    return { href: `iosamap://path?${appParams(spot)}`, webUrl, opensApp: true };
+    return { href: `iosamap://path?${appParams(spot, mode)}`, webUrl, opensApp: true };
   }
   if (system === 'android') {
     // 앱이 없으면 크롬이 browser_fallback_url을 연다.
@@ -82,7 +86,7 @@ export function buildNavigation(spot, system) {
       `S.browser_fallback_url=${encodeURIComponent(webUrl)}`,
       'end',
     ].join(';');
-    return { href: `intent://route/plan/?${appParams(spot)}#${intent}`, webUrl, opensApp: true };
+    return { href: `intent://route/plan/?${appParams(spot, mode)}#${intent}`, webUrl, opensApp: true };
   }
   return { href: webUrl, webUrl, opensApp: false };
 }

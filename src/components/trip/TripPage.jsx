@@ -14,10 +14,11 @@ import ActionButton from '../ui/ActionButton.jsx';
 import Button from '../ui/Button.jsx';
 import ErrorBoundary from '../ui/ErrorBoundary.jsx';
 import Modal from '../ui/Modal.jsx';
+import BackupSheet from './BackupSheet.jsx';
 import DayTabs from './DayTabs.jsx';
 import DayTimeline from './DayTimeline.jsx';
 import DeleteTripSheet from './DeleteTripSheet.jsx';
-import NewTripModal from './NewTripModal.jsx';
+import NewTripSheet from './NewTripSheet.jsx';
 import OfflineSheet from './OfflineSheet.jsx';
 import PrepBar from './PrepBar.jsx';
 import PrepItemSheet from './PrepItemSheet.jsx';
@@ -31,7 +32,7 @@ import styles from './TripPage.module.css';
 const BookingModal = lazy(() => import('../booking/BookingModal.jsx'));
 
 /** 여행이 없어도 열 수 있는 창. */
-const NO_TRIP_SHEETS = ['create', 'booking', 'share'];
+const NO_TRIP_SHEETS = ['create', 'booking', 'share', 'backup'];
 
 /** 예약 화면 파일을 받지 못했을 때. */
 function BookingUnavailable({ onClose }) {
@@ -49,7 +50,7 @@ function BookingUnavailable({ onClose }) {
 }
 
 /** 아직 담은 장소가 없을 때 시작하는 방법. */
-function StartGuide({ hasTrip, onAdd, onBooking, onPaste }) {
+function StartGuide({ hasTrip, onAdd, onBooking, onPaste, onBackup }) {
   const { openCourseList } = usePlanner();
   return (
     <section className={styles.start} data-list>
@@ -60,7 +61,12 @@ function StartGuide({ hasTrip, onAdd, onBooking, onPaste }) {
         </Button>
         <Button onClick={onAdd}>직접 짜기</Button>
         <Button onClick={onBooking}>예약 사진으로 채우기</Button>
-        {!hasTrip && <Button onClick={onPaste}>복사한 일정 붙여넣기</Button>}
+        {!hasTrip && (
+          <>
+            <Button onClick={onPaste}>복사한 일정 붙여넣기</Button>
+            <Button onClick={onBackup}>백업 파일 불러오기</Button>
+          </>
+        )}
       </div>
     </section>
   );
@@ -119,6 +125,7 @@ export default function TripPage({ onShow }) {
             onAdd={activeTrip ? () => setEditing(true) : open('create')}
             onBooking={open('booking')}
             onPaste={open('share')}
+            onBackup={open('backup')}
           />
         )}
         {activeTrip && editing && (
@@ -146,6 +153,7 @@ export default function TripPage({ onShow }) {
           prep={prep}
           onPrep={openPrep}
           onShare={open('share')}
+          onBackup={open('backup')}
           onTrips={open('trips')}
           onCreate={open('create')}
           onDelete={open('delete')}
@@ -182,11 +190,14 @@ export default function TripPage({ onShow }) {
       {opened === 'share' && (
         <ShareSheet trip={activeTrip} onBack={activeTrip ? open('trip') : undefined} onClose={close} />
       )}
+      {opened === 'backup' && (
+        <BackupSheet onBack={activeTrip ? open('trip') : undefined} onClose={close} />
+      )}
       {opened === 'trips' && <TripListSheet onBack={open('trip')} onClose={close} />}
       {opened === 'delete' && (
         <DeleteTripSheet trip={activeTrip} onBack={open('trip')} onClose={close} />
       )}
-      {opened === 'create' && <NewTripModal onClose={close} onBooking={open('booking')} />}
+      {opened === 'create' && <NewTripSheet onClose={close} onBooking={open('booking')} />}
       {opened === 'booking' && (
         <ErrorBoundary fallback={<BookingUnavailable onClose={close} />}>
           <Suspense fallback={null}>

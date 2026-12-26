@@ -6,6 +6,12 @@ import { safely } from './safely.js';
 const FIT_PADDING = [80, 40, 50, 50];
 const FIT_MAX_ZOOM = 15;
 
+/** 고른 핀은 맨 위, 흐린 핀은 맨 아래에 둔다. */
+function markerLevel(spot, active) {
+  if (active) return 200;
+  return spot.dimmed ? 90 : 100;
+}
+
 /**
  * 장소 핀과 경로선을 지도에 맞춘다.
  *
@@ -49,7 +55,7 @@ export function useMapOverlays(map, AMap, view, { activeSpotId, onMarkerClick })
         map.add(marker);
         markers.set(spot.id, marker);
       }
-      marker.setzIndex(active ? 200 : 100);
+      marker.setzIndex(markerLevel(spot, active));
     });
   }, [map, AMap, spots, activeSpotId, onMarkerClick]);
 
@@ -57,18 +63,18 @@ export function useMapOverlays(map, AMap, view, { activeSpotId, onMarkerClick })
     if (!map || !AMap || !showRoute) return undefined;
 
     linesRef.current = buildRoutes(spots, theme).map(
-      ({ color, dashed, spots: daySpots }) =>
+      ({ color, opacity, dashed, spots: daySpots }) =>
         new AMap.Polyline({
           path: daySpots.map((spot) => [spot.lng, spot.lat]),
           strokeColor: color,
           strokeWeight: 5,
-          strokeOpacity: 1,
-          isOutline: true,
+          strokeOpacity: opacity,
+          isOutline: opacity === 1,
           outlineColor: '#ffffff',
           borderWeight: 2,
           strokeStyle: dashed ? 'dashed' : 'solid',
           strokeDasharray: dashed ? [6, 8] : undefined,
-          showDir: !dashed,
+          showDir: !dashed && opacity === 1,
           lineJoin: 'round',
           lineCap: 'round',
           zIndex: 50,

@@ -23,6 +23,7 @@ import { todayISO, addDays } from '../utils/date.js';
  * @property {string|null} visitedDate  ISO `YYYY-MM-DD`
  * @property {Photo[]} photos
  * @property {string|null} arrivedAt  다녀온 때. 시각을 모르면 날짜만 적는다.
+ * @property {boolean} skipped  가지 않고 건너뛴 곳
  */
 
 /**
@@ -74,6 +75,7 @@ export function createSpot(partial = {}) {
     visitedDate: null,
     photos: [],
     arrivedAt: null,
+    skipped: false,
     ...partial,
   };
 }

@@ -1,39 +1,40 @@
 import { useState } from 'react';
+import { usePlanner } from '../../context/PlannerContext.jsx';
 import { useTrips } from '../../context/TripContext.jsx';
 import { lodgingOn } from '../../data/lodging.js';
 import { dayFill } from '../../theme/themes.js';
 import { formatShortDate } from '../../utils/date.js';
-import { collectPhotos, deletePhotos } from '../../data/photoStore.js';
+import DayMenu from './DayMenu.jsx';
 import SpotList from './SpotList.jsx';
 import SpotEditor from './SpotEditor.jsx';
 import ActionButton from '../ui/ActionButton.jsx';
-import Button from '../ui/Button.jsx';
 import DayBadge from '../ui/DayBadge.jsx';
+import Icon from '../ui/Icon.jsx';
 import styles from './DayCard.module.css';
 
-export default function DayCard({ trip, day, isFirst, isLast }) {
+export default function DayCard({ trip, day }) {
   const { dispatch } = useTrips();
   const [collapsed, setCollapsed] = useState(false);
   const [adding, setAdding] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const { dayIndex, selectDay } = usePlanner();
 
   const lodging = lodgingOn(trip, day);
   const title = `Day ${day.dayIndex + 1}`;
-  const move = (direction) =>
-    dispatch({ type: 'MOVE_DAY', tripId: trip.id, dayId: day.id, direction });
-
-  const handleDeleteDay = async () => {
-    if (day.spots.length > 0) {
-      const ok = window.confirm(
-        `${title}을(를) 삭제할까요?\n이 날의 장소 ${day.spots.length}곳이 함께 삭제됩니다.`,
-      );
-      if (!ok) return;
-    }
-    await deletePhotos(collectPhotos(day));
-    dispatch({ type: 'DELETE_DAY', tripId: trip.id, dayId: day.id });
+  const isCurrent = day.dayIndex === dayIndex;
+  // 이 날을 만지면 지도도 이 날에 맞춘다.
+  const focusDay = () => {
+    if (!isCurrent) selectDay(day.dayIndex);
   };
 
   return (
-    <section className={styles.day} aria-label={title}>
+    <section
+      className={styles.day}
+      aria-label={title}
+      data-day={day.dayIndex}
+      onClickCapture={focusDay}
+      onFocusCapture={focusDay}
+    >
       <header className={styles.header}>
         <button
           type="button"
@@ -48,17 +49,15 @@ export default function DayCard({ trip, day, isFirst, isLast }) {
           {collapsed && <span className={styles.date}>{day.spots.length}곳</span>}
         </button>
 
-        <div className={styles.controls}>
-          <Button size="icon" variant="ghost" disabled={isFirst} onClick={() => move(-1)} aria-label={`${title} 앞으로`}>
-            ↑
-          </Button>
-          <Button size="icon" variant="ghost" disabled={isLast} onClick={() => move(1)} aria-label={`${title} 뒤로`}>
-            ↓
-          </Button>
-          <Button size="icon" variant="danger" onClick={handleDeleteDay} aria-label={`${title} 삭제`}>
-            ✕
-          </Button>
-        </div>
+        <button
+          type="button"
+          className={styles.more}
+          onClick={() => setMenuOpen(true)}
+          aria-label={`${title} 메뉴`}
+          aria-haspopup="dialog"
+        >
+          <Icon name="more" size={24} weight={3.2} />
+        </button>
       </header>
 
       {!collapsed && (
@@ -100,6 +99,7 @@ export default function DayCard({ trip, day, isFirst, isLast }) {
           {adding && <SpotEditor trip={trip} day={day} onClose={() => setAdding(false)} />}
         </>
       )}
+      {menuOpen && <DayMenu trip={trip} day={day} onClose={() => setMenuOpen(false)} />}
     </section>
   );
 }

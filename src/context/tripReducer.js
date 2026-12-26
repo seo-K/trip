@@ -6,6 +6,7 @@ import { suggestDays } from '../data/coursePlan.js';
 import { LODGING_NOTE, lodgingOn } from '../data/lodging.js';
 import { lastVisitIndex } from '../data/visit.js';
 import { applyBooking } from '../booking/applyBooking.js';
+import { isAirport } from '../booking/flightNote.js';
 
 /** Reassigns contiguous 0-based `order` values after any insert/remove/move. */
 function reindexSpots(spots) {
@@ -195,14 +196,26 @@ export function tripReducer(state, action) {
     case 'IMPORT_TRIP':
       return { trips: [...state.trips, action.trip], activeTripId: action.trip.id };
 
+    /** 백업 파일에서 불러온 여행을 넣는다. 보고 있던 여행은 그대로 둔다. */
+    case 'IMPORT_TRIPS':
+      return {
+        trips: [...state.trips, ...action.trips],
+        activeTripId: state.activeTripId ?? action.trips[0]?.id ?? null,
+      };
+
     /* ---------------- 여행 중 기록 ---------------- */
 
     /** 다녀온 때를 남긴다. */
     case 'ARRIVE_SPOT':
-      return patchSpot(state, action.tripId, action.dayId, action.spotId, { arrivedAt: action.at });
+      return patchSpot(state, action.tripId, action.dayId, action.spotId, { arrivedAt: action.at, skipped: false });
 
+    /** 가지 않고 다음 장소로 넘어간다. */
+    case 'SKIP_SPOT':
+      return patchSpot(state, action.tripId, action.dayId, action.spotId, { arrivedAt: null, skipped: true });
+
+    /** 다녀옴이나 건너뜀 표시를 지운다. */
     case 'CLEAR_ARRIVAL':
-      return patchSpot(state, action.tripId, action.dayId, action.spotId, { arrivedAt: null });
+      return patchSpot(state, action.tripId, action.dayId, action.spotId, { arrivedAt: null, skipped: false });
 
     case 'RENAME_TRIP':
       return mapTrip(state, action.tripId, (trip) => ({ ...trip, name: action.name }));
@@ -255,14 +268,15 @@ export function tripReducer(state, action) {
 
     /* ---------------- Spots ---------------- */
 
+    /** 장소는 숙소와 돌아가는 공항 앞에, 공항은 맨 뒤에 넣는다. */
     case 'ADD_SPOT':
       return mapDay(state, action.tripId, action.dayId, (day) => {
         const spot = createSpot({
           ...action.partial,
-          order: day.spots.length,
           visitedDate: action.partial?.visitedDate ?? day.date ?? null,
         });
-        return { ...day, spots: [...day.spots, spot] };
+        const next = isAirport(spot) ? { ...day, spots: [...day.spots, spot] } : insertVisits(day, [spot]);
+        return { ...next, spots: reindexSpots(next.spots) };
       });
 
     case 'UPDATE_SPOT':
@@ -311,8 +325,9 @@ export function tripReducer(state, action) {
 
         const target = days[toPos];
         const insertAt = Math.max(0, Math.min(toIndex, toSpots.length));
-        // 다른 날로 갔으면 방문 날짜를 도착한 날로 다시 찍는다.
-        toSpots.splice(insertAt, 0, target.date ? { ...moved, visitedDate: target.date } : moved);
+        // 다른 날로 갔으면 방문 날짜를 도착한 날로 다시 찍고, 못 가서 건너뛴 곳은 다시 갈 곳으로 돌린다.
+        const placed = fromPos === toPos ? moved : { ...moved, skipped: false };
+        toSpots.splice(insertAt, 0, target.date ? { ...placed, visitedDate: target.date } : placed);
 
         const nextDays = days.map((d, i) => {
           if (i === fromPos && i === toPos) return { ...d, spots: reindexSpots(toSpots) };

@@ -39,6 +39,7 @@ export function migrateTrip(trip) {
           notes: spot.notes ?? '',
           photos: spot.photos ?? [],
           arrivedAt: spot.arrivedAt ?? null,
+          skipped: spot.skipped ?? false,
         })),
     }));
 

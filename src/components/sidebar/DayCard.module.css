@@ -1,5 +1,6 @@
 .day {
   margin-top: 22px;
+  scroll-margin-top: 210px; /* 폰에서 위에 고정된 지도를 피한다 */
 }
 
 .header {
@@ -25,9 +26,17 @@
   white-space: nowrap;
 }
 
-.controls {
-  display: flex;
-  gap: 2px;
+.more {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-right: -8px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--color-text-muted);
 }
 
 .labelInput {
@@ -64,6 +73,12 @@
 
 .addLodging {
   flex: 0 0 96px;
+}
+
+@media (min-width: 861px) {
+  .day {
+    scroll-margin-top: 12px;
+  }
 }
 
 @media (max-width: 860px) {

@@ -1,0 +1,48 @@
+.backup__box {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--color-accent-soft);
+}
+
+.backup__title {
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.backup__text {
+  font-size: 14px;
+}
+
+.backup__file {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 52px;
+  border-radius: var(--radius-md);
+  background: var(--color-second);
+  cursor: pointer;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+/* 화면에는 숨기되 키보드로 고를 수 있어야 한다. */
+.backup__file input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  opacity: 0;
+}
+
+.backup__file:focus-within {
+  outline: 2px solid var(--color-accent-strong);
+  outline-offset: 2px;
+}
+
+.backup__error {
+  color: var(--color-danger);
+  font-size: 14px;
+}

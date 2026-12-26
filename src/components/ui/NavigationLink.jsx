@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { isWalkable } from '../../data/geo.js';
 import { buildNavigation } from '../../utils/amapLinks.js';
 import { amapStoreUrl, phoneSystem } from '../../utils/device.js';
 import { useOnline } from '../../utils/useOnline.js';
@@ -41,19 +42,21 @@ function useOpenHelp() {
  * 고덕지도에서 목적지까지 길찾기를 여는 링크. 폰에서는 앱을 바로 연다.
  * 「打车」는 앱 안에서 눌러야 한다. 택시 호출 딥링크는 공개된 게 없다.
  *
- * @param {{spot: object, as?: React.ElementType}} props 나머지는 링크에 그대로 넘긴다
+ * @param {{spot: object, from?: object, as?: React.ElementType}} props
+ *   from: 앞 장소. 걸어갈 만한 거리면 도보 길찾기를 연다. 나머지는 링크에 그대로 넘긴다
  */
-export default function NavigationLink({ spot, as: Link = 'a', ...rest }) {
+export default function NavigationLink({ spot, from, as: Link = 'a', ...rest }) {
   const online = useOnline();
   const help = useOpenHelp();
-  const link = buildNavigation(spot, phoneSystem());
+  const walk = isWalkable(from, spot);
+  const link = buildNavigation(spot, phoneSystem(), walk ? 'walk' : 'car');
   if (!link || (!link.opensApp && !online)) return null;
 
   const target = link.opensApp ? { target: undefined, onClick: help.watch } : { target: '_blank' };
   return (
     <>
       <Link href={link.href} rel="noreferrer" {...target} {...rest}>
-        택시 · 길찾기
+        {walk ? '도보 길찾기' : '택시 · 길찾기'}
       </Link>
       {help.visible &&
         createPortal(

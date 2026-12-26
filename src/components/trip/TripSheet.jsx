@@ -4,6 +4,7 @@ import { tripEndDate } from '../../data/models.js';
 import { formatTripDates } from '../../utils/date.js';
 import ActionButton from '../ui/ActionButton.jsx';
 import Icon from '../ui/Icon.jsx';
+import MenuRow from '../ui/MenuRow.jsx';
 import Sheet from '../ui/Sheet.jsx';
 import SheetHeader from '../ui/SheetHeader.jsx';
 import PrepSection from './PrepSection.jsx';
@@ -42,25 +43,12 @@ function TripForm({ trip, onDone }) {
   );
 }
 
-function ManageRow({ icon, name, side, onClick }) {
-  return (
-    <li>
-      <button type="button" className={styles.row} onClick={onClick}>
-        <Icon name={icon} size={22} />
-        <span className={styles.name}>{name}</span>
-        {side && <span className={styles.side}>{side}</span>}
-        <Icon name="forward" size={18} weight={2.2} />
-      </button>
-    </li>
-  );
-}
-
 /**
  * 여행 하나의 정보, 출발 준비, 일정 관리.
  *
- * @param {{trip: object, prep: ReturnType<typeof import('../../prep/usePrep.js').usePrep>, onPrep: (item: object) => void, onShare: () => void, onTrips: () => void, onCreate: () => void, onDelete: () => void, onClose: () => void}} props
+ * @param {{trip: object, prep: ReturnType<typeof import('../../prep/usePrep.js').usePrep>, onPrep: (item: object) => void, onShare: () => void, onBackup: () => void, onTrips: () => void, onCreate: () => void, onDelete: () => void, onClose: () => void}} props
  */
-export default function TripSheet({ trip, prep, onPrep, onShare, onTrips, onCreate, onDelete, onClose }) {
+export default function TripSheet({ trip, prep, onPrep, onShare, onBackup, onTrips, onCreate, onDelete, onClose }) {
   const { trips } = useTrips();
   const [editing, setEditing] = useState(false);
   const name = trip.name || '이름 없는 여행';
@@ -87,11 +75,12 @@ export default function TripSheet({ trip, prep, onPrep, onShare, onTrips, onCrea
       <section className={styles.manage}>
         <h3>일정 관리</h3>
         <ul>
-          <ManageRow icon="share" name="일정 공유" onClick={onShare} />
+          <MenuRow opens icon="share" name="일정 공유" onClick={onShare} />
+          <MenuRow opens icon="save" name="전체 일정 백업" onClick={onBackup} />
           {trips.length > 1 && (
-            <ManageRow icon="swap" name="다른 여행 보기" side={`${trips.length - 1}개`} onClick={onTrips} />
+            <MenuRow opens icon="swap" name="다른 여행 보기" side={`${trips.length - 1}개`} onClick={onTrips} />
           )}
-          <ManageRow icon="plus" name="새 여행 만들기" onClick={onCreate} />
+          <MenuRow opens icon="plus" name="새 여행 만들기" onClick={onCreate} />
         </ul>
         <button type="button" className={styles.delete} onClick={onDelete}>
           여행 삭제
