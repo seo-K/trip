@@ -6,34 +6,40 @@
   user-select: all;
 }
 
-.address {
-  color: var(--color-text-muted);
-  font-size: var(--text-base);
-  overflow-wrap: anywhere;
-  user-select: all;
-}
-
 .text {
   margin-top: var(--space-2);
   font-size: var(--text-base);
   white-space: pre-line;
 }
 
-.notes {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
+/* 목록 높이(100cqh, 위아래 여백 제외)에서 이름 줄과 버튼 줄을 뺀 만큼만 써서 한 화면에 맞춘다. */
+.photos {
+  height: clamp(104px, calc(100cqh - 90px), 220px);
+  margin: calc(-1 * var(--space-3)) calc(-1 * var(--space-3)) 0;
+  aspect-ratio: auto;
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+}
+
+.less {
+  margin-left: calc(-1 * var(--space-3));
+  padding: var(--space-3);
+  border: none;
+  background: none;
+  color: var(--color-accent-strong);
+  font-weight: 700;
 }
 
 .actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: var(--space-2);
   margin-top: 10px;
 }
 
 .taxiLink {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   height: 34px;
   padding: 0 var(--space-3);
   border-radius: var(--radius-sm);

@@ -1,0 +1,29 @@
+.row {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.text {
+  display: -webkit-box;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-height: 1.45;
+  white-space: pre-line;
+}
+
+/* 글자는 작아도 누르는 자리는 44px로 넓힌다. */
+.more {
+  flex: none;
+  margin: -12px -12px -12px 0;
+  padding: 12px;
+  border: none;
+  background: none;
+  font-weight: 700;
+  line-height: 1.45;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
