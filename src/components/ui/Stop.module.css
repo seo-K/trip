@@ -49,6 +49,11 @@
   text-align: left;
 }
 
+/* 펼치면 이름만 남으므로 담기 버튼과 높이를 맞춘다. */
+.open[aria-expanded='true'] {
+  align-items: center;
+}
+
 /* 왼쪽 번호를 눌러도 열린다. */
 .open::before {
   position: absolute;
