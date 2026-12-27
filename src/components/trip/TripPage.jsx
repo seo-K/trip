@@ -11,18 +11,19 @@ import { useOfflineSave } from '../../offline/useOfflineSave.js';
 import ArrivalSheet from '../arrival/ArrivalSheet.jsx';
 import DayList from '../sidebar/DayList.jsx';
 import ActionButton from '../ui/ActionButton.jsx';
-import Button from '../ui/Button.jsx';
 import ErrorBoundary from '../ui/ErrorBoundary.jsx';
 import Modal from '../ui/Modal.jsx';
 import BackupSheet from './BackupSheet.jsx';
 import DayTabs from './DayTabs.jsx';
 import DayTimeline from './DayTimeline.jsx';
 import DeleteTripSheet from './DeleteTripSheet.jsx';
+import ImportSheet from './ImportSheet.jsx';
 import NewTripSheet from './NewTripSheet.jsx';
 import OfflineSheet from './OfflineSheet.jsx';
 import PrepBar from './PrepBar.jsx';
 import PrepItemSheet from './PrepItemSheet.jsx';
 import ShareSheet from './ShareSheet.jsx';
+import { EmptyTrip, StartPage } from './StartPage.jsx';
 import ThemeSheet from './ThemeSheet.jsx';
 import TripBar from './TripBar.jsx';
 import TripListSheet from './TripListSheet.jsx';
@@ -32,7 +33,7 @@ import styles from './TripPage.module.css';
 const BookingModal = lazy(() => import('../booking/BookingModal.jsx'));
 
 /** 여행이 없어도 열 수 있는 창. */
-const NO_TRIP_SHEETS = ['create', 'booking', 'share', 'backup'];
+const NO_TRIP_SHEETS = ['create', 'booking', 'import', 'share', 'backup'];
 
 /** 예약 화면 파일을 받지 못했을 때. */
 function BookingUnavailable({ onClose }) {
@@ -46,29 +47,6 @@ function BookingUnavailable({ onClose }) {
         다시 시도
       </ActionButton>
     </Modal>
-  );
-}
-
-/** 아직 담은 장소가 없을 때 시작하는 방법. */
-function StartGuide({ hasTrip, onAdd, onBooking, onPaste, onBackup }) {
-  const { openCourseList } = usePlanner();
-  return (
-    <section className={styles.start} data-list>
-      <h2>일정을 어떻게 시작할까요?</h2>
-      <div className={styles.startActions}>
-        <Button variant="primary" onClick={openCourseList}>
-          추천 코스 고르기
-        </Button>
-        <Button onClick={onAdd}>직접 짜기</Button>
-        <Button onClick={onBooking}>예약 사진으로 채우기</Button>
-        {!hasTrip && (
-          <>
-            <Button onClick={onPaste}>복사한 일정 붙여넣기</Button>
-            <Button onClick={onBackup}>백업 파일 불러오기</Button>
-          </>
-        )}
-      </div>
-    </section>
   );
 }
 
@@ -106,6 +84,8 @@ export default function TripPage({ onShow }) {
     pageRef.current?.querySelector('[data-next-stop]')?.scrollIntoView({ block: 'center' });
   }, [opened]);
 
+  // 공유와 백업 창에서 뒤로 가면 나오는 창.
+  const transferParent = activeTrip ? 'trip' : 'import';
   const isEmpty = countSpots(activeTrip) === 0;
   const openLodging = lodging ? () => onShow(lodging, true) : open('booking');
 
@@ -119,15 +99,8 @@ export default function TripPage({ onShow }) {
         <TripBar onSettings={open('trip')} onTheme={open('theme')} onLodging={openLodging} />
       )}
       <div ref={pageRef} className={styles.page}>
-        {isEmpty && !editing && (
-          <StartGuide
-            hasTrip={Boolean(activeTrip)}
-            onAdd={activeTrip ? () => setEditing(true) : open('create')}
-            onBooking={open('booking')}
-            onPaste={open('share')}
-            onBackup={open('backup')}
-          />
-        )}
+        {!activeTrip && <StartPage onCreate={open('create')} onImport={open('import')} />}
+        {activeTrip && isEmpty && !editing && <EmptyTrip onAdd={() => setEditing(true)} />}
         {activeTrip && editing && (
           <div className={styles.editor}>
             <DayList trip={activeTrip} />
@@ -187,12 +160,13 @@ export default function TripPage({ onShow }) {
           onClose={open('prep:arrival')}
         />
       )}
+      {opened === 'import' && (
+        <ImportSheet onPaste={open('share')} onBackup={open('backup')} onClose={close} />
+      )}
       {opened === 'share' && (
-        <ShareSheet trip={activeTrip} onBack={activeTrip ? open('trip') : undefined} onClose={close} />
+        <ShareSheet trip={activeTrip} onBack={open(transferParent)} onClose={close} />
       )}
-      {opened === 'backup' && (
-        <BackupSheet onBack={activeTrip ? open('trip') : undefined} onClose={close} />
-      )}
+      {opened === 'backup' && <BackupSheet onBack={open(transferParent)} onClose={close} />}
       {opened === 'trips' && <TripListSheet onBack={open('trip')} onClose={close} />}
       {opened === 'delete' && (
         <DeleteTripSheet trip={activeTrip} onBack={open('trip')} onClose={close} />

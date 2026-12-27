@@ -72,9 +72,10 @@ function LoadBackup({ trips, onDone }) {
 /** 모든 여행을 파일로 저장하고 불러온다. 여행이 없으면 불러오기만 한다. */
 export default function BackupSheet({ onBack, onClose }) {
   const { trips } = useTrips();
+  const title = trips.length > 0 ? '전체 일정 백업' : '백업 파일 불러오기';
   return (
-    <Sheet label="전체 일정 백업" onClose={onClose}>
-      <SheetHeader title="전체 일정 백업" onBack={onBack} onClose={onBack ? undefined : onClose} />
+    <Sheet label={title} onClose={onClose}>
+      <SheetHeader title={title} onBack={onBack} />
       {trips.length > 0 && <SaveBackup trips={trips} />}
       <LoadBackup trips={trips} onDone={onClose} />
     </Sheet>

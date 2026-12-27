@@ -93,6 +93,14 @@
     height: 200px;
   }
 
+  /* 여행이 없으면 지도에 보여줄 것이 없다. 다시 나올 때 경로가 맞게 그려지도록 크기는 남긴다. */
+  .appShell[data-view='start'] .mapPane {
+    position: absolute;
+    visibility: hidden;
+    width: 100%;
+    clip-path: inset(50%);
+  }
+
   .appShell[data-view='course'] {
     height: 100dvh;
     overflow: hidden;
