@@ -62,9 +62,10 @@ function ReceiveTrip({ onDone }) {
 
 /** 일정을 글자로 복사해 다른 사람이나 다른 기기와 주고받는다. trip이 없으면 받기만 한다. */
 export default function ShareSheet({ trip, onBack, onClose }) {
+  const title = trip ? '일정 공유' : '복사한 일정 붙여넣기';
   return (
-    <Sheet label="일정 공유" onClose={onClose}>
-      <SheetHeader title="일정 공유" onBack={onBack} onClose={onBack ? undefined : onClose} />
+    <Sheet label={title} onClose={onClose}>
+      <SheetHeader title={title} onBack={onBack} />
       {trip && <SendTrip trip={trip} />}
       <ReceiveTrip onDone={onClose} />
     </Sheet>

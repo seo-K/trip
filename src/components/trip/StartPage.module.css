@@ -1,0 +1,115 @@
+.start-page {
+  display: flex;
+  flex-direction: column;
+  padding: 36px 20px 24px;
+}
+
+.start-page__title {
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.35;
+}
+
+.start-page__list {
+  display: grid;
+  gap: 12px;
+  margin: 20px 0 16px;
+}
+
+.start-page__import {
+  align-self: center;
+  min-height: 48px;
+  padding: 0 16px;
+  border: none;
+  background: none;
+  color: var(--color-accent-strong);
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.start-card {
+  display: block;
+  width: 100%;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid transparent;
+  border-radius: var(--radius-lg);
+  color: var(--color-text);
+  text-align: left;
+}
+
+.start-card--fill {
+  background: var(--color-fill);
+}
+
+.start-card--outline {
+  border-color: var(--color-border);
+  background: var(--color-surface);
+}
+
+.start-card__thumb {
+  display: block;
+  border-bottom: 1px solid var(--color-border);
+}
+
+/* 카드가 테두리와 모서리를 맡으므로 그림의 것은 뺀다. */
+.start-card__thumb > span {
+  border: none;
+  border-radius: 0;
+}
+
+.start-card__body {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 78px;
+  padding: 0 18px;
+}
+
+.start-card--fill .start-card__body {
+  min-height: 86px;
+}
+
+.start-card__body svg {
+  flex: none;
+}
+
+.start-card__text {
+  flex: 1;
+  min-width: 0;
+}
+
+.start-card__name {
+  display: block;
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.45;
+}
+
+.start-card__note {
+  display: block;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.start-card--outline .start-card__note {
+  color: var(--color-text-muted);
+}
+
+.empty-trip {
+  display: grid;
+  gap: 10px;
+  padding: 44px 20px 24px;
+}
+
+.empty-trip__title {
+  margin-bottom: 14px;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.35;
+  text-align: center;
+}

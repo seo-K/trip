@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useMapControl } from '../../context/MapContext.jsx';
 import { usePlanner } from '../../context/PlannerContext.jsx';
+import { useTrips } from '../../context/TripContext.jsx';
 import Sidebar from '../sidebar/Sidebar.jsx';
 import MapView from '../map/MapView.jsx';
 import SaveNotice from '../ui/SaveNotice.jsx';
@@ -9,12 +10,14 @@ import { useMapPull } from './useMapPull.js';
 import styles from './AppLayout.module.css';
 
 /** 어떤 화면이냐에 따라 폰에서 지도의 자리가 달라진다. */
-function viewName({ tab, editing }) {
+function viewName({ tab, editing }, hasTrip) {
+  if (tab === 'trip' && !hasTrip) return 'start';
   return tab === 'trip' && editing ? 'edit' : tab;
 }
 
 export default function AppLayout() {
-  const view = viewName(usePlanner());
+  const { activeTrip } = useTrips();
+  const view = viewName(usePlanner(), Boolean(activeTrip));
   const { fitAll, activeSpotId, setActiveSpotId, pickMode } = useMapControl();
   const [mapOpen, setMapOpen] = useState(false);
   const sidebarRef = useRef(null);
