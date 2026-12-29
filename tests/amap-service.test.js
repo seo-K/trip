@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import amapService from '../netlify/functions/amap-service.mjs';
+
+let amapService;
 
 const call = (path, headers) =>
   amapService(new Request(`https://example.com/_AMapService${path}`, { headers }));
@@ -7,7 +8,10 @@ const call = (path, headers) =>
 describe('고덕 보안 키 프록시', () => {
   const upstream = vi.fn();
 
-  beforeEach(() => {
+  beforeEach(async () => {
+    // 연결 실패 기억이 다른 테스트로 이어지지 않게 새로 불러온다.
+    vi.resetModules();
+    ({ default: amapService } = await import('../netlify/functions/amap-service.mjs'));
     vi.stubEnv('AMAP_KEY', 'public-key');
     vi.stubEnv('AMAP_SECURITY_CODE', 'secret-code');
     vi.stubGlobal('fetch', upstream.mockImplementation(async () => new Response('{}')));
@@ -59,5 +63,38 @@ describe('고덕 보안 키 프록시', () => {
     const response = await call('/v3/place/text');
     expect(response.status).toBe(502);
     expect(await response.text()).not.toContain('secret-code');
+  });
+
+  describe('서버가 고덕에 연결하지 못할 때', () => {
+    const isAmap = (url) => new URL(String(url)).host.endsWith('amap.com');
+
+    beforeEach(() => {
+      upstream.mockImplementation(async (url) => {
+        if (isAmap(url)) throw new Error('timeout');
+        return Response.json({ info: 'OK' });
+      });
+    });
+
+    it('보안 키 없이 다른 서버로 넘긴다', async () => {
+      const response = await call('/v3/place/text?key=public-key', { referer: 'https://example.com/' });
+      expect(await response.json()).toEqual({ info: 'OK' });
+      expect(response.headers.get('x-amap-hop')).toBe('1');
+      const [url, options] = upstream.mock.calls[1];
+      expect(String(url)).toBe('https://example.com/_AMapService/v3/place/text?key=public-key');
+      expect(options.headers).toEqual({ referer: 'https://example.com/', 'x-amap-hop': '1' });
+    });
+
+    it('다음 요청은 고덕을 기다리지 않고 바로 넘긴다', async () => {
+      await call('/v3/place/text');
+      upstream.mockClear();
+      await call('/v3/place/text');
+      expect(upstream.mock.calls.map(([url]) => isAmap(url))).toEqual([false]);
+    });
+
+    it('두 번 넘긴 뒤에는 더 넘기지 않고 502를 돌려준다', async () => {
+      const response = await call('/v3/place/text', { 'x-amap-hop': '2' });
+      expect(response.status).toBe(502);
+      expect(upstream).toHaveBeenCalledTimes(1);
+    });
   });
 });

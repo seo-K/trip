@@ -1,4 +1,15 @@
 const PREFIX = '/_AMapService';
+const HOP_HEADER = 'x-amap-hop';
+const HOP_LIMIT = 2;
+const UPSTREAM_TIMEOUT_MS = 2500;
+const HOP_TIMEOUT_MS = 9000;
+const BLOCKED_MS = 60_000;
+
+/**
+ * Netlify 서버 중 일부는 고덕에 전혀 연결하지 못합니다. 같은 서버에서 다시 시도해도 소용없어
+ * 자기 주소로 요청을 넘깁니다. 이 서버는 응답을 기다리느라 바쁘므로 다른 서버가 받습니다.
+ */
+let blockedUntil = 0;
 
 /** 고덕 문서의 프록시 규칙입니다. https://lbs.amap.com/api/javascript-api-v2/guide/abc/jscode */
 function upstreamFor(path) {
@@ -11,6 +22,37 @@ function upstreamFor(path) {
 async function withoutSecret(response, secret) {
   const isText = /json|text|javascript/.test(response.headers.get('content-type') ?? '');
   return isText ? (await response.text()).replaceAll(secret, '') : response.body;
+}
+
+/** 이 서버가 고덕에 연결하지 못하면 null을 돌려줍니다. 더 넘길 수 없으면 오류를 던집니다. */
+async function fetchUpstream(target, headers, canHop) {
+  if (canHop && Date.now() < blockedUntil) return null;
+  try {
+    const response = await fetch(target, { headers, signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS) });
+    blockedUntil = 0;
+    return response;
+  } catch (error) {
+    blockedUntil = Date.now() + BLOCKED_MS;
+    if (canHop) return null;
+    throw error;
+  }
+}
+
+/** 주소에는 보안 키가 없습니다. 받는 서버가 직접 붙입니다. */
+async function passToAnotherServer(url, headers, hop) {
+  const response = await fetch(url, {
+    headers: { ...headers, [HOP_HEADER]: String(hop + 1) },
+    signal: AbortSignal.timeout(HOP_TIMEOUT_MS),
+  });
+  return new Response(response.body, {
+    status: response.status,
+    headers: {
+      'content-type': response.headers.get('content-type') ?? 'application/octet-stream',
+      'cache-control': 'no-store',
+      // 몇 번 넘겨 성공했는지 개발자 도구에서 확인할 수 있게 남깁니다.
+      [HOP_HEADER]: response.headers.get(HOP_HEADER) ?? String(hop + 1),
+    },
+  });
 }
 
 /** 보안 키를 브라우저에 내려보내지 않고 서버에서 붙여 고덕으로 전달합니다. */
@@ -30,13 +72,15 @@ export default async function amapService(request) {
   searchParams.set('jscode', securityCode);
   target.search = searchParams.toString();
 
+  // 고덕은 Referer로 키에 허용된 도메인인지 확인합니다.
+  const referer = request.headers.get('referer');
+  const headers = referer ? { referer } : {};
+  const hop = Number(request.headers.get(HOP_HEADER)) || 0;
+  const canHop = hop < HOP_LIMIT;
+
   try {
-    // 고덕은 Referer로 키에 허용된 도메인인지 확인합니다.
-    const referer = request.headers.get('referer');
-    const upstream = await fetch(target, {
-      headers: referer ? { referer } : {},
-      signal: AbortSignal.timeout(8000),
-    });
+    const upstream = await fetchUpstream(target, headers, canHop);
+    if (!upstream) return await passToAnotherServer(request.url, headers, hop);
     return new Response(await withoutSecret(upstream, securityCode), {
       status: upstream.status,
       headers: {
