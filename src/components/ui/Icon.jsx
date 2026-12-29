@@ -5,6 +5,7 @@ const PATHS = {
   map: 'M9 4.5L3.5 6.5v13L9 17.5l6 2 5.5-2v-13L15 6.5zM9 4.5v13M15 6.5v13',
   home: 'M4 11.5 12 5l8 6.5V20h-5.5v-5h-5v5H4z',
   check: 'M5 12.5l4.7 4.7L19 7.5',
+  calendarPlus: 'M4 6h16v14.5H4zM4 10h16M8 3.5V7M16 3.5V7M12 12.5v5.5M9.2 15.2h5.6',
   close: 'M5 5l14 14M19 5 5 19',
   minus: 'M6 12h12',
   handle: 'M4 7.5h16M4 12h16M4 16.5h16',

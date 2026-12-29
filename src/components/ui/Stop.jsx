@@ -3,7 +3,7 @@ import { dayFill, dayTone } from '../../theme/themes.js';
 import styles from './Stop.module.css';
 
 /**
- * 순서가 있는 장소 한 줄. 누르면 상세가 펼쳐진다.
+ * 순서가 있는 장소 한 줄. 누르면 상세가 펼쳐진다. 중국어 이름은 상세에 크게 나오므로 펼치면 줄에서 뺀다.
  *
  * @param {{
  *   as?: string, number: React.ReactNode, name: string, nameLocal?: string, image?: string,
@@ -44,7 +44,7 @@ export default function Stop({
         )}
         <span className={styles.names}>
           <span className={styles.name}>{name}</span>
-          {nameLocal && nameLocal !== name && (
+          {nameLocal && nameLocal !== name && !active && (
             <span className={styles.nameLocal} lang="zh-CN">
               {nameLocal}
             </span>

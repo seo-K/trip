@@ -169,9 +169,7 @@
   }
 }
 
-/* 이미 담은 장소. 다시 누르면 빠진다. */
-.saved {
-  gap: 4px;
-  border-color: transparent;
-  background: var(--color-fill);
+.save {
+  gap: 5px;
+  padding: 0 var(--space-3);
 }

@@ -1,4 +1,5 @@
 .scroll {
+  container-type: size; /* 안쪽에서 보이는 높이를 100cqh로 쓴다. */
   flex: 1;
   min-height: 0;
   padding: var(--space-5) var(--space-4) var(--space-6);

@@ -46,13 +46,14 @@ export default function PlaceStop({ place, number, dayIndex = 0 }) {
       onToggle={() => toggleSpot(mapId)}
       tools={
         <Button
-          className={saved ? styles.saved : ''}
+          variant={saved ? 'secondary' : 'primary'}
+          className={styles.save}
           aria-label={`${place.name} ${saved ? '빼기' : '담기'}`}
           title={saved ? '누르면 일정에서 뺍니다' : undefined}
           aria-expanded={saved ? undefined : picking}
           onClick={handleClick}
         >
-          {saved && <Icon name="check" size={16} weight={3} />}
+          <Icon name={saved ? 'check' : 'calendarPlus'} size={18} weight={saved ? 3 : 2.2} />
           {saved ? '담음' : '담기'}
         </Button>
       }
