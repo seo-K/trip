@@ -78,6 +78,7 @@ describe('고덕 보안 키 프록시', () => {
     it('보안 키 없이 다른 서버로 넘긴다', async () => {
       const response = await call('/v3/place/text?key=public-key', { referer: 'https://example.com/' });
       expect(await response.json()).toEqual({ info: 'OK' });
+      expect(response.headers.get('x-amap-hop')).toBe('1');
       const [url, options] = upstream.mock.calls[1];
       expect(String(url)).toBe('https://example.com/_AMapService/v3/place/text?key=public-key');
       expect(options.headers).toEqual({ referer: 'https://example.com/', 'x-amap-hop': '1' });

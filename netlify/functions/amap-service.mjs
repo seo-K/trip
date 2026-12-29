@@ -49,6 +49,8 @@ async function passToAnotherServer(url, headers, hop) {
     headers: {
       'content-type': response.headers.get('content-type') ?? 'application/octet-stream',
       'cache-control': 'no-store',
+      // 몇 번 넘겨 성공했는지 개발자 도구에서 확인할 수 있게 남깁니다.
+      [HOP_HEADER]: response.headers.get(HOP_HEADER) ?? String(hop + 1),
     },
   });
 }
