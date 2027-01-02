@@ -150,6 +150,24 @@ export const THEMES = [
   },
 ];
 
+/** 지도 핀의 진한 색. 연한 날짜 색만으로는 밝은 지도에 묻혀, 같은 색조를 어둡게 쓴다. */
+const DEEP_TONES = {
+  '#8dbb86': '#3d7236',
+  '#dcbb4e': '#786106',
+  '#dda673': '#8f5304',
+  '#b3a88e': '#6e6245',
+  '#74bba0': '#0a7558',
+  '#adb455': '#646903',
+  '#dfa75f': '#885701',
+  '#9bb583': '#526d34',
+  '#ab98cf': '#6c5592',
+  '#bd9f78': '#7d5c2e',
+  '#dcc23c': '#736306',
+  '#a9a99f': '#646459',
+  '#dcb846': '#786005',
+  '#96b56b': '#4f7007',
+};
+
 /** 테마를 고르지 않은 여행의 색. 적지 않은 도시는 첫 테마를 쓴다. */
 const CITY_THEMES = { qingdao: 'butter' };
 
@@ -169,9 +187,11 @@ export function themeVars(theme) {
     ...COLOR_KEYS.map((key) => [`--theme-${key}`, theme[key]]),
     ...theme.days.map((color, i) => [`--day-fill-${i + 1}`, color]),
     ...theme.tones.map((color, i) => [`--day-tone-${i + 1}`, color]),
+    ...theme.tones.map((color, i) => [`--day-deep-${i + 1}`, DEEP_TONES[color]]),
   ]);
 }
 
 /** 날짜별 색의 CSS 변수. */
 export const dayFill = (dayIndex = 0) => `var(--day-fill-${(dayIndex % DAY_COUNT) + 1})`;
 export const dayTone = (dayIndex = 0) => `var(--day-tone-${(dayIndex % DAY_COUNT) + 1})`;
+export const dayDeep = (dayIndex = 0) => `var(--day-deep-${(dayIndex % DAY_COUNT) + 1})`;
