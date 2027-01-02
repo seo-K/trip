@@ -7,8 +7,8 @@
 /* 동그라미 가운데가 실제 좌표다. 이름표는 상자 밖에 두어 위치를 밀지 않는다. */
 .trip-marker {
   position: relative;
-  width: 30px;
-  height: 30px;
+  width: 34px;
+  height: 34px;
   cursor: pointer;
 }
 
@@ -17,11 +17,14 @@
   place-items: center;
   width: 100%;
   height: 100%;
-  border: 2px solid var(--day-color);
+  border: 4px solid var(--day-deep);
   border-radius: 50%;
-  background: var(--day-fill);
-  box-shadow: 0 1px 4px rgba(62, 70, 58, 0.3);
-  color: var(--color-text);
+  background: var(--day-deep);
+  /* 흰 띠로 지도 글자, 도로와 떼어 놓는다. */
+  box-shadow:
+    0 0 0 2px #fff,
+    0 2px 7px 2px rgba(40, 46, 38, 0.45);
+  color: #fff;
   font-family: var(--font-sans);
   font-size: 14px;
   font-weight: 800;
@@ -39,6 +42,7 @@
 /* 아직 담지 않은 추천 장소 */
 .trip-marker--preview .trip-marker__pin {
   background: #fff;
+  color: var(--day-deep);
 }
 
 /* 건너뛴 장소와, 편집할 때 고치지 않는 날 */
@@ -50,7 +54,7 @@
 .trip-marker--active .trip-marker__pin {
   box-shadow:
     0 0 0 4px #fff,
-    0 0 0 7px var(--day-color);
+    0 0 0 7px var(--day-deep);
 }
 
 .trip-marker__label {

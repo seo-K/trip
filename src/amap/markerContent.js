@@ -1,4 +1,4 @@
-import { dayFill, dayTone } from '../theme/themes.js';
+import { dayDeep } from '../theme/themes.js';
 
 /**
  * Marker DOM built by hand rather than by React: the map SDK owns these nodes
@@ -33,7 +33,7 @@ function listenTap(el, onTap) {
 
 /**
  * 번호가 적힌 동그란 핀. 가운데가 실제 좌표다. 번호는 그날의 순서이며 목록의 번호와 같다.
- * 아직 담지 않은 추천 장소는 속을 비운다.
+ * 아직 담지 않은 추천 장소는 속을 비우고, 담은 장소는 진하게 채운다.
  */
 export function buildMarkerElement(spot, { active = false, onTap } = {}) {
   const el = document.createElement('div');
@@ -47,8 +47,7 @@ export function buildMarkerElement(spot, { active = false, onTap } = {}) {
   ]
     .filter(Boolean)
     .join(' ');
-  el.style.setProperty('--day-color', dayTone(spot.dayIndex));
-  el.style.setProperty('--day-fill', dayFill(spot.dayIndex));
+  el.style.setProperty('--day-deep', dayDeep(spot.dayIndex));
 
   const pin = document.createElement('div');
   pin.className = 'trip-marker__pin';

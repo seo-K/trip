@@ -5,7 +5,7 @@ import { tripReducer } from '../src/context/tripReducer.js';
 import { createDay, createSpot, createTrip, flattenSpots } from '../src/data/models.js';
 import { dayProgress, tripPhase } from '../src/data/progress.js';
 import { decodeTrip, encodeTrip } from '../src/data/transfer.js';
-import { THEMES, getTheme } from '../src/theme/themes.js';
+import { THEMES, getTheme, themeVars } from '../src/theme/themes.js';
 import { buildNavigation } from '../src/utils/amapLinks.js';
 import { formatDateRange } from '../src/utils/date.js';
 
@@ -124,6 +124,7 @@ describe('테마', () => {
       [theme.main, '#ffffff'],
       [theme.strong, theme.soft],
       ...theme.days.map((day) => [theme.ink, day]),
+      ...theme.tones.map((_, i) => [themeVars(theme)[`--day-deep-${i + 1}`], '#ffffff']),
     ];
     pairs.forEach(([text, back]) => expect(contrast(text, back)).toBeGreaterThanOrEqual(4.5));
   });
